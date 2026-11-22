@@ -1,12 +1,12 @@
-import { type DeletedProject, type Project, filterProjects, loadDeleted, loadRegistry, mainPath, toNativePath } from '@wadeck-app/project-sdk';
+import { type DeletedProject, type Project, filterProjects, loadDeleted, loadRegistry, mainPath, priorityOf, toNativePath } from '@wadeck-app/project-sdk';
 import type { CommandOutput, PlainCommand } from '../command.js';
 import { forJson, table } from '../format.js';
 
-const HEADER = ['ID', 'NAME', 'ALIASES', 'PARENT', 'LABELS', 'MAIN PATH'];
+const HEADER = ['ID', 'NAME', 'ALIASES', 'PARENT', 'LABELS', 'FAV', 'PRIORITY', 'MAIN PATH'];
 
 function rowOf(p: Project, parentName: (parent: string | undefined) => string): string[] {
   const main = mainPath(p);
-  return [p.id, p.name, p.aliases.join(',') || '-', parentName(p.parent), (p.labels ?? []).join(',') || '-', main === undefined ? '(virtual)' : toNativePath(main)];
+  return [p.id, p.name, p.aliases.join(',') || '-', parentName(p.parent), (p.labels ?? []).join(',') || '-', p.favorite === true ? '*' : '-', priorityOf(p), main === undefined ? '(virtual)' : toNativePath(main)];
 }
 
 /** The deleted projects, with the date of their deletion (the data of a project is kept, `project restore` brings it back). */

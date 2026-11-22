@@ -38,11 +38,11 @@ describe('read commands', () => {
     it('lists id, name, aliases, parent and main path, virtual projects included', async () => {
       const result = await h.cli(['list']);
       const lines = result.out.split('\n');
-      expect(lines[0]).toMatch(/^ID\s+NAME\s+ALIASES\s+PARENT\s+LABELS\s+MAIN PATH$/);
+      expect(lines[0]).toMatch(/^ID\s+NAME\s+ALIASES\s+PARENT\s+LABELS\s+FAV\s+PRIORITY\s+MAIN PATH$/);
       const shopLine = lines.find((l) => l.includes(idOf('shop')))!;
       expect(shopLine).toMatch(new RegExp(`${idOf('shop')}\\s+shop\\s+sh\\s+base\\s+-\\s+`));
       expect(shopLine.endsWith(native(shop))).toBe(true);
-      expect(lines.find((l) => l.includes(idOf('base')))).toMatch(/base\s+-\s+-\s+-\s+\(virtual\)$/);
+      expect(lines.find((l) => l.includes(idOf('base')))).toMatch(/base\s+-\s+-\s+-\s+-\s+normal\s+\(virtual\)$/);
     });
 
     it('prints the projects as a JSON array', async () => {
@@ -61,6 +61,8 @@ describe('read commands', () => {
         '  slug: shop',
         '  aliases: sh',
         '  labels: none',
+        '  favorite: no',
+        '  priority: normal',
         `  parent chain: base > shop`,
         '  paths:',
         `    ${native(shop)} (main)`,

@@ -3,6 +3,7 @@ import { addCommand } from './add.js';
 import { CLI_COMMANDS } from './cli.js';
 import { aliasAddCommand, aliasRemoveCommand } from './alias.js';
 import { gitClearCommand, gitSetCommand } from './git.js';
+import { favoriteCommand, priorityCommand, unfavoriteCommand } from './importance.js';
 import { labelAddCommand, labelRemoveCommand } from './label.js';
 import { listCommand } from './list.js';
 import { parentClearCommand, parentSetCommand } from './parent.js';
@@ -24,6 +25,9 @@ export const COMMANDS: Command[] = [
   resolveCommand,
   renameCommand,
   slugCommand,
+  favoriteCommand,
+  unfavoriteCommand,
+  priorityCommand,
   aliasAddCommand,
   aliasRemoveCommand,
   parentSetCommand,

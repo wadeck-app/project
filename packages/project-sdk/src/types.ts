@@ -18,6 +18,10 @@ export interface Project {
   git?: string;
   /** Free labels (`key::value` or a bare `value`), see projectLabels.ts. Missing in a registry written before labels existed: read it as empty. Not inherited. */
   labels?: string[];
+  /** Shown first in every list of projects (see compareProjectsByImportance). Missing = not a favorite (the field is removed rather than written as false). */
+  favorite?: boolean;
+  /** high or low (normal is never written: it removes the field, but a hand-written 'normal' is accepted); missing = normal. See projectImportance.ts. */
+  priority?: 'high' | 'normal' | 'low';
   createdAt: string;
 }
 

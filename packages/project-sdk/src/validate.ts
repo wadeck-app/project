@@ -7,6 +7,7 @@ import type { Project, Registry } from './types.js';
 import { describeProject } from './projects.js';
 import { validateProjectLabels } from './projectLabels.js';
 import { realPathKey } from './realPath.js';
+import { PROJECT_PRIORITIES, isProjectPriority } from './projectPriority.js';
 import { validateSlug } from './slug.js';
 
 export interface ValidateOptions {
@@ -39,6 +40,12 @@ function checkIdentity(project: Project): void {
   checkLabel(project, 'name', project.name);
   project.aliases.forEach((alias) => checkLabel(project, 'alias', alias));
   validateProjectLabels(project);
+  if (project.favorite !== undefined && typeof project.favorite !== 'boolean') {
+    throw new RegistryInvalidError(`${describe(project)}: favorite must be true or false; set it with the project favorite command`);
+  }
+  if (project.priority !== undefined && !isProjectPriority(project.priority)) {
+    throw new RegistryInvalidError(`${describe(project)}: priority '${String(project.priority)}' is not one of ${PROJECT_PRIORITIES.join(', ')}; set it with the project priority command`);
+  }
   if (project.slug !== undefined) {
     try {
       validateSlug(project.slug);

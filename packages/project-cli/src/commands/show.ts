@@ -1,4 +1,4 @@
-import { describeProject, getChain, toNativePath } from '@wadeck-app/project-sdk';
+import { describeProject, getChain, priorityOf, toNativePath } from '@wadeck-app/project-sdk';
 import type { TargetCommand } from '../command.js';
 import { forJson, labelList, pathLines, projectFolder } from '../format.js';
 
@@ -19,6 +19,8 @@ export const showCommand: TargetCommand = {
         `  slug: ${project.slug ?? 'none'}`,
         `  aliases: ${project.aliases.join(', ') || 'none'}`,
         `  labels: ${labelList(project)}`,
+        `  favorite: ${project.favorite === true ? 'yes' : 'no'}`,
+        `  priority: ${priorityOf(project)}`,
         `  parent chain: ${chain.length > 1 ? chain.map((p) => p.name).join(' > ') : 'none'}`,
         '  paths:',
         ...pathLines(project, '    '),

@@ -345,3 +345,14 @@ export class SlugRenameFailedError extends ProjectError {
     this.restored = details.restored;
   }
 }
+
+/** A project priority that is not one of high, normal, low. */
+export class InvalidPriorityError extends ProjectError {
+  /** The priority as it was given. */
+  readonly priority: string;
+
+  constructor(message: string, details: { priority: string }) {
+    super('INVALID_PRIORITY', message);
+    this.priority = details.priority;
+  }
+}

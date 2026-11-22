@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { writeFileAtomic } from './atomicWrite.js';
 import { RegistryCorruptError, UnsupportedSchemaVersionError } from './errors.js';
 import type { LockHandle } from './lock.js';
+import { PROJECT_PRIORITIES, isProjectPriority } from './projectPriority.js';
 import type { DeletedProject, DeletedRegistry, Project, Registry } from './types.js';
 
 /** The only schemaVersion of registry.json and deleted_projects.json this version reads and writes. */
@@ -47,6 +48,12 @@ function projectProblem(value: unknown, withDeletedAt: boolean): string | undefi
   }
   if (value['labels'] !== undefined && !isStringArray(value['labels'])) {
     return "has a 'labels' that is not an array of strings";
+  }
+  if (value['favorite'] !== undefined && typeof value['favorite'] !== 'boolean') {
+    return "has a 'favorite' that is not true or false";
+  }
+  if (value['priority'] !== undefined && !isProjectPriority(value['priority'])) {
+    return `has a 'priority' that is not one of ${PROJECT_PRIORITIES.join(', ')}`;
   }
   for (const key of ['parent', 'git', 'slug'] as const) {
     if (value[key] !== undefined && typeof value[key] !== 'string') {
