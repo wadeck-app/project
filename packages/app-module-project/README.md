@@ -35,6 +35,8 @@ Base `/api/modules/project`. Bodies are JSON objects; an unknown field is a 400.
 | `POST` / `DELETE /projects/:ref/labels` | `labels` (list or text) |
 | `PUT /projects/:ref/parent`, `DELETE` | `parent` |
 | `PUT /projects/:ref/git`, `DELETE` | `git` |
+| `PUT /projects/:ref/favorite`, `DELETE` | none (mark / unmark) |
+| `PUT /projects/:ref/priority` | `priority` (`high`, `normal`, `low`) |
 | `POST /projects/:ref/paths` | `path`, `main?` |
 | `DELETE /projects/:ref/paths` | `path`, `newMain?` |
 | `PUT /projects/:ref/paths` | `from`, `to` (move) |

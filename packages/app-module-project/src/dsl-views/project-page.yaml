@@ -83,6 +83,21 @@ $actions:
     successMessage: Git url cleared
     errorPrefix: Could not clear the git url
     reloadSources: true
+  setFavorite:
+    url: PUT /api/modules/project/projects/{ref}/favorite
+    successMessage: Marked as favorite
+    errorPrefix: Could not mark the project as favorite
+    reloadSources: true
+  clearFavorite:
+    url: DELETE /api/modules/project/projects/{ref}/favorite
+    successMessage: Favorite mark removed
+    errorPrefix: Could not remove the favorite mark
+    reloadSources: true
+  setPriority:
+    url: PUT /api/modules/project/projects/{ref}/priority
+    successMessage: Priority changed
+    errorPrefix: Could not change the priority
+    reloadSources: true
   addPath:
     url: POST /api/modules/project/projects/{ref}/paths
     successMessage: Path added
@@ -126,6 +141,8 @@ $actions:
   closeRemoveLabels: { resultKey: dlgRemoveLabels, clear: true }
   openGit: { resultKey: dlgGit }
   closeGit: { resultKey: dlgGit, clear: true }
+  openPriority: { resultKey: dlgPriority }
+  closePriority: { resultKey: dlgPriority, clear: true }
   openParent: { resultKey: dlgParent }
   closeParent: { resultKey: dlgParent, clear: true }
   openAddPath: { resultKey: dlgAddPath }
@@ -363,6 +380,10 @@ sections:
                               label: $sources.detail.project.gitLine
                             - $type: Badge
                               label: $sources.detail.project.slugLine
+                            - $type: Badge
+                              label: $sources.detail.project.favoriteLine
+                            - $type: Badge
+                              label: $sources.detail.project.priorityLine
                         - &fRename
                           $type: Form
                           onSubmit: $ctx.rename
@@ -464,6 +485,42 @@ sections:
                               label: Clear the git url
                               variant: danger
                               type: submit
+                        # Favorite and priority order every list of projects (favorites first, then high, normal, low): see compareProjectsByImportance in the SDK.
+                        - &fFavorite
+                          $type: Form
+                          $if: '!$sources.detail.project.favorite'
+                          onSubmit: $ctx.setFavorite
+                          initialData: $sources.detail.forms.empty
+                          fields: []
+                          actions:
+                            - $type: ButtonAction
+                              label: Mark as favorite
+                              variant: secondary
+                              type: submit
+                        - &fUnfavorite
+                          $type: Form
+                          $if: $sources.detail.project.favorite
+                          onSubmit: $ctx.clearFavorite
+                          initialData: $sources.detail.forms.empty
+                          fields: []
+                          actions:
+                            - $type: ButtonAction
+                              label: Remove the favorite mark
+                              variant: secondary
+                              type: submit
+                        - &fSetPriority
+                          $type: Form
+                          onSubmit: $ctx.setPriority
+                          initialData: $sources.detail.forms.priority
+                          fields:
+                            - $type: FieldSelect
+                              label: Priority
+                              bind: priority
+                              options: $sources.detail.options.priorities
+                              required: true
+                          actions:
+                            - $type: ButtonSave
+                              label: Change the priority
 
                     - $type: Section
                       $if: $sources.detail.project
@@ -679,6 +736,19 @@ sections:
                         - $type: Badge
                           label: $sources.detail.project.gitLine
                         - { $type: ButtonAction, label: Change, variant: ghost, size: sm, onClick: $ctx.openGit }
+                    - $type: HorizontalStack
+                      gap: gap-2
+                      items:
+                        - $type: Badge
+                          label: $sources.detail.project.favoriteLine
+                        - *fFavorite
+                        - *fUnfavorite
+                    - $type: HorizontalStack
+                      gap: gap-2
+                      items:
+                        - $type: Badge
+                          label: $sources.detail.project.priorityLine
+                        - { $type: ButtonAction, label: Change, variant: ghost, size: sm, onClick: $ctx.openPriority }
             - &dialogs
               $type: VerticalStack
               $if: $sources.detail.project
@@ -746,6 +816,15 @@ sections:
                   size: sm
                   fields:
                     - { $type: FieldText, label: Git url, bind: git, required: true }
+                - $type: DialogForm
+                  title: Change the priority
+                  visible: $dlgPriority
+                  onClose: $ctx.closePriority
+                  initialData: $sources.detail.forms.priority
+                  onSubmit: $ctx.setPriority
+                  size: sm
+                  fields:
+                    - { $type: FieldSelect, label: Priority, bind: priority, options: $sources.detail.options.priorities, required: true }
                 - $type: DialogForm
                   title: Change the parent
                   visible: $dlgParent
@@ -866,6 +945,9 @@ sections:
                 - { $type: ButtonAction, label: Add labels, variant: secondary, size: sm, onClick: $ctx.openAddLabels }
                 - { $type: ButtonAction, $if: $sources.detail.options.labels.length, label: Remove a label, variant: ghost, size: sm, onClick: $ctx.openRemoveLabels }
                 - { $type: ButtonAction, label: Git url, variant: secondary, size: sm, onClick: $ctx.openGit }
+                - { $type: ButtonAction, label: Priority, variant: secondary, size: sm, onClick: $ctx.openPriority }
+                - *fFavorite
+                - *fUnfavorite
                 - { $type: ButtonAction, label: Parent, variant: secondary, size: sm, onClick: $ctx.openParent }
             - *dialogs
             - $type: PageTabs

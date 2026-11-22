@@ -1,4 +1,4 @@
-import { type Project, type Registry, getDescendants, toNativePath } from '@wadeck-app/project-sdk';
+import { PROJECT_PRIORITIES, type Project, type Registry, compareProjectsByImportance, getDescendants, toNativePath } from '@wadeck-app/project-sdk';
 
 export interface Option {
   value: string;
@@ -7,7 +7,8 @@ export interface Option {
 
 /** The projects a parent can be chosen among. */
 export function parentChoices(projects: readonly Project[]): Option[] {
-  return projects.map((p) => ({ value: p.id, label: p.name }));
+  // The order of every project list (favorites first, then the priority, then the name): the same in all the modules.
+  return [...projects].sort(compareProjectsByImportance).map((p) => ({ value: p.id, label: p.name }));
 }
 
 export interface DetailOptions {
@@ -19,6 +20,8 @@ export interface DetailOptions {
   otherPaths: Option[];
   /** The projects that can become the parent: not the project itself and not one of its descendants (a cycle). */
   parents: Option[];
+  /** high, normal, low: what the priority form lets one choose. */
+  priorities: Option[];
 }
 
 /** What the forms of the detail page let one choose among (select fields: the user picks, never types an exact value). */
@@ -31,6 +34,7 @@ export function detailOptions(registry: Registry, project: Project): DetailOptio
     paths: project.paths.map((entry) => pathOption(entry.path)),
     otherPaths: project.paths.filter((entry) => !entry.main).map((entry) => pathOption(entry.path)),
     parents: parentChoices(registry.projects.filter((p) => !excluded.has(p.id))),
+    priorities: PROJECT_PRIORITIES.map((priority) => ({ value: priority, label: priority })),
   };
 }
 
@@ -41,6 +45,7 @@ export interface DetailForms {
   slug: { ref: string; slug: string };
   git: { ref: string; git: string };
   parent: { ref: string; parent: string };
+  priority: { ref: string; priority: string };
 }
 
 /** The initial data of the forms: the id (it fills the address of the action) and the current value. */
@@ -51,5 +56,6 @@ export function detailForms(project: Project): DetailForms {
     slug: { ref: project.id, slug: project.slug ?? '' },
     git: { ref: project.id, git: project.git ?? '' },
     parent: { ref: project.id, parent: project.parent ?? '' },
+    priority: { ref: project.id, priority: project.priority ?? 'normal' },
   };
 }

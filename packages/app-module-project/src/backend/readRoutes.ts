@@ -2,6 +2,7 @@ import {
   type Project,
   type Registry,
   defaultRegistryDir,
+  compareProjectsByImportance,
   filterProjects,
   findProjectIncludingDeleted,
   loadDeleted,
@@ -49,7 +50,8 @@ export function registerReadRoutes(kit: RouteKit): void {
       ready: true,
       count: shown.length,
       total: registry.projects.length,
-      projects: shown.map((p) => projectRow(p, registry)),
+      // The order of every list of projects: favorites, then the priority, then the name (the registry keeps its own order).
+      projects: [...shown].sort(compareProjectsByImportance).map((p) => projectRow(p, registry)),
       parentOptions: parentChoices(registry.projects),
       ...(registry.projects.length === 0 ? { emptyText: EMPTY_TEXT } : {}),
     });

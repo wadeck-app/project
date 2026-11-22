@@ -9,6 +9,7 @@ import {
   isVirtual,
   mainPath,
   normalizePath,
+  priorityOf,
   projectDir,
   toNativePath,
 } from '@wadeck-app/project-sdk';
@@ -27,6 +28,12 @@ export interface ProjectRow {
   parentName: string;
   labels: string[];
   labelsText: string;
+  favorite: boolean;
+  /** The star of a favorite, empty otherwise (a table cell shows text). */
+  favoriteText: string;
+  priority: 'high' | 'normal' | 'low';
+  /** high or low; a dash for normal. */
+  priorityText: string;
   mainPath?: string;
   mainPathText: string;
   virtual: boolean;
@@ -56,6 +63,10 @@ export function projectRow(project: Project, registry: Registry): ProjectRow {
     parentName: parentNameOf(project.parent, registry.projects),
     labels,
     labelsText: textOf(labels),
+    favorite: project.favorite === true,
+    favoriteText: project.favorite === true ? '★' : '',
+    priority: priorityOf(project),
+    priorityText: priorityOf(project) === 'normal' ? '-' : priorityOf(project),
     ...(main === undefined ? {} : { mainPath: main }),
     mainPathText: main === undefined ? '(virtual)' : toNativePath(main),
     virtual: isVirtual(project),
@@ -192,6 +203,10 @@ export interface Detail {
   aliasesLine: string;
   labelsLine: string;
   gitLine: string;
+  favorite: boolean;
+  priority: 'high' | 'normal' | 'low';
+  favoriteLine: string;
+  priorityLine: string;
   slug?: string;
   slugLine: string;
   virtual: boolean;
@@ -260,6 +275,10 @@ export function detailOf(registryDir: string, registry: Registry, project: Proje
     aliasesLine: `Aliases: ${textOf(project.aliases, 'none')}`,
     labelsLine: `Labels: ${textOf(labels, 'none')}`,
     gitLine: `Git: ${project.git ?? 'none'}`,
+    favorite: project.favorite === true,
+    priority: priorityOf(project),
+    favoriteLine: `Favorite: ${project.favorite === true ? 'yes' : 'no'}`,
+    priorityLine: `Priority: ${priorityOf(project)}`,
     ...(project.slug === undefined ? {} : { slug: project.slug }),
     slugLine: `Folder name (slug): ${project.slug ?? 'none'}`,
     virtual: isVirtual(project),

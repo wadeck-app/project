@@ -8,6 +8,7 @@ import {
   InvalidPathError,
   InvalidProjectLabelError,
   InvalidQualifiedIdError,
+  InvalidPriorityError,
   InvalidSlugError,
   InvalidToolError,
   LabelTakenError,
@@ -47,7 +48,7 @@ export interface HttpErrorResult {
 }
 
 const NOT_FOUND = [ProjectNotFoundError, ProjectLabelNotFoundError];
-const INVALID = [InvalidLabelError, InvalidProjectLabelError, InvalidLabelSelectorError, InvalidPathError, InvalidIdError, InvalidQualifiedIdError, InvalidSlugError, InvalidToolError, ProjectOptionError];
+const INVALID = [InvalidLabelError, InvalidProjectLabelError, InvalidLabelSelectorError, InvalidPathError, InvalidIdError, InvalidQualifiedIdError, InvalidPriorityError, InvalidSlugError, InvalidToolError, ProjectOptionError];
 const CONFLICT = [
   LabelTakenError,
   PathOwnedError,

@@ -64,9 +64,11 @@ sections:
               columns:
                 - { key: 'id', label: 'ID', mono: true, nowrap: true }
                 - { key: 'name', label: 'Name', nowrap: true }
+                - { key: 'favoriteText', label: 'Fav', nowrap: true }
                 - { key: 'aliasesText', label: 'Aliases' }
                 - { key: 'parentName', label: 'Parent', nowrap: true }
                 - { key: 'labelsText', label: 'Labels' }
+                - { key: 'priorityText', label: 'Priority', nowrap: true }
                 - { key: 'mainPathText', label: 'Main path', truncate: true, title: '{mainPathText}' }
                 - { key: 'virtualText', label: '', nowrap: true }
             - $type: Collapsible
@@ -177,6 +179,7 @@ sections:
               emptyMessage: "No project matches the filters: clear the label or the text filter, or add a project."
               columns:
                 - { key: 'name', label: 'Name', nowrap: true, sortable: true }
+                - { key: 'favoriteText', label: 'Fav', nowrap: true }
                 - { key: 'labelsText', label: 'Labels' }
                 - { key: 'parentName', label: 'Parent', nowrap: true, muted: true }
                 - { key: 'mainPathText', label: 'Path', truncate: true, muted: true, title: '{mainPathText}' }
@@ -234,6 +237,7 @@ sections:
                       emptyMessage: "No project matches the filters: clear the label or the text filter, or add a project."
                       columns:
                         - { key: 'name', label: 'Name', nowrap: true, sortable: true }
+                        - { key: 'favoriteText', label: 'Fav', nowrap: true }
                         - { key: 'labelsText', label: 'Labels' }
                         - { key: 'mainPathText', label: 'Path', truncate: true, muted: true, title: '{mainPathText}' }
                         - { key: 'virtualText', label: '', nowrap: true, badge: { virtual: info } }
@@ -321,9 +325,11 @@ sections:
                       emptyMessage: "No project matches the filters: clear the label or the text filter, or use the Add a project tab."
                       columns:
                         - { key: 'name', label: 'Name', nowrap: true, sortable: true }
+                        - { key: 'favoriteText', label: 'Fav', nowrap: true }
                         - { key: 'aliasesText', label: 'Aliases' }
                         - { key: 'parentName', label: 'Parent', nowrap: true }
                         - { key: 'labelsText', label: 'Labels' }
+                        - { key: 'priorityText', label: 'Priority', nowrap: true }
                         - { key: 'mainPathText', label: 'Path', truncate: true, muted: true, title: '{mainPathText}' }
                         - { key: 'virtualText', label: '', nowrap: true, badge: { virtual: info } }
                 - id: add
@@ -413,9 +419,11 @@ sections:
                   emptyMessage: "No project matches the filters: clear the label or the text filter, or add a project below."
                   columns:
                     - { key: 'name', label: 'Name', nowrap: true, sortable: true }
+                    - { key: 'favoriteText', label: 'Fav', nowrap: true }
                     - { key: 'aliasesText', label: 'Aliases' }
                     - { key: 'parentName', label: 'Parent', nowrap: true }
                     - { key: 'labelsText', label: 'Labels' }
+                    - { key: 'priorityText', label: 'Priority', nowrap: true }
                     - { key: 'mainPathText', label: 'Path', truncate: true, muted: true, title: '{mainPathText}' }
                     - { key: 'virtualText', label: '', nowrap: true, badge: { virtual: info } }
                     - { type: link, to: '{href}', label: Open the project, icon: external-link }

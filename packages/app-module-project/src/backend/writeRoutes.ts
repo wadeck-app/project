@@ -15,11 +15,14 @@ import {
   renameProject,
   renameSlug,
   restoreProject,
+  setFavorite,
   setGit,
   setMain,
   setParent,
+  setPriority,
   toNativePath,
 } from '@wadeck-app/project-sdk';
+import type { ProjectPriority } from '@wadeck-app/project-sdk';
 import { parseBody } from './body.js';
 import { RequestError } from './httpError.js';
 import { logMutation } from './mutationLog.js';
@@ -131,6 +134,29 @@ export function registerWriteRoutes(kit: RouteKit): void {
     const updated = await setParent(defaultRegistryDir(process.env), before(req).id, null);
     remembered('cleared the parent', updated);
     return changed(`Cleared the parent of ${updated.name}.`, updated);
+  });
+
+  // Favorite: a REST pair with no body (a row action of the shell sends none), PUT marks, DELETE removes the mark.
+  kit.route('PUT', '/projects/:ref/favorite', async (req) => {
+    parseBody(optionalBody(req), { ref: 'ignored?' });
+    const updated = await setFavorite(defaultRegistryDir(process.env), before(req).id, true);
+    remembered('marked as favorite', updated);
+    return changed(`${updated.name} is now a favorite.`, updated);
+  });
+
+  kit.route('DELETE', '/projects/:ref/favorite', async (req) => {
+    parseBody(optionalBody(req), { ref: 'ignored?' });
+    const updated = await setFavorite(defaultRegistryDir(process.env), before(req).id, false);
+    remembered('removed the favorite mark', updated);
+    return changed(`${updated.name} is no longer a favorite.`, updated);
+  });
+
+  kit.route('PUT', '/projects/:ref/priority', async (req) => {
+    const { priority } = parseBody(req.body, { ref: 'ignored?', priority: 'string' });
+    // The SDK refuses anything but high, normal and low and says them (400 through the error mapping).
+    const updated = await setPriority(defaultRegistryDir(process.env), before(req).id, priority as ProjectPriority);
+    remembered(`set the priority to ${priority}`, updated);
+    return changed(`Priority of ${updated.name}: ${priority}.`, updated);
   });
 
   kit.route('PUT', '/projects/:ref/git', async (req) => {

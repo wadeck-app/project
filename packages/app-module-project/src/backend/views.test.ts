@@ -188,7 +188,8 @@ describe('dsl-views', () => {
     for (const [name, action] of Object.entries(actions)) {
       expect(action.successMessage, `${file} ${name} successMessage`).toEqual(expect.any(String));
       expect(action.errorPrefix, `${file} ${name} errorPrefix`).toEqual(expect.any(String));
-      if (action.url.startsWith('DELETE ')) {
+      // Removing a star loses nothing and is undone by one click: asking would only slow down the list of favorites.
+      if (action.url.startsWith('DELETE ') && name !== 'clearFavorite') {
         expect(action.confirm, `${file} ${name} is a DELETE: it must have a confirm`).toEqual(expect.any(String));
       }
     }
