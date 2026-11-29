@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { loadRegistry } from '@wadeck-app/project-sdk';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { type Harness, makeHarness, native } from '../testHelpers.js';
@@ -38,11 +39,11 @@ describe('read commands', () => {
     it('lists id, name, aliases, parent and main path, virtual projects included', async () => {
       const result = await h.cli(['list']);
       const lines = result.out.split('\n');
-      expect(lines[0]).toMatch(/^ID\s+NAME\s+ALIASES\s+PARENT\s+LABELS\s+FAV\s+PRIORITY\s+MAIN PATH$/);
+      expect(lines[0]).toMatch(/^ID\s+NAME\s+ALIASES\s+PARENT\s+LABELS\s+FAV\s+PRIORITY\s+REMOTE\s+MAIN PATH$/);
       const shopLine = lines.find((l) => l.includes(idOf('shop')))!;
       expect(shopLine).toMatch(new RegExp(`${idOf('shop')}\\s+shop\\s+sh\\s+base\\s+-\\s+`));
       expect(shopLine.endsWith(native(shop))).toBe(true);
-      expect(lines.find((l) => l.includes(idOf('base')))).toMatch(/base\s+-\s+-\s+-\s+-\s+normal\s+\(virtual\)$/);
+      expect(lines.find((l) => l.includes(idOf('base')))).toMatch(/base\s+-\s+-\s+-\s+-\s+normal\s+-\s+\(virtual\)$/);
     });
 
     it('prints the projects as a JSON array', async () => {
@@ -68,7 +69,21 @@ describe('read commands', () => {
         `    ${native(shop)} (main)`,
         `    ${native(wt)}`,
         '  git: git@x:shop.git',
+        '  remote: none',
         `  folder: ${native(`${h.registryDir.replace(/\\/g, '/')}/projects/${idOf('shop')}-shop`)}`,
+        '  tools: none yet',
+      ]);
+    });
+
+    it('lists the tool folders that exist, with their kinds, in text and in JSON', async () => {
+      await h.cli(['path', 'shop', '--tool', 'flow', '--kind', 'config', '--ensure']);
+      await h.cli(['path', 'shop', '--tool', 'task', '--kind', 'data', '--ensure']);
+      const text = await h.cli(['show', 'shop']);
+      expect(text.out).toContain('  tools: flow (config), task (data)');
+      const json = JSON.parse((await h.cli(['show', 'shop', '--json'])).out);
+      expect(json.tools).toEqual([
+        { tool: 'flow', kinds: ['config'] },
+        { tool: 'task', kinds: ['data'] },
       ]);
     });
 
@@ -107,6 +122,52 @@ describe('read commands', () => {
     it('prints it as JSON', async () => {
       const result = await h.cli(['path', 'shop', '--json']);
       expect(JSON.parse(result.out)).toEqual({ path: `${h.registryDir.replace(/\\/g, '/')}/projects/${idOf('shop')}-shop` });
+    });
+  });
+
+  describe('path --tool', () => {
+    const folderOf = (): string => `${h.registryDir.replace(/\\/g, '/')}/projects/${idOf('shop')}-shop`;
+
+    it('prints the folder of a tool (config, data, cache, logs) without creating it', async () => {
+      const result = await h.cli(['path', 'shop', '--tool', 'flow', '--kind', 'config']);
+      expect(result).toMatchObject({ code: 0, out: `${folderOf()}/flow/config` });
+      expect(existsSync(`${folderOf()}/flow`)).toBe(false);
+    });
+
+    it('creates the folder with --ensure', async () => {
+      const result = await h.cli(['path', 'shop', '--tool', 'flow', '--kind', 'config', '--ensure']);
+      expect(result.out).toBe(`${folderOf()}/flow/config`);
+      expect(existsSync(`${folderOf()}/flow/config`)).toBe(true);
+    });
+
+    it('prints it as JSON with the tool and the kind', async () => {
+      const result = await h.cli(['path', 'shop', '--tool', 'flow', '--kind', 'data', '--json']);
+      expect(JSON.parse(result.out)).toEqual({ path: `${folderOf()}/flow/data`, tool: 'flow', kind: 'data' });
+    });
+
+    it('asks for --kind when --tool is given (no silent default)', async () => {
+      const result = await h.cli(['path', 'shop', '--tool', 'flow']);
+      expect(result.code).not.toBe(0);
+      expect(result.err).toContain('--kind');
+      expect(result.err).toContain('config, data, cache or logs');
+    });
+
+    it('refuses --kind and --ensure without --tool, and says why', async () => {
+      const kind = await h.cli(['path', 'shop', '--kind', 'config']);
+      expect(kind.code).not.toBe(0);
+      expect(kind.err).toContain('--tool');
+      const ensure = await h.cli(['path', 'shop', '--ensure']);
+      expect(ensure.code).not.toBe(0);
+      expect(ensure.err).toContain('--tool');
+    });
+
+    it('refuses an invalid tool or kind with the rule', async () => {
+      const tool = await h.cli(['path', 'shop', '--tool', 'Bad_Tool', '--kind', 'config']);
+      expect(tool.code).not.toBe(0);
+      expect(tool.err).toContain('^[a-z][a-z0-9-]*$');
+      const kind = await h.cli(['path', 'shop', '--tool', 'flow', '--kind', 'secrets']);
+      expect(kind.code).not.toBe(0);
+      expect(kind.err).toContain('config, data, cache or logs');
     });
   });
 

@@ -1,4 +1,4 @@
-import { mkdirSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { getChain } from './chain.js';
 import { InvalidIdError, InvalidToolError, ProjectDirAmbiguousError } from './errors.js';
@@ -89,4 +89,24 @@ function toolDirIn(base: string, tool: string, kind: ToolDirKind, options: { ens
 /** Config directories of the project and its ancestors, root first. Reads the disk (the folder of each project is resolved, see projectDir; the slugs come from `registry`), but not the config files: the CLIs read and parse them. */
 export function getConfigLayers(registry: Registry, registryDir: string, project: Project, tool: string): ConfigLayer[] {
   return getChain(registry, project).map((p) => ({ project: p, dir: toolDirIn(resolveProjectDir(registryDir, p.id, p), tool, 'config') }));
+}
+
+export interface ProjectToolFolder {
+  tool: string;
+  /** The kinds (config, data, cache, logs) that exist on disk for this tool. */
+  kinds: ToolDirKind[];
+}
+
+/** The tool folders that exist in the folder of the project (none when it does not exist yet), sorted by tool. Reads the disk only; nothing is created. */
+export function listProjectTools(registryDir: string, projectId: string): ProjectToolFolder[] {
+  const base = projectDir(registryDir, projectId);
+  const tools: ProjectToolFolder[] = [];
+  for (const entry of projectsEntries(base).sort()) {
+    if (!TOOL_PATTERN.test(entry) || !statSync(join(base, entry)).isDirectory()) {
+      continue;
+    }
+    const kinds = TOOL_DIR_KINDS.filter((kind) => existsSync(join(base, entry, kind)));
+    tools.push({ tool: entry, kinds: [...kinds] });
+  }
+  return tools;
 }

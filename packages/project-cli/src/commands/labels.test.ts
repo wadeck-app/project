@@ -140,7 +140,7 @@ it('filters with wildcards: key::*, *::value, *::*, combined with AND', async ()
 
     it('shows a LABELS column', async () => {
       const lines = (await h.cli(['list'])).out.split('\n');
-      expect(lines[0]).toMatch(/^ID\s+NAME\s+ALIASES\s+PARENT\s+LABELS\s+FAV\s+PRIORITY\s+MAIN PATH$/);
+      expect(lines[0]).toMatch(/^ID\s+NAME\s+ALIASES\s+PARENT\s+LABELS\s+FAV\s+PRIORITY\s+REMOTE\s+MAIN PATH$/);
       expect(lines.find((l) => /\sa\s/.test(l))).toMatch(/\sstate::production,sandbox\s/);
       expect(lines.find((l) => /\sc\s/.test(l))).toMatch(/\s-\s+-\s+-\s+\S/);
     });

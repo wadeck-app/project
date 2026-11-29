@@ -1,3 +1,4 @@
+import { remoteProblem } from './remoteCheck.js';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { writeFileAtomic } from './atomicWrite.js';
@@ -54,6 +55,12 @@ function projectProblem(value: unknown, withDeletedAt: boolean): string | undefi
   }
   if (value['priority'] !== undefined && !isProjectPriority(value['priority'])) {
     return `has a 'priority' that is not one of ${PROJECT_PRIORITIES.join(', ')}`;
+  }
+  if (value['remote'] !== undefined) {
+    const problem = remoteProblem(value['remote']);
+    if (problem !== undefined) {
+      return `has a 'remote' that is not valid: ${problem}`;
+    }
   }
   for (const key of ['parent', 'git', 'slug'] as const) {
     if (value[key] !== undefined && typeof value[key] !== 'string') {

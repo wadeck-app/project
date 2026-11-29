@@ -1,3 +1,4 @@
+import { remoteProblem } from './remoteCheck.js';
 import { getChain } from './chain.js';
 import { InvalidPathError, RegistryInvalidError } from './errors.js';
 import { isIdLike } from './ids.js';
@@ -45,6 +46,12 @@ function checkIdentity(project: Project): void {
   }
   if (project.priority !== undefined && !isProjectPriority(project.priority)) {
     throw new RegistryInvalidError(`${describe(project)}: priority '${String(project.priority)}' is not one of ${PROJECT_PRIORITIES.join(', ')}; set it with the project priority command`);
+  }
+  if (project.remote !== undefined) {
+    const problem = remoteProblem(project.remote);
+    if (problem !== undefined) {
+      throw new RegistryInvalidError(`${describe(project)}: remote is not valid: ${problem}; fix it with 'project remote set' or drop it with 'project remote clear'`);
+    }
   }
   if (project.slug !== undefined) {
     try {

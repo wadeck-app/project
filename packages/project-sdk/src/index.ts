@@ -1,5 +1,5 @@
 export * from './errors.js';
-export type { DeletedProject, DeletedRegistry, Project, ProjectPath, Registry } from './types.js';
+export type { DeletedProject, DeletedRegistry, Project, ProjectPath, ProjectRemote, Registry } from './types.js';
 
 export { defaultRegistryDir } from './registryDir.js';
 export { generateId, isIdLike } from './ids.js';
@@ -30,6 +30,7 @@ export type { MutationOptions } from './update.js';
 export { type AddProjectInput, addAlias, addProject, removeAlias, renameProject, setGit, setParent } from './projectMutations.js';
 export { type RenameSlugOptions, type RenameSlugResult, renameSlug } from './projectSlug.js';
 export { MAX_SLUG_LENGTH, slugify, validateSlug } from './slug.js';
+export { REMOTE_ID_RULE, remoteOf, remoteProblem, setRemote } from './projectRemote.js';
 export { PROJECT_PRIORITIES, type ProjectPriority, compareProjectsByImportance, isProjectPriority, priorityOf, setFavorite, setPriority } from './projectImportance.js';
 export { addPath, movePath, removePath, setMain } from './pathMutations.js';
 export { removeProject } from './removal.js';
@@ -50,7 +51,7 @@ export {
 } from './resolution.js';
 
 export { getAncestors, getChain, getChildren, getDescendants } from './chain.js';
-export { type ConfigLayer, type ToolDirKind, getConfigLayers, projectDir, projectToolDir } from './toolDirs.js';
+export { type ConfigLayer, type ProjectToolFolder, type ToolDirKind, getConfigLayers, listProjectTools, projectDir, projectToolDir } from './toolDirs.js';
 export {
   type ConfigScope,
   type ConfigSchema,

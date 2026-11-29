@@ -1,6 +1,7 @@
-import { describeProject, getChain, priorityOf, toNativePath } from '@wadeck-app/project-sdk';
+import { describeProject, getChain, listProjectTools, priorityOf, toNativePath } from '@wadeck-app/project-sdk';
 import type { TargetCommand } from '../command.js';
 import { forJson, labelList, pathLines, projectFolder } from '../format.js';
+import { remoteText } from './remote.js';
 
 export const showCommand: TargetCommand = {
   name: 'show',
@@ -12,8 +13,9 @@ export const showCommand: TargetCommand = {
     const { project } = scope;
     const chain = getChain(registry, project);
     const folder = projectFolder(context.registryDir, project);
+    const tools = listProjectTools(context.registryDir, project.id);
     return {
-      json: { ...forJson(project), chain: chain.map(({ id, name }) => ({ id, name })), folder },
+      json: { ...forJson(project), chain: chain.map(({ id, name }) => ({ id, name })), folder, tools },
       lines: [
         describeProject(project),
         `  slug: ${project.slug ?? 'none'}`,
@@ -25,7 +27,9 @@ export const showCommand: TargetCommand = {
         '  paths:',
         ...pathLines(project, '    '),
         `  git: ${project.git ?? 'none'}`,
+        `  remote: ${project.remote === undefined ? 'none' : remoteText(project.remote)}`,
         `  folder: ${toNativePath(folder)}`,
+        `  tools: ${tools.length === 0 ? 'none yet' : tools.map((t) => `${t.tool} (${t.kinds.join(', ')})`).join(', ')}`,
       ],
     };
   },

@@ -195,3 +195,5 @@ There is no registry override in v1. Isolate tests by setting `XDG_CONFIG_HOME` 
 ## Development
 
 `npm run build` then `npm test` (the multi-process and CJS tests use `dist/`; a missing build fails them).
+
+Remote reference: `Project.remote?: { machine, id, name? }` (same project on another machine; `machine` = UUID lowercase, `id` = project id there, `name` display only and never used to resolve). `remoteOf(project)` returns it, `undefined` when none, and throws `InvalidRemoteError` (`.problem`) when the stored value is malformed; `setRemote(registryDir, ref, remote | null)` writes under the lock (null removes; a refused value writes nothing); `remoteProblem(value)` and `REMOTE_ID_RULE` give the rule. Loading a registry with a malformed `remote` fails with the field. Additive: schemaVersion stays 1, an older SDK keeps the field when it rewrites. Tool folders: `listProjectTools(registryDir, id)` returns `{ tool, kinds }[]` of what exists on disk (reads only); `projectToolDir(..., 'flow', 'config')` is the flow content folder.

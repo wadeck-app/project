@@ -1,11 +1,11 @@
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DanglingParentError, InvalidIdError, InvalidToolError } from './errors.js';
 import { makeProject, makeRegistry } from './testHelpers.js';
 import { defaultRegistryDir } from './registryDir.js';
-import { getConfigLayers, projectDir, projectToolDir } from './toolDirs.js';
+import { getConfigLayers, listProjectTools, projectDir, projectToolDir } from './toolDirs.js';
 
 describe('defaultRegistryDir', () => {
   it('uses $XDG_CONFIG_HOME/project when set', () => {
@@ -116,5 +116,34 @@ describe('projectToolDir kinds', () => {
     } finally {
       rmSync(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
     }
+  });
+});
+
+describe('listProjectTools', () => {
+  let dir: string;
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), 'project-sdk-listtools-'));
+  });
+
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
+  });
+
+  it('is empty when the project folder does not exist yet', () => {
+    expect(listProjectTools(dir, 'abcdef01')).toEqual([]);
+  });
+
+  it('lists the tool folders that exist with the kinds that exist, sorted, ignoring anything else', () => {
+    projectToolDir(dir, 'abcdef01', 'task', 'data', { ensure: true });
+    projectToolDir(dir, 'abcdef01', 'flow', 'config', { ensure: true });
+    projectToolDir(dir, 'abcdef01', 'flow', 'logs', { ensure: true });
+    // A folder that is not a tool folder (invalid name) or a file is not a tool.
+    mkdirSync(join(projectDir(dir, 'abcdef01'), 'Not_A_Tool', 'config'), { recursive: true });
+    writeFileSync(join(projectDir(dir, 'abcdef01'), 'notes.txt'), 'x');
+    expect(listProjectTools(dir, 'abcdef01')).toEqual([
+      { tool: 'flow', kinds: ['config', 'logs'] },
+      { tool: 'task', kinds: ['data'] },
+    ]);
   });
 });

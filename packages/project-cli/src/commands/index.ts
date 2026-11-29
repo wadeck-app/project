@@ -8,6 +8,7 @@ import { labelAddCommand, labelRemoveCommand } from './label.js';
 import { listCommand } from './list.js';
 import { parentClearCommand, parentSetCommand } from './parent.js';
 import { pathCommand } from './path.js';
+import { remoteClearCommand, remoteSetCommand } from './remote.js';
 import { pathsAddCommand, pathsMainCommand, pathsMoveCommand, pathsRemoveCommand } from './paths.js';
 import { removeCommand } from './remove.js';
 import { restoreCommand } from './restore.js';
@@ -28,6 +29,8 @@ export const COMMANDS: Command[] = [
   favoriteCommand,
   unfavoriteCommand,
   priorityCommand,
+  remoteSetCommand,
+  remoteClearCommand,
   aliasAddCommand,
   aliasRemoveCommand,
   parentSetCommand,

@@ -22,7 +22,19 @@ export interface Project {
   favorite?: boolean;
   /** high or low (normal is never written: it removes the field, but a hand-written 'normal' is accepted); missing = normal. See projectImportance.ts. */
   priority?: 'high' | 'normal' | 'low';
+  /** Where the same project lives on another machine (see projectRemote.ts). Missing on the machine that holds the project itself. */
+  remote?: ProjectRemote;
   createdAt: string;
+}
+
+/** The project on another machine: the machine by its UUID (the only identifier that never changes), the project by its id there. */
+export interface ProjectRemote {
+  /** Machine UUID, 36 characters lowercase (`machine status`). Never a name or an alias: those can change. */
+  machine: string;
+  /** Project id on that machine (letters, digits, _ and inner -, 64 characters at most). */
+  id: string;
+  /** Name of the machine when it was registered: display only, may be stale, never used to resolve anything. */
+  name?: string;
 }
 
 export interface DeletedProject extends Project {

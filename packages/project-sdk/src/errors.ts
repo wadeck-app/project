@@ -356,3 +356,14 @@ export class InvalidPriorityError extends ProjectError {
     this.priority = details.priority;
   }
 }
+
+/** A remote reference (machine UUID, project id on that machine) that is malformed. */
+export class InvalidRemoteError extends ProjectError {
+  /** What is wrong, with the way out. */
+  readonly problem: string;
+
+  constructor(message: string, details: { problem: string }) {
+    super('INVALID_REMOTE', message);
+    this.problem = details.problem;
+  }
+}
