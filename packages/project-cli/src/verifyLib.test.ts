@@ -44,13 +44,13 @@ describe('ci/scripts/verify-lib.sh', () => {
     expect(failed.stderr).toContain("the version: expected '1', got '2'");
   });
 
-  it('assert_platform_package_installed passes when npm lists a platform package and fails loudly when none was installed', () => {
-    const present = bash('npm() { echo /g/node_modules/@wadeck-app/project-cli; echo /g/node_modules/@wadeck-app/project-cli-linux-x64; }; export -f npm; assert_platform_package_installed');
-    expect(present.status, present.stderr).toBe(0);
-    const absent = bash('npm() { echo /g/node_modules/@wadeck-app/project-cli; }; export -f npm; assert_platform_package_installed');
-    expect(absent.status).not.toBe(0);
-    expect(absent.stderr).toContain('no platform package');
-    expect(absent.stderr).toContain('optionalDependencies');
+  it('assert_no_platform_package_installed passes when npm lists only the single package and fails loudly when a platform package came with it', () => {
+    const single = bash('npm() { echo /g/node_modules/@wadeck-app/project-cli; }; export -f npm; assert_no_platform_package_installed');
+    expect(single.status, single.stderr).toBe(0);
+    const withPlatform = bash('npm() { echo /g/node_modules/@wadeck-app/project-cli; echo /g/node_modules/@wadeck-app/project-cli-linux-x64; }; export -f npm; assert_no_platform_package_installed');
+    expect(withPlatform.status).not.toBe(0);
+    expect(withPlatform.stderr).toContain('platform package');
+    expect(withPlatform.stderr).toContain('optionalDependencies');
   });
 
   it('the scripts have a header saying how to run them locally', () => {

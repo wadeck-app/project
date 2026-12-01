@@ -64,13 +64,12 @@ fail() {
   exit 1
 }
 
-# The platform package (the Go launcher) must come with the install: its optionalDependencies range must match the version
-# (the range >=0.0.0-0 does not match a prerelease version, npm then silently installs none and only `start` would fetch it).
-assert_platform_package_installed() {
+# The CLI is ONE plain-JavaScript package (a company MDM flags an unsigned executable): no platform package (@wadeck-app/project-cli-<os>-<cpu>) must come with the install.
+assert_no_platform_package_installed() {
   local listed
   listed="$(npm ls -g --all --parseable 2>/dev/null | grep -c 'project-cli-\(win32\|darwin\|linux\)-' || true)"
-  [ "$listed" -ge 1 ] || fail "no platform package (@wadeck-app/project-cli-<os>-<cpu>) was installed with the CLI: check the optionalDependencies of the published main package"
-  echo "ok: a platform package is installed ($listed)"
+  [ "$listed" -eq 0 ] || fail "$listed platform package(s) (@wadeck-app/project-cli-<os>-<cpu>) were installed with the CLI: the published package must have no optionalDependencies"
+  echo "ok: no platform package is installed"
 }
 
 assert_equals() {
@@ -137,7 +136,7 @@ isolate_env() {
 
 # --- running the CLI ------------------------------------------------------------------------------------------------
 
-# The installed `project` command (the bin shim of the global install) runs on every platform of the release: win32-x64, darwin-arm64, linux-x64.
+# The installed `project` command (the bin shim of the global install, which runs node on the bundle) works on every platform of the release: win32-x64, darwin-arm64, linux-x64.
 project() {
   command project "$@"
 }
@@ -158,10 +157,10 @@ run_project() {
   return $status
 }
 
-# The very first run of the bin launcher installs its platform package and prints npm's output before the answer of the command:
-# it is run once, under its own label, so that no later check has to deal with that noise.
+# First run of a freshly installed version, under its own label. The version being replaced by verify-update.sh may still be one that came with
+# the Go launcher (it installs its platform package on first run and prints npm's output before the answer): no later check has to deal with that noise.
 first_run() {
-  step "first run: the launcher may install its platform package"
+  step "first run"
   local status=0
   run_project --version || status=$?
   if [ "$status" -ne 0 ]; then

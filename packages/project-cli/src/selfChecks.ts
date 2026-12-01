@@ -1,8 +1,10 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { addAlias, addProject, loadRegistry, resolveReference } from '@wadeck-app/project-sdk';
 import type { SelfCheckResult } from '@wadeck-app/shared-cli';
+import { findLeftoverLaunchers, leftoverLauncherWarnings } from './leftoverLauncher.js';
+import { ownBundlePath } from './ownBundle.js';
 import { currentVersion } from './version.js';
 
 type Check = () => Promise<SelfCheckResult>;
@@ -29,8 +31,18 @@ async function inTempRegistry(body: (registryDir: string) => Promise<void>): Pro
   }
 }
 
+export interface SelfCheckOptions {
+  /** `<node_modules>/@wadeck-app`, where the old platform packages of an older global install would sit. Default: the one this bundle is installed in. */
+  scopeDir?: string;
+  /** Where the warnings go (default: stderr, as `[warn] launcher - ...`). */
+  warn?: (line: string) => void;
+}
+
 /** The checks `project cli self-check` runs; the updater runs them on the freshly installed version before keeping it. */
-export function selfChecks(): Check[] {
+export function selfChecks(options: SelfCheckOptions = {}): Check[] {
+  // The bundle sits in <node_modules>/@wadeck-app/project-cli: the scope is two levels up.
+  const scopeDir = options.scopeDir ?? dirname(dirname(ownBundlePath()));
+  const warn = options.warn ?? ((line: string) => void process.stderr.write(`[warn] launcher - ${line}\n`));
   return [
     check('Version', () => {
       if (currentVersion() === '') {
@@ -56,5 +68,15 @@ export function selfChecks(): Check[] {
         }
       }),
     ),
+    // An old platform package (the unsigned Go executable) installed on its own survives the update: the check stays ok (the CLI works), the warning names the command that removes it.
+    async () => {
+      // Not run from <node_modules>/@wadeck-app/project-cli (a plain tsc build, a bundle copied elsewhere): there is nothing to look at, and "none found" would be a lie.
+      if (basename(scopeDir) !== '@wadeck-app') {
+        return { name: 'Launcher', ok: true, detail: `skipped: the bundle is not installed under node_modules/@wadeck-app (looked at ${scopeDir})` };
+      }
+      const leftovers = findLeftoverLaunchers(scopeDir);
+      leftoverLauncherWarnings(leftovers).forEach(warn);
+      return { name: 'Launcher', ok: true, detail: leftovers.length === 0 ? 'no native launcher installed' : `${leftovers.length} old native launcher package(s) found (see the warning)` };
+    },
   ];
 }

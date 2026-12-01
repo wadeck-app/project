@@ -93,7 +93,7 @@ describe('project cli ...', () => {
   it('self-check: runs the checks of the install', async () => {
     await h.cli(['cli', 'self-check']);
     expect(selfCheck.runSelfCheck).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(selfCheck.runSelfCheck).mock.calls[0]![0]).toHaveLength(3);
+    expect(vi.mocked(selfCheck.runSelfCheck).mock.calls[0]![0]).toHaveLength(4);
   });
 
   it('prints nothing more with --json: these commands write their own output', async () => {

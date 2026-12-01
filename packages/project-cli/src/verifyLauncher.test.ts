@@ -52,7 +52,7 @@ describe('the install and update checks against the noisy launcher (ci/scripts/v
     it('runs the command once under its own label and shows what it printed, so the noise is in the log and not in a comparison', () => {
       const result = bash(`isolate_env > /dev/null; project() { ${NOISE} echo "${VERSION}"; }; first_run`);
       expect(result.status, result.stderr).toBe(0);
-      expect(result.stdout).toContain('==> first run: the launcher may install its platform package');
+      expect(result.stdout).toContain('==> first run');
       expect(result.stdout + result.stderr).toContain('added 1 package in 2s');
     });
 

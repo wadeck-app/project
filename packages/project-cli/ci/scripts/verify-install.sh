@@ -17,8 +17,7 @@ isolate_env
 
 step "(a) npm install -g @wadeck-app/project-cli@$VERSION"
 install_global "@wadeck-app/project-cli@$VERSION"
-assert_platform_package_installed
-first_run
+assert_no_platform_package_installed
 
 step "(b) project --version prints exactly the version"
 ACTUAL="$(installed_version)"

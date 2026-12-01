@@ -97,17 +97,18 @@ stderr always carries one line stating how the registry and project were resolve
 
 ## Distribution
 
-Same stack as the task and queue CLIs. `npm run bundle` (esbuild, needs `BUNDLE_VERSION`, no default) makes `project.cjs` and `project-updater.cjs` (< 500 KB), with the SDK inlined: the published package has no runtime dependency. It also runs `npm run bundle` in `packages/app-module-project` and copies its `dist-module` to `dist-bundle/app-module/`. `ci/scripts/generate-platform-packages.sh project:app-module/` (the part after `:` adds `app-module/` to the files of the dist package) generates `project-cli-dist` (published as `@wadeck-app/project-cli`, with the `bin/project.js` launcher) and `project-cli-{win32-x64,darwin-arm64,darwin-x64}` (the Go launcher), `copy-binaries.sh` fills them. The pipeline is `.github/workflows/publish.yml`.
+ONE plain-JavaScript package, no native file: the Go launcher and the three `project-cli-<platform>` packages are gone (a company MDM flags an unsigned executable, and the launcher only did something for `start`, which `project` does not have).
+
+`npm run bundle` (esbuild, needs `BUNDLE_VERSION`, no default) makes `project.cjs` and `project-updater.cjs` (< 500 KB), with the SDK inlined: the published package has no runtime dependency. It also runs `npm run bundle` in `packages/app-module-project` and copies its `dist-module` to `dist-bundle/app-module/`. `ci/scripts/generate-dist-package.sh project:app-module/` (the part after `:` adds `app-module/` to the files) generates `project-cli-dist` (published as `@wadeck-app/project-cli`, with `bin/project.js`, a shim that runs `node project.cjs <args>` for every command) and `copy-bundles.sh` fills it. The pipeline is `.github/workflows/publish.yml`; it refuses a tarball that carries a native file (by name or magic bytes) or an `optionalDependencies`.
 
 | File | Origin |
 |---|---|
-| Go launcher sources, `build.sh` | not copied: `@wadeck-app/singleton-daemon-kit` (devDependency), `ci/scripts/build-launcher.mjs` calls its `build.sh` with `ci/launcher-project.config.json` |
-| `ci/templates/bin-launcher.js.tmpl`, `ci/scripts/generate-platform-packages.sh` | copied unchanged from the canonical `ci-templates` repo (`templates/`, `scripts/`, synced with ci-templates commit 4c1c235) |
-| `ci/scripts/build-launcher.mjs`, `copy-binaries.sh` | written here from the equivalent scripts of `task-cli` (names changed; the app-module is copied as in `task-cli`) |
+| `ci/templates/bin-shim.js.tmpl`, `ci/scripts/generate-dist-package.sh` | copied from the canonical `ci-templates` repo (commit e03a0ac); the template differs by one thing: it sets `LAUNCHER_BUNDLE_OVERRIDE` to its own bundle for the child, so the updater finds `project-updater.cjs` and a value leaked by another CLI is replaced instead of warned about |
+| `ci/scripts/copy-bundles.sh` | written here (bundles, app-module, README) |
 
-The canonical launcher template has no `windowsHide` and no `--cli-background` / `--cli-foreground` handling, which the task and queue copies added; the project CLI needs neither (no daemon, nothing spawns it in the background). If one day it does, change the template in `ci-templates` and copy it again.
+Platforms: Windows x64, macOS arm64 (Apple silicon) and Linux x64, selected by `PLATFORMS=win32-x64,darwin-arm64,linux-x64` in `publish.yml`. Intel Macs and Linux arm64 are not supported: the shim refuses them with `unsupported platform <platform>-<arch>` before running anything.
 
-Platforms: Windows x64, macOS arm64 (Apple silicon) and Linux x64 have a platform package, selected by `PLATFORMS=win32-x64,darwin-arm64,linux-x64` in `publish.yml`. Intel Macs and Linux arm64 are not supported: the shim refuses them with `unsupported platform <platform>-<arch>` before running anything. The Go launcher of each platform comes from `singleton-daemon-kit` (`project_<os>_<arch>_release`, copied by `ci/scripts/copy-binaries.sh`); the kit also builds `linux/arm64` and `darwin/amd64`, which project does not ship.
+Leftover of an older install: an update removes the platform package nested in `project-cli`, but a top-level `@wadeck-app/project-cli-<platform>` of an older global install stays on disk with its unsigned executable. `project cli self-check` (check `Launcher`) stays ok and prints `[warn] launcher - ... Fix: npm uninstall -g @wadeck-app/project-cli-<platform>`; project deletes nothing.
 
 Install check: after each publish the job `verify-install` installs the published version on Linux, macOS and Windows in a temp environment and runs `ci/scripts/verify-install.sh <version>` (install, `--version`, `cli self-check`, a smoke test, the packaged app-module and the `deferred` outcome of `cli register` with app-core stopped) and `ci/scripts/verify-update.sh <version>` (the previous published version updates itself, rolls back, updates again; the update must register the app-module). Both can be run locally; see their headers.
 

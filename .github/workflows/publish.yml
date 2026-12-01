@@ -78,11 +78,6 @@ jobs:
                   registry-url: 'https://npm.pkg.github.com'
                   scope: '@wadeck-app'
 
-            # The Go launcher is built by the build.sh of @wadeck-app/singleton-daemon-kit
-            - uses: actions/setup-go@v5
-              with:
-                  go-version: '1.26'
-
             - name: Install dependencies
               run: npm ci
               env:
@@ -90,9 +85,6 @@ jobs:
 
             - name: Build TypeScript
               run: npm run build
-
-            - name: Build Go launchers
-              run: npm run build-launcher
 
             - name: Compute version
               id: version
@@ -106,22 +98,37 @@ jobs:
               env:
                   BUNDLE_VERSION: ${{ steps.version.outputs.version }}
 
+            # ONE plain-JavaScript package, no native file (a company MDM flags an unsigned executable).
             # Windows, Apple silicon and Linux x64 only: the shim refuses every other host with a clear message.
-            # PKG_VERSION pins the platform packages to this build: the range >=0.0.0-0 does not match a prerelease version, so npm would install none
-            - name: Generate platform package directories
+            - name: Generate the package directory
               env:
                   PLATFORMS: win32-x64,darwin-arm64,linux-x64
-                  PKG_VERSION: ${{ steps.version.outputs.version }}
-              run: bash packages/project-cli/ci/scripts/generate-platform-packages.sh project:app-module/
+              run: bash packages/project-cli/ci/scripts/generate-dist-package.sh project:app-module/
 
-            - name: Copy artifacts to platform packages
-              run: bash packages/project-cli/ci/scripts/copy-binaries.sh
+            - name: Copy the bundles into the package
+              run: bash packages/project-cli/ci/scripts/copy-bundles.sh
 
-            - name: Set version in all generated packages
+            - name: Set the version
+              run: (cd packages/project-cli-dist && npm pkg set version="${{ steps.version.outputs.version }}")
+
+            # Refuse to publish a tarball that holds a native file, by name or by magic bytes (PE "MZ", ELF, Mach-O), or that declares a dependency on a platform package
+            - name: Check that the package carries no native file
               run: |
-                  for pkg in project-cli-dist project-cli-win32-x64 project-cli-darwin-arm64 project-cli-linux-x64; do
-                    (cd "packages/$pkg" && npm pkg set version="${{ steps.version.outputs.version }}")
-                  done
+                  out="$(mktemp -d)"
+                  (cd packages/project-cli-dist && npm pack --silent --pack-destination "$out" >/dev/null)
+                  tgz="$(ls "$out"/*.tgz)"
+                  tar -tvzf "$tgz"
+                  mkdir "$out/unpacked"
+                  tar -xzf "$tgz" -C "$out/unpacked"
+                  fail=0
+                  if tar -tzf "$tgz" | grep -E '\.(exe|node|dll|dylib|so|a|lib)$'; then echo "FAIL the tarball carries a native file (by name)" >&2; fail=1; fi
+                  while IFS= read -r -d '' f; do
+                    magic="$(head -c 4 "$f" | od -An -tx1 | tr -d ' \n')"
+                    case "$magic" in 4d5a??00|7f454c46|feedface|feedfacf|cefaedfe|cffaedfe|cafebabe|bebafeca) echo "FAIL native file (magic $magic): $f" >&2; fail=1 ;; esac
+                  done < <(find "$out/unpacked" -type f -print0)
+                  if grep -q 'optionalDependencies' "$out/unpacked/package/package.json"; then echo "FAIL package.json declares optionalDependencies (a platform package)" >&2; fail=1; fi
+                  if grep -q '"version": "0.0.0"' "$out/unpacked/package/package.json"; then echo "FAIL package.json still has the placeholder version 0.0.0 (the version was not stamped)" >&2; fail=1; fi
+                  test "$fail" = 0
 
             # What gets published must run and know its version, or the auto-update of the installed CLIs would loop on it
             - name: Verify the generated bundle prints the stamped version
@@ -137,6 +144,12 @@ jobs:
                     echo "::error::project.cjs --version printed '$actual', expected '$expected'"
                     exit 1
                   fi
+                  # The shim that ships (bin/project.js) runs the bundle from the generated layout, before anything is published
+                  shim_actual="$(node packages/project-cli-dist/bin/project.js --version)"
+                  if [ "$shim_actual" != "$expected" ]; then
+                    echo "::error::bin/project.js --version printed '$shim_actual', expected '$expected'"
+                    exit 1
+                  fi
                   node packages/project-cli-dist/project.cjs cli self-check
 
             # The CLI bundle inlines the SDK: the published CLI has no dependency on it, so there is no version to pin
@@ -145,14 +158,6 @@ jobs:
               run: |
                   npm pkg set version="${{ steps.version.outputs.version }}"
                   npm publish --tag ${{ steps.version.outputs.dist_tag }}
-              env:
-                  NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-            - name: Publish platform packages
-              run: |
-                  for pkg in project-cli-win32-x64 project-cli-darwin-arm64 project-cli-linux-x64; do
-                    (cd "packages/$pkg" && npm publish --tag ${{ steps.version.outputs.dist_tag }})
-                  done
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

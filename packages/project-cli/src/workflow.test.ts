@@ -63,19 +63,28 @@ describe('publish.yml', () => {
     });
   });
 
-  it('publishes the app-module with the CLI: the generated dist package lists app-module/ (the canonical script is untouched, the extra is an argument)', () => {
-    const generate = workflow.jobs['publish']!.steps.find((s) => s.run?.includes('generate-platform-packages.sh'))!;
-    expect(generate.run).toContain('generate-platform-packages.sh project:app-module/');
+  it('publishes the app-module with the CLI: the generated dist package lists app-module/ (the extra is an argument)', () => {
+    const generate = workflow.jobs['publish']!.steps.find((s) => s.run?.includes('generate-dist-package.sh'))!;
+    expect(generate.run).toContain('generate-dist-package.sh project:app-module/');
   });
 
-  it('generates and publishes the Windows, Apple silicon and Linux x64 packages only, the same list in every step', () => {
+  it('publishes ONE plain-JavaScript package: no Go, no platform package, a guard against a native file, the same host list as the shim', () => {
     const steps = workflow.jobs['publish']!.steps;
-    expect(steps.find((s) => s.run?.includes('generate-platform-packages.sh'))!.env).toEqual({ PLATFORMS: 'win32-x64,darwin-arm64,linux-x64', PKG_VERSION: '${{ steps.version.outputs.version }}' });
-    for (const step of steps.filter((s) => s.run?.includes('project-cli-win32-x64'))) {
-      expect(step.run, step.name).toContain('project-cli-darwin-arm64');
-      expect(step.run, step.name).toContain('project-cli-linux-x64');
-      expect(step.run, step.name).not.toContain('darwin-x64');
+    expect(steps.find((s) => s.run?.includes('generate-dist-package.sh'))!.env).toEqual({ PLATFORMS: 'win32-x64,darwin-arm64,linux-x64' });
+    for (const step of steps) {
+      expect(step.uses ?? '', step.name).not.toContain('setup-go');
+      expect(step.run ?? '', step.name).not.toMatch(/build-launcher|generate-platform-packages|copy-binaries|project-cli-(win32|darwin|linux)/);
     }
+    const guard = steps.find((s) => s.name === 'Check that the package carries no native file')!;
+    expect(guard.run).toContain('optionalDependencies');
+    expect(guard.run).toContain('4d5a??00|7f454c46');
+    // A version that was not stamped (0.0.0) is refused too, and the shim that ships is run from the generated layout before the publication.
+    expect(guard.run).toContain('"version": "0.0.0"');
+    const verify = steps.find((s) => s.name?.startsWith('Verify the generated bundle'))!;
+    expect(verify.run).toContain('node packages/project-cli-dist/bin/project.js --version');
+    // The guard runs before the publication of the package.
+    const publish = steps.find((s) => s.run?.includes('npm publish') && s.name?.includes('main package'))!;
+    expect(steps.indexOf(guard)).toBeLessThan(steps.indexOf(publish));
   });
 
   it('exposes the published version as an output of the publish job', () => {
