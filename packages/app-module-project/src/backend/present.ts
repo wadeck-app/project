@@ -1,6 +1,7 @@
 import {
   type DeletedProject,
   type Project,
+  type ProjectRemote,
   type Registry,
   ProjectError,
   getChain,
@@ -11,12 +12,14 @@ import {
   normalizePath,
   priorityOf,
   projectDir,
+  projectPagePath,
+  remoteOf,
   toNativePath,
 } from '@wadeck-app/project-sdk';
 
 /** Where the detail page of a project is (module id and page path are fixed by manifest.json). */
 export function projectHref(id: string): string {
-  return `/modules/project/projects/${id}`;
+  return projectPagePath(id);
 }
 
 export interface ProjectRow {
@@ -207,6 +210,9 @@ export interface Detail {
   priority: 'high' | 'normal' | 'low';
   favoriteLine: string;
   priorityLine: string;
+  /** Where the same project lives on another machine (absent when it does not). */
+  remote?: ProjectRemote;
+  remoteLine: string;
   slug?: string;
   slugLine: string;
   virtual: boolean;
@@ -279,6 +285,8 @@ export function detailOf(registryDir: string, registry: Registry, project: Proje
     priority: priorityOf(project),
     favoriteLine: `Favorite: ${project.favorite === true ? 'yes' : 'no'}`,
     priorityLine: `Priority: ${priorityOf(project)}`,
+    ...(remoteOf(project) === undefined ? {} : { remote: remoteOf(project)! }),
+    remoteLine: remoteLine(remoteOf(project)),
     ...(project.slug === undefined ? {} : { slug: project.slug }),
     slugLine: `Folder name (slug): ${project.slug ?? 'none'}`,
     virtual: isVirtual(project),
@@ -299,4 +307,12 @@ export function detailOf(registryDir: string, registry: Registry, project: Proje
     warnings,
     warningsText: warnings.join(' '),
   };
+}
+
+/** The remote as one labelled line: the name of the machine is a hint, the UUID is what counts. */
+function remoteLine(remote: ProjectRemote | undefined): string {
+  if (remote === undefined) {
+    return 'Remote: none';
+  }
+  return `Remote: ${remote.name === undefined ? remote.machine : `${remote.name} (${remote.machine})`}, project ${remote.id}`;
 }

@@ -94,3 +94,23 @@ describe('the lists show favorites first (the order of the SDK)', () => {
     expect(body.forms.priority).toEqual({ ref: shop.id, priority: 'low' });
   });
 });
+
+describe('GET /importance: only what orders the projects, by id', () => {
+  it('answers the importance order without the rest of the registry (no paths, labels or git)', async () => {
+    const plain = await addProject(world.registryDir, { name: 'plain', path: world.folder('plain') });
+    const star = await addProject(world.registryDir, { name: 'star', path: world.folder('star') });
+    await setFavorite(world.registryDir, star.id, true);
+    await setPriority(world.registryDir, plain.id, 'low');
+    const { status, body } = await makeModule().call('GET', '/importance');
+    expect(status).toBe(200);
+    expect(body.projects).toEqual([
+      { id: star.id, name: 'star', favorite: true, priority: 'normal' },
+      { id: plain.id, name: 'plain', favorite: false, priority: 'low' },
+    ]);
+    expect(body.count).toBe(2);
+  });
+
+  it('is empty for a registry that does not exist yet', async () => {
+    expect((await makeModule().call('GET', '/importance')).body).toMatchObject({ count: 0, projects: [] });
+  });
+});

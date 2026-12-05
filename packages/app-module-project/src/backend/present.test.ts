@@ -220,3 +220,27 @@ describe('detailOf', () => {
     expect(detailOf(registryDir, registryOf(x, y), x).descendantsCount).toBe(1);
   });
 });
+
+describe('detailOf: remote', () => {
+  const registryDir = process.platform === 'win32' ? 'C:/cfg/project' : '/cfg/project';
+  const MACHINE = '3f2b8c1e-5d4a-4e7b-9a10-0c6d2f8e1a77';
+
+  it('says there is none for a project that lives only here', () => {
+    const local = project(1, { name: 'todo' });
+    expect(detailOf(registryDir, registryOf(local), local)).toMatchObject({ remoteLine: 'Remote: none' });
+    expect('remote' in detailOf(registryDir, registryOf(local), local)).toBe(false);
+  });
+
+  it('shows the machine name as a hint, its UUID and the project id there', () => {
+    const remote = project(2, { name: 'todo', remote: { machine: MACHINE, id: 'abc', name: 'thinkcentre' } });
+    expect(detailOf(registryDir, registryOf(remote), remote)).toMatchObject({
+      remote: { machine: MACHINE, id: 'abc', name: 'thinkcentre' },
+      remoteLine: `Remote: thinkcentre (${MACHINE}), project abc`,
+    });
+  });
+
+  it('shows the UUID alone without a display name', () => {
+    const remote = project(3, { name: 'todo', remote: { machine: MACHINE, id: 'abc' } });
+    expect(detailOf(registryDir, registryOf(remote), remote).remoteLine).toBe(`Remote: ${MACHINE}, project abc`);
+  });
+});

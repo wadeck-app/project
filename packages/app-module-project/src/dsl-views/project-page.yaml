@@ -384,6 +384,8 @@ sections:
                               label: $sources.detail.project.favoriteLine
                             - $type: Badge
                               label: $sources.detail.project.priorityLine
+                            - $type: Badge
+                              label: $sources.detail.project.remoteLine
                         - &fRename
                           $type: Form
                           onSubmit: $ctx.rename
@@ -749,6 +751,11 @@ sections:
                         - $type: Badge
                           label: $sources.detail.project.priorityLine
                         - { $type: ButtonAction, label: Change, variant: ghost, size: sm, onClick: $ctx.openPriority }
+                    - $type: HorizontalStack
+                      gap: gap-2
+                      items:
+                        - $type: Badge
+                          label: $sources.detail.project.remoteLine
             - &dialogs
               $type: VerticalStack
               $if: $sources.detail.project

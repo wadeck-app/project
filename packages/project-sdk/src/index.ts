@@ -32,6 +32,8 @@ export { type RenameSlugOptions, type RenameSlugResult, renameSlug } from './pro
 export { MAX_SLUG_LENGTH, slugify, validateSlug } from './slug.js';
 export { REMOTE_ID_RULE, remoteOf, remoteProblem, setRemote } from './projectRemote.js';
 export { PROJECT_PRIORITIES, type ProjectPriority, compareProjectsByImportance, isProjectPriority, priorityOf, setFavorite, setPriority } from './projectImportance.js';
+export { type ProjectImportance, importanceIndex } from './projectPriority.js';
+export { PROJECT_MODULE_ID, PROJECT_PAGE_PATHS, projectPagePath } from './projectPages.js';
 export { addPath, movePath, removePath, setMain } from './pathMutations.js';
 export { removeProject } from './removal.js';
 export { restoreProject } from './restore.js';

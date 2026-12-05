@@ -36,3 +36,15 @@ export function compareProjectsByImportance(a: Rankable, b: Rankable): number {
   const exact = a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
   return exact !== 0 ? exact : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 }
+
+export interface ProjectImportance {
+  id: string;
+  name: string;
+  favorite: boolean;
+  priority: ProjectPriority;
+}
+
+/** What orders the projects, by id, in THE importance order: a consumer that only sorts or filters does not need the whole registry. The input is not changed. */
+export function importanceIndex(projects: readonly Pick<Project, 'id' | 'name' | 'favorite' | 'priority'>[]): ProjectImportance[] {
+  return [...projects].sort(compareProjectsByImportance).map((p) => ({ id: p.id, name: p.name, favorite: p.favorite === true, priority: priorityOf(p) }));
+}

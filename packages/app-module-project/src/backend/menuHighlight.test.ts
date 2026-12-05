@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PROJECT_MODULE_ID, PROJECT_PAGE_PATHS } from '@wadeck-app/project-sdk';
 import { describe, expect, it } from 'vitest';
 
 const packageDir = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -33,5 +34,17 @@ describe('left menu: a page of the module always highlights an entry', () => {
   it.each(routes.map((r) => r.path))('the route page %s is under a menu page that is not the exact module home', (route) => {
     const owners = menu.filter((m) => highlights(m.path, sample(route)));
     expect(owners.map((m) => m.path), `no menu page highlights ${route}: put it under a menu page (a path starting with the path of one), the home "/" only highlights itself`).not.toHaveLength(0);
+  });
+});
+
+describe('the page paths the SDK exposes (PROJECT_PAGE_PATHS) are the ones of the manifest', () => {
+  const route = (path: string): string => `/modules/${PROJECT_MODULE_ID}${path}`;
+
+  it('list, tree and deleted are menu pages of the manifest, and the page of one project is a route of it', () => {
+    const paths = pages.map((p) => route(p.path));
+    expect(paths).toContain(PROJECT_PAGE_PATHS.list);
+    expect(paths).toContain(PROJECT_PAGE_PATHS.tree);
+    expect(paths).toContain(PROJECT_PAGE_PATHS.deleted);
+    expect(paths).toContain(`${PROJECT_PAGE_PATHS.list}/:project`);
   });
 });

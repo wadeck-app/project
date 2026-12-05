@@ -5,6 +5,7 @@ import {
   compareProjectsByImportance,
   filterProjects,
   findProjectIncludingDeleted,
+  importanceIndex,
   loadDeleted,
   loadRegistry,
   resolveReference,
@@ -67,6 +68,12 @@ export function registerReadRoutes(kit: RouteKit): void {
   kit.route('GET', '/tree', async () => {
     const { rows, warnings } = treeRows(loadRegistry(defaultRegistryDir(process.env)));
     return ok({ rows, warnings, warningsText: warnings.join(' '), ...(rows.length === 0 ? { emptyText: EMPTY_TEXT } : {}) });
+  });
+
+  // For a consumer that only sorts or filters (task, board): the order of THE importance rule, with the favorite and the priority, nothing else of the registry.
+  kit.route('GET', '/importance', async () => {
+    const projects = importanceIndex(loadRegistry(defaultRegistryDir(process.env)).projects);
+    return ok({ count: projects.length, projects });
   });
 
   kit.route('GET', '/deleted', async () => {
