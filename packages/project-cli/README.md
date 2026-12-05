@@ -103,7 +103,7 @@ ONE plain-JavaScript package, no native file: the Go launcher and the three `pro
 
 | File | Origin |
 |---|---|
-| `ci/templates/bin-shim.js.tmpl`, `ci/scripts/generate-dist-package.sh` | copied from the canonical `ci-templates` repo (commit e03a0ac); the template differs by one thing: it sets `LAUNCHER_BUNDLE_OVERRIDE` to its own bundle for the child, so the updater finds `project-updater.cjs` and a value leaked by another CLI is replaced instead of warned about |
+| `ci/templates/bin-shim.js.tmpl`, `ci/scripts/generate-dist-package.sh` | copied unchanged from the canonical `ci-templates` repo (commit 0d9cc03); `publish.yml` sets `INJECT_BUNDLE_OVERRIDE=1`: the shim tells the bundle its own path through `LAUNCHER_BUNDLE_OVERRIDE`, so the updater finds `project-updater.cjs` and a value leaked by another CLI is replaced instead of warned about. The generated package.json carries `engines.node >=24` |
 | `ci/scripts/copy-bundles.sh` | written here (bundles, app-module, README) |
 
 Platforms: Windows x64, macOS arm64 (Apple silicon) and Linux x64, selected by `PLATFORMS=win32-x64,darwin-arm64,linux-x64` in `publish.yml`. Intel Macs and Linux arm64 are not supported: the shim refuses them with `unsupported platform <platform>-<arch>` before running anything.

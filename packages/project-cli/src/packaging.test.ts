@@ -152,7 +152,7 @@ describe('the generated package (ci/scripts/generate-dist-package.sh, copy-bundl
 
   function bash(script: string, args: string[] = []): Outcome {
     // PLATFORMS as in publish.yml: Windows, Apple silicon and Linux x64
-    const result = spawnSync(bashCommand(), [join(packageDir, 'ci', 'scripts', script).replace(/\\/g, '/'), ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, PLATFORMS: 'win32-x64,darwin-arm64,linux-x64' } });
+    const result = spawnSync(bashCommand(), [join(packageDir, 'ci', 'scripts', script).replace(/\\/g, '/'), ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, PLATFORMS: 'win32-x64,darwin-arm64,linux-x64', INJECT_BUNDLE_OVERRIDE: '1' } });
     return { status: result.status, stdout: result.stdout, stderr: result.stderr };
   }
 
@@ -181,6 +181,7 @@ describe('the generated package (ci/scripts/generate-dist-package.sh, copy-bundl
     const generated = bash('generate-dist-package.sh', ['project:app-module/']);
     expect(generated.status, generated.stderr).toBe(0);
     expect(packageJson('project-cli-dist')).toMatchObject({ name: '@wadeck-app/project-cli', bin: { project: './bin/project.js' } });
+    expect(packageJson('project-cli-dist')).toMatchObject({ engines: { node: '>=24' } });
     expect(packageJson('project-cli-dist')).not.toHaveProperty('optionalDependencies');
     expect(packageJson('project-cli-dist')).not.toHaveProperty('dependencies');
     expect(packageJson('project-cli-dist')).not.toHaveProperty('private', true);
@@ -194,6 +195,7 @@ describe('the generated package (ci/scripts/generate-dist-package.sh, copy-bundl
     expect(shim.split('\n')[0]).toBe('#!/usr/bin/env node');
     expect(shim).toContain("'win32-x64,darwin-arm64,linux-x64'.split(',')");
     expect(shim).toContain("'project.cjs'");
+    expect(shim).toContain("'true' === 'true'");
     expect(shim).not.toContain('{{');
   });
 

@@ -103,6 +103,8 @@ jobs:
             - name: Generate the package directory
               env:
                   PLATFORMS: win32-x64,darwin-arm64,linux-x64
+                  # The bundle finds its updater next to its own path (resolveOwnBundlePath): the shim tells it, replacing a value leaked by a parent CLI
+                  INJECT_BUNDLE_OVERRIDE: '1'
               run: bash packages/project-cli/ci/scripts/generate-dist-package.sh project:app-module/
 
             - name: Copy the bundles into the package

@@ -70,7 +70,7 @@ describe('publish.yml', () => {
 
   it('publishes ONE plain-JavaScript package: no Go, no platform package, a guard against a native file, the same host list as the shim', () => {
     const steps = workflow.jobs['publish']!.steps;
-    expect(steps.find((s) => s.run?.includes('generate-dist-package.sh'))!.env).toEqual({ PLATFORMS: 'win32-x64,darwin-arm64,linux-x64' });
+    expect(steps.find((s) => s.run?.includes('generate-dist-package.sh'))!.env).toEqual({ PLATFORMS: 'win32-x64,darwin-arm64,linux-x64', INJECT_BUNDLE_OVERRIDE: '1' });
     for (const step of steps) {
       expect(step.uses ?? '', step.name).not.toContain('setup-go');
       expect(step.run ?? '', step.name).not.toMatch(/build-launcher|generate-platform-packages|copy-binaries|project-cli-(win32|darwin|linux)/);

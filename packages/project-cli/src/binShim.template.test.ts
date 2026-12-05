@@ -36,6 +36,7 @@ function loadRun(): (deps: Deps) => number {
     .replaceAll('{{CLI_NAME}}', 'project')
     .replaceAll('{{PKG_NAME}}', '@wadeck-app/project-cli')
     .replaceAll('{{PLATFORMS}}', PLATFORMS)
+    .replaceAll('{{INJECT_BUNDLE_OVERRIDE}}', 'true')
     .replace(/^#!.*\n/, '');
   const mod: { exports: { run?: (deps: Deps) => number } } = { exports: {} };
   // require.main is undefined here, so `require.main === module` is false: the shim does not run itself.
