@@ -13,7 +13,7 @@ Published on GitHub Packages. Once, in your user `.npmrc` (the token needs `read
 //npm.pkg.github.com/:_authToken=<token>
 ```
 
-Then `npm i -g @wadeck-app/project-cli` gives the `project` command (node >= 22). Installs of the earlier plain package upgrade the same way, once by hand; from this version on the CLI updates itself.
+Then `npm i -g @wadeck-app/project-cli` gives the `project` command (node >= 24). Installs of the earlier plain package upgrade the same way, once by hand; from this version on the CLI updates itself.
 
 ## Auto-update
 

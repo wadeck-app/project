@@ -1,6 +1,6 @@
 # @wadeck-app/project-sdk
 
-Zero-dependency SDK for the shared "project" concept of the task, flow and queue CLIs: registry, reference resolution, per-project config/data folders. ESM + CJS, node >= 22. No console output, no `process.exit`: plain functions, plain data, errors thrown.
+Zero-dependency SDK for the shared "project" concept of the task, flow and queue CLIs: registry, reference resolution, per-project config/data folders. ESM + CJS, node >= 24. No console output, no `process.exit`: plain functions, plain data, errors thrown.
 
 Every I/O function takes an explicit `registryDir` (no hidden global). `defaultRegistryDir(env, home?)` gives `$XDG_CONFIG_HOME/project`, else `<home>/.config/project` (`home` defaults to `os.homedir()`; pass it in tests).
 
@@ -20,7 +20,7 @@ Every I/O function takes an explicit `registryDir` (no hidden global). `defaultR
 
 - `slug`: kebab-case ASCII, 1 to 20 chars (`^[a-z0-9]+(-[a-z0-9]+)*# @wadeck-app/project-sdk
 
-Zero-dependency SDK for the shared "project" concept of the task, flow and queue CLIs: registry, reference resolution, per-project config/data folders. ESM + CJS, node >= 22. No console output, no `process.exit`: plain functions, plain data, errors thrown.
+Zero-dependency SDK for the shared "project" concept of the task, flow and queue CLIs: registry, reference resolution, per-project config/data folders. ESM + CJS, node >= 24. No console output, no `process.exit`: plain functions, plain data, errors thrown.
 
 Every I/O function takes an explicit `registryDir` (no hidden global). `defaultRegistryDir(env, home?)` gives `$XDG_CONFIG_HOME/project`, else `<home>/.config/project` (`home` defaults to `os.homedir()`; pass it in tests).
 
