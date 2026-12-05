@@ -75,6 +75,24 @@ describe('runProjectUpdater', () => {
     expect(err).toContain('[project-updater] fatal: Error: boom');
     expect(out).toHaveLength(3);
   });
+
+  // A background run has no stdio (the spawn uses 'ignore'): a crash that is only written on stderr is lost, the user never learns that updates stopped working.
+  it('records a crash of a background run in the log and as a failed state, so that the next command shows it', async () => {
+    const logs: [string, string][] = [];
+    const { deps, writtenStates } = makeDeps({ runUpdater: async () => Promise.reject(new Error('boom')), appendLog: (level, text) => logs.push([level, text]) });
+    expect(await runProjectUpdater(deps)).toBe(1);
+    expect(writtenStates).toEqual([{ status: 'failed', currentVersion: '2026.10.25-019-97c1ee11', error: 'Error: boom', timestamp: 5000 }]);
+    expect(logs.some(([level, text]) => level === 'error' && text.includes('boom'))).toBe(true);
+  });
+
+  it('does not overwrite a failed or rolled-back state the update itself already wrote with its own reason', async () => {
+    for (const status of ['failed', 'rolled-back'] as const) {
+      const existing = { status, currentVersion: 'x', previousVersion: 'y', targetVersion: 'z', error: 'self-check failed', timestamp: 1 };
+      const { deps, writtenStates } = makeDeps({ runUpdater: async () => Promise.reject(new Error('boom')), readState: () => existing as never });
+      expect(await runProjectUpdater(deps)).toBe(1);
+      expect(writtenStates, status).toEqual([]);
+    }
+  });
 });
 
 describe('runProjectUpdater in a development build', () => {

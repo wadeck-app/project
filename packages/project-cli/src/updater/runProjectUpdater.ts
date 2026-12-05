@@ -99,6 +99,13 @@ export async function runProjectUpdater(deps: UpdaterDeps): Promise<number> {
   }
   if (crash !== undefined) {
     stderr(`[project-updater] fatal: ${String(crash)}`);
+    // A background run has no stdio: keep a trace the user finds (project cli logs) and that the next command shows through the update notice.
+    // The update may already have written its own failed or rolled-back state with the real reason: that one stays.
+    deps.appendLog('error', `the updater crashed: ${String(crash)}`);
+    const state = deps.readState();
+    if (state === null || (state.status !== 'failed' && state.status !== 'rolled-back')) {
+      deps.writeState({ status: 'failed', currentVersion: deps.version, error: String(crash), timestamp: deps.now() });
+    }
     return 1;
   }
   return 0;
