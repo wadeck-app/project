@@ -44,6 +44,7 @@ sections:
               columns:
                 - { key: 'treeLabel', label: 'Project', mono: true, nowrap: true }
                 - { key: 'id', label: 'ID', mono: true, nowrap: true }
+                - { key: 'descendantCount', label: 'Below', nowrap: true, title: 'Projects below this one, at any depth' }
                 - { key: 'virtualText', label: '', nowrap: true }
                 - { key: 'aliasesText', label: 'Aliases' }
                 - { key: 'labelsText', label: 'Labels' }
