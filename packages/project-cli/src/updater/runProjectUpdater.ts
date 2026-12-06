@@ -9,7 +9,7 @@ export const PKG_NAME = '@wadeck-app/project-cli';
 
 /**
  * What this updater knows how to do, written in the log file at each decision and therefore present in the bundle: the install check
- * (ci/scripts/verify-update.sh) greps the updater of the PREVIOUS version for it, because it is that updater, not the new one, that
+ * (shared-cli ci/verify hooks, ci/verify-hooks.sh) greps the updater of the PREVIOUS version for it, because it is that updater, not the new one, that
  * registers after an update.
  */
 export const UPDATER_CAPABILITIES = 'reregister-on-update:v1';

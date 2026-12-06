@@ -58,7 +58,7 @@ jobs:
             - name: Annotate the failure of the tests
               if: failure()
               shell: bash
-              run: node packages/project-cli/ci/scripts/annotate-failure.mjs "tests (${{ matrix.os }})" "${{ runner.temp }}/tests.log"
+              run: node node_modules/@wadeck-app/shared-cli/ci/verify/annotate-failure.mjs "tests (${{ matrix.os }})" "${{ runner.temp }}/tests.log"
 
     publish:
         needs: [build-and-test]
@@ -156,7 +156,7 @@ jobs:
                   NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
     # What was just published is installed from the registry on the three systems, in an isolated temp environment (npm prefix, config folder, home).
-    # Skipped when publish did not run. The same scripts can be run locally: see the header of verify-install.sh.
+    # Skipped when publish did not run. The scripts are the shared ones of shared-cli (ci/verify, see its README): the project only brings its hooks.
     verify-install:
         needs: [publish]
         strategy:
@@ -170,6 +170,11 @@ jobs:
         defaults:
             run:
                 shell: bash
+        env:
+            NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            VERIFY_PACKAGE: '@wadeck-app/project-cli'
+            VERIFY_BIN: project
+            VERIFY_HOOKS: ${{ github.workspace }}/packages/project-cli/ci/verify-hooks.sh
         steps:
             - uses: actions/checkout@v5
 
@@ -179,32 +184,27 @@ jobs:
                   registry-url: 'https://npm.pkg.github.com'
                   scope: '@wadeck-app'
 
-            - name: Install the published version and check it works (install, --version, self-check, smoke test)
+            # Only for the shared scripts of shared-cli
+            - name: Install dependencies
+              run: npm ci --ignore-scripts
+
+            - name: Install the published version and check it works (install, --version, self-check, smoke test, app-module)
               run: |
                   set -o pipefail
-                  bash packages/project-cli/ci/scripts/verify-install.sh "${{ needs.publish.outputs.version }}" 2>&1 | tee "${{ runner.temp }}/verify-install.log"
-              env:
-                  NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-                  # Shared script of ci-templates: the CLI, its app-module and its own smoke test are parameters
-                  CLI_NAME: project
-                  APP_MODULE: '1'
-                  FUNCTIONAL_STEPS_FILE: ${{ github.workspace }}/packages/project-cli/ci/scripts/functional-steps.sh
+                  bash node_modules/@wadeck-app/shared-cli/ci/verify/verify-install.sh "${{ needs.publish.outputs.version }}" 2>&1 | tee "${{ runner.temp }}/verify-install.log"
 
             - name: Annotate the failure of the install check
               if: failure()
-              run: node packages/project-cli/ci/scripts/annotate-failure.mjs "verify-install (${{ matrix.os }})" "${{ runner.temp }}/verify-install.log"
+              run: node node_modules/@wadeck-app/shared-cli/ci/verify/annotate-failure.mjs "verify-install (${{ matrix.os }})" "${{ runner.temp }}/verify-install.log"
 
             - name: Update from the previous published version, roll back, update again
+              env:
+                  # The previous published build predates `cli update --allow-blocked`: remove the block by hand. Drop this once it is a build with shared-cli >= 058.
+                  VERIFY_UNBLOCK: remove
               run: |
                   set -o pipefail
-                  bash packages/project-cli/ci/scripts/verify-update.sh "${{ needs.publish.outputs.version }}" 2>&1 | tee "${{ runner.temp }}/verify-update.log"
-              env:
-                  NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-                  CLI_NAME: project
-                  APP_MODULE: '1'
-                  UPDATER_LOG_TEXT: re-registering the project pages
-                  CHECK_ROLLBACK_STATE: '1'
+                  bash node_modules/@wadeck-app/shared-cli/ci/verify/verify-update.sh "${{ needs.publish.outputs.version }}" 2>&1 | tee "${{ runner.temp }}/verify-update.log"
 
             - name: Annotate the failure of the update check
               if: failure()
-              run: node packages/project-cli/ci/scripts/annotate-failure.mjs "verify-update (${{ matrix.os }})" "${{ runner.temp }}/verify-update.log"
+              run: node node_modules/@wadeck-app/shared-cli/ci/verify/annotate-failure.mjs "verify-update (${{ matrix.os }})" "${{ runner.temp }}/verify-update.log"

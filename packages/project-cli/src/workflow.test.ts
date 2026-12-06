@@ -51,9 +51,9 @@ describe('publish.yml', () => {
       const index = steps.indexOf(named('Annotate the failure of the tests'));
       expect(index).toBe(steps.indexOf(named('Run tests')) + 1);
       expect(steps[index]!.if).toBe('failure()');
-      expect(steps[index]!.run).toContain('annotate-failure.mjs');
+      expect(steps[index]!.run).toContain('shared-cli/ci/verify/annotate-failure.mjs');
       expect(steps[index]!.run).toContain('tests.log');
-      expect(existsSync(join(repoRoot, 'packages', 'project-cli', 'ci', 'scripts', 'annotate-failure.mjs'))).toBe(true);
+      expect(existsSync(join(repoRoot, 'node_modules', '@wadeck-app', 'shared-cli', 'ci', 'verify', 'annotate-failure.mjs'))).toBe(true);
     });
 
     it('checks the app-core module (layout, manifest, slots) before the tests', () => {
@@ -106,16 +106,27 @@ describe('publish.yml', () => {
       expect(job.permissions).toEqual({ contents: 'read', packages: 'read' });
     });
 
+    it('runs the shared scripts of shared-cli with the project hooks, for the published CLI', () => {
+      expect(job.env).toMatchObject({ VERIFY_PACKAGE: '@wadeck-app/project-cli', VERIFY_BIN: 'project' });
+      expect(job.env!['VERIFY_HOOKS']).toContain('packages/project-cli/ci/verify-hooks.sh');
+      expect(existsSync(join(repoRoot, 'packages', 'project-cli', 'ci', 'verify-hooks.sh'))).toBe(true);
+      // The shared scripts come from the dependency: they need the install
+      expect(job.steps.some((s) => s.run?.startsWith('npm ci'))).toBe(true);
+    });
+
+    it('defines every hook of the app-module checks that the shared scripts call', () => {
+      const hooks = readFileSync(join(repoRoot, 'packages', 'project-cli', 'ci', 'verify-hooks.sh'), 'utf8');
+      for (const hook of ['verify_hook_isolate', 'verify_hook_install', 'verify_hook_after_previous_install', 'verify_hook_after_update', 'verify_hook_after_rollback', 'verify_hook_after_second_update']) {
+        expect(hooks, hook).toContain(`${hook}() {`);
+      }
+    });
+
     it('installs from GitHub Packages with the token of the workflow, and runs the scripts in bash on every system', () => {
       const node = job.steps.find((s) => s.uses?.startsWith('actions/setup-node'))!;
       expect(node.with).toMatchObject({ 'registry-url': 'https://npm.pkg.github.com', scope: '@wadeck-app' });
       expect(job.defaults?.run?.shell).toBe('bash');
       // The annotation steps only read a local log: they get no token.
-      const runs = job.steps.filter((s) => s.run !== undefined && !s.run.includes('annotate-failure.mjs'));
-      expect(runs.length).toBeGreaterThanOrEqual(2);
-      for (const step of runs) {
-        expect(step.env?.['NODE_AUTH_TOKEN'], step.name).toBe('${{ secrets.GITHUB_TOKEN }}');
-      }
+      expect(job.env!['NODE_AUTH_TOKEN']).toBe('${{ secrets.GITHUB_TOKEN }}');
     });
 
     it('keeps the output of each check in a log and annotates the end of it when the check fails', () => {
@@ -128,7 +139,7 @@ describe('publish.yml', () => {
         expect(run.run, script).toContain(`tee "\${{ runner.temp }}/${log}"`);
         const next = job.steps[job.steps.indexOf(run) + 1]!;
         expect(next.if, script).toBe('failure()');
-        expect(next.run, script).toContain('annotate-failure.mjs');
+        expect(next.run, script).toContain('shared-cli/ci/verify/annotate-failure.mjs');
         expect(next.run, script).toContain(log);
       }
     });
@@ -137,8 +148,8 @@ describe('publish.yml', () => {
       const commands = job.steps.map((s) => s.run ?? '');
       expect(commands.some((c) => c.includes('verify-install.sh') && c.includes('${{ needs.publish.outputs.version }}'))).toBe(true);
       expect(commands.some((c) => c.includes('verify-update.sh') && c.includes('${{ needs.publish.outputs.version }}'))).toBe(true);
-      for (const script of ['verify-install.sh', 'verify-update.sh', 'verify-lib.sh', 'previous-version.mjs']) {
-        expect(existsSync(join(repoRoot, 'packages', 'project-cli', 'ci', 'scripts', script)), script).toBe(true);
+      for (const script of ['verify-install.sh', 'verify-update.sh', 'lib.sh', 'previous-version.mjs']) {
+        expect(existsSync(join(repoRoot, 'node_modules', '@wadeck-app', 'shared-cli', 'ci', 'verify', script)), script).toBe(true);
       }
     });
   });
