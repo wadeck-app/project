@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { addAlias, addProject, loadRegistry, resolveReference } from '@wadeck-app/project-sdk';
-import { type SelfCheckResult, leftoverPlatformPackageWarnings, scanLeftoverPlatformPackages, unreadableLeftoverWarnings } from '@wadeck-app/shared-cli';
+import { type SelfCheckResult, leftoverPlatformPackageWarnings, nestedScopeDir, scanLeftoverPlatformPackages, unreadableLeftoverWarnings } from '@wadeck-app/shared-cli';
 import { ownBundlePath } from './ownBundle.js';
 import { currentVersion } from './version.js';
 
@@ -73,11 +73,8 @@ export function selfChecks(options: SelfCheckOptions = {}): Check[] {
       if (basename(scopeDir) !== '@wadeck-app') {
         return { name: 'Launcher', ok: true, detail: `skipped: the bundle is not installed under node_modules/@wadeck-app (looked at ${scopeDir})` };
       }
-      // Next to the package, and nested in it (an update that could not remove it, a file held open on Windows for instance): the shared scan looks at one folder.
-      const places = [scopeDir, join(scopeDir, 'project-cli', 'node_modules', '@wadeck-app')];
-      const scans = places.map((place) => scanLeftoverPlatformPackages(place, { cliName: 'project-cli' }));
-      const found = scans.flatMap((scan) => scan.found);
-      const unreadable = scans.flatMap((scan) => scan.unreadable);
+      // Next to the package, and nested in it (an update that could not remove it, a file held open on Windows for instance).
+      const { found, unreadable } = scanLeftoverPlatformPackages([scopeDir, nestedScopeDir(join(scopeDir, 'project-cli'))], { cliName: 'project-cli' });
       leftoverPlatformPackageWarnings(found, 'project').forEach(warn);
       unreadableLeftoverWarnings(unreadable).forEach(warn);
       const detail =
