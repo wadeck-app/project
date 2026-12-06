@@ -19,7 +19,7 @@ describe('ci/scripts/verify-lib.sh: helpers for the app-module check', () => {
   afterEach(() => removeTempDir(work));
 
   const bash = (script: string) =>
-    spawnSync(bashCommand(), ['-c', `source ${scripts}/verify-lib.sh; ${script}`], { encoding: 'utf8', env: { ...process.env, VERIFY_ROOT: slashes(work) } });
+    spawnSync(bashCommand(), ['-c', `source ${scripts}/verify-lib.sh; ${script}`], { encoding: 'utf8', env: { ...process.env, CLI_NAME: 'project', VERIFY_ROOT: slashes(work) } });
 
   it('isolate_env gives app-core a config folder of its own in the temp root (a registration must never reach the real one)', () => {
     const result = bash('isolate_env; echo "$APP_CORE_CONFIG_DIR"; test -d "$APP_CORE_CONFIG_DIR" && echo exists');
@@ -51,27 +51,28 @@ describe('ci/scripts/verify-lib.sh: helpers for the app-module check', () => {
     expect(existsSync(join(work, 'nope.txt'))).toBe(false);
   });
 
-  it('verify-install checks the packaged app-module and the DEFERRED outcome of register; verify-update checks that an update registered it', () => {
+  it('the shared verify-install checks the packaged app-module and the DEFERRED outcome of register; verify-update checks that an update registered it', () => {
     const install = readFileSync(join(scripts, 'verify-install.sh'), 'utf8');
     expect(install).toContain('app-module/manifest.json');
-    expect(install).toContain('pick_free_port');
     expect(install).toContain('cli register --json');
     expect(install).toContain('\\"status\\": \\"deferred\\"');
     expect(install).toContain('cli unregister');
+    const lib = readFileSync(join(scripts, 'verify-lib.sh'), 'utf8');
+    expect(lib).toContain('pick_free_port');
     const update = readFileSync(join(scripts, 'verify-update.sh'), 'utf8');
-    expect(update).toContain('pick_free_port');
-    expect(update).toContain('modules/project.json');
     // First registration explicit: the update alone registers nothing, a registered module is registered again by the next update.
     expect(update).toContain('did NOT register');
     expect(update).toContain('cli register --json');
-    expect(update).toContain('registers the app-module again');
     // The registration is done by the updater being replaced: the pending file is only asserted when that updater carries the marker.
-    expect(update).toContain('MARKER="reregister-on-update:v1"');
+    expect(update).toContain('MARKER="${REREGISTER_MARKER:-reregister-on-update:v1}"');
     expect(update).toContain('SKIPPED');
     expect(update).toContain('PREVIOUS_RE_REGISTERS');
     expect(update.indexOf('(e2b)')).toBeLessThan(update.indexOf('(e2c)'));
     expect(update.indexOf('(e2c)')).toBeLessThan(update.indexOf('(e4)'));
-    expect(update.indexOf('pick_free_port')).toBeLessThan(update.indexOf('update_to "$VERSION"'));
+    // The rollback blocks the version it rolled back from: the script asserts it (project's deviation from ci-templates) and lifts the block before the second update.
+    expect(update.indexOf('(e3b)')).toBeGreaterThan(update.indexOf('(e3)'));
+    expect(update.indexOf('(e3b)')).toBeLessThan(update.indexOf('(e4)'));
+    expect(update).toContain('blocked by a rollback');
   });
 
   it('installed_package_dir is the folder of the global install', () => {

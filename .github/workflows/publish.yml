@@ -185,6 +185,10 @@ jobs:
                   bash packages/project-cli/ci/scripts/verify-install.sh "${{ needs.publish.outputs.version }}" 2>&1 | tee "${{ runner.temp }}/verify-install.log"
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  # Shared script of ci-templates: the CLI, its app-module and its own smoke test are parameters
+                  CLI_NAME: project
+                  APP_MODULE: '1'
+                  FUNCTIONAL_STEPS_FILE: ${{ github.workspace }}/packages/project-cli/ci/scripts/functional-steps.sh
 
             - name: Annotate the failure of the install check
               if: failure()
@@ -196,6 +200,10 @@ jobs:
                   bash packages/project-cli/ci/scripts/verify-update.sh "${{ needs.publish.outputs.version }}" 2>&1 | tee "${{ runner.temp }}/verify-update.log"
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  CLI_NAME: project
+                  APP_MODULE: '1'
+                  UPDATER_LOG_TEXT: re-registering the project pages
+                  CHECK_ROLLBACK_STATE: '1'
 
             - name: Annotate the failure of the update check
               if: failure()

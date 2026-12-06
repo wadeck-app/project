@@ -105,6 +105,7 @@ ONE plain-JavaScript package, no native file: the Go launcher and the three `pro
 |---|---|
 | `ci/templates/bin-shim.js.tmpl`, `ci/scripts/generate-dist-package.sh` | copied unchanged from the canonical `ci-templates` repo (commit 0d9cc03); `publish.yml` sets `INJECT_BUNDLE_OVERRIDE=1`: the shim tells the bundle its own path through `LAUNCHER_BUNDLE_OVERRIDE`, so the updater finds `project-updater.cjs` and a value leaked by another CLI is replaced instead of warned about. The generated package.json carries `engines.node >=24` |
 | `ci/scripts/verify-dist-package.sh` | copied unchanged from `ci-templates` (0d9cc03): the pre-publish guard of `publish.yml` |
+| `ci/scripts/verify-install.sh`, `verify-update.sh`, `verify-lib.sh`, `previous-version.mjs`, `free-port.mjs`, `annotate-failure.mjs` | copied from `ci-templates` (8dee179), parametrised by `CLI_NAME=project`, `APP_MODULE=1`, `UPDATER_LOG_TEXT`, `CHECK_ROLLBACK_STATE=1`; one local addition in `verify-update.sh`: step (e3b) asserts that the update right after a rollback is blocked, and the block is lifted before (e4) (upstream lacks it). `ci/scripts/functional-steps.sh` is the project smoke test sourced by `verify-install.sh` |
 | `ci/scripts/copy-bundles.sh` | written here (bundles, app-module, README) |
 
 Platforms: Windows x64, macOS arm64 (Apple silicon) and Linux x64, selected by `PLATFORMS=win32-x64,darwin-arm64,linux-x64` in `publish.yml`. Intel Macs and Linux arm64 are not supported: the shim refuses them with `unsupported platform <platform>-<arch>` before running anything.

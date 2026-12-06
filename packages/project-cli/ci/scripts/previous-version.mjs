@@ -1,6 +1,6 @@
 /**
  * The published version just before a given one, for the update test of the CI (verify-update.sh).
- * Run locally:  npm view @wadeck-app/project-cli versions --json | node ci/scripts/previous-version.mjs <version>
+ * Run locally:  npm view @<scope>/<cli>-cli versions --json | node ci/scripts/previous-version.mjs <version>
  * Prints the previous version, or nothing when there is none.
  */
 import { readFileSync } from 'node:fs';
