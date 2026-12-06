@@ -60,6 +60,13 @@ describe('project cli ...', () => {
     expect(meta.cliUpdateCommand).toHaveBeenCalledWith(join(bundleDir, 'project-updater.cjs'), PKG);
   });
 
+  it('update --allow-blocked: tells the updater to install the version a rollback blocked (shared-cli reads it from rawArgs)', async () => {
+    writeFileSync(join(bundleDir, 'project-updater.cjs'), '');
+    const result = await h.cli(['cli', 'update', '--allow-blocked']);
+    expect(result.code).toBe(0);
+    expect(meta.cliUpdateCommand).toHaveBeenCalledWith(join(bundleDir, 'project-updater.cjs'), PKG, { rawArgs: ['--allow-blocked'] });
+  });
+
   it('update: fails loudly, saying where it looked, when there is no updater bundle (dev build)', async () => {
     const result = await h.cli(['cli', 'update']);
     expect(result.code).toBe(1);

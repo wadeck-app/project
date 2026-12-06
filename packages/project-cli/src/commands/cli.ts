@@ -42,6 +42,7 @@ const updateCommand: PlainCommand = {
   options: {
     check: { type: 'boolean', description: 'Only show the available version, do not install it' },
     log: { type: 'boolean', description: "Print the update log (the updater writes to the same daily file as 'project cli logs')" },
+    'allow-blocked': { type: 'boolean', description: 'Install the newest version even when a rollback blocked it (blocked-versions.json)' },
   },
   run: async (context) => {
     if (context.options.flag('log')) {
@@ -58,7 +59,8 @@ const updateCommand: PlainCommand = {
       throw new CliError(`updater bundle not found: ${updater} (a development build has none; build it with: npm run bundle)`);
     }
     try {
-      await cliUpdateCommand(updater, PACKAGE_NAME);
+      // shared-cli reads the flag from the raw arguments: give it exactly the one we declared
+      await (context.options.flag('allow-blocked') ? cliUpdateCommand(updater, PACKAGE_NAME, { rawArgs: ['--allow-blocked'] }) : cliUpdateCommand(updater, PACKAGE_NAME));
     } catch (error) {
       throw new CliError(`update failed (${error instanceof Error ? error.message : String(error)}); see: project cli logs`);
     }

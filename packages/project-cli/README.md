@@ -27,7 +27,7 @@ Only a release stamped by CI (CalVer, checked by `isReleaseVersion` of `@wadeck-
 
 | Command | What it does |
 |---|---|
-| `project cli update` | Update now, ignoring the cache and `autoUpdate: false`; prints current, latest and status. `--check` only shows the available version, `--log` prints the update log (same file as `cli logs`) |
+| `project cli update` | Update now, ignoring the cache and `autoUpdate: false`; prints current, latest and status. `--check` only shows the available version, `--log` prints the update log (same file as `cli logs`), `--allow-blocked` installs the version a rollback blocked (`blocked-versions.json`) |
 | `project cli version` | Installed and available version |
 | `project cli rollback` | Reinstall the version before the last update |
 | `project cli logs [--follow]` | Today's log: the invocations of the CLI and the updater entries |
