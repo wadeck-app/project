@@ -2,8 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { addAlias, addProject, loadRegistry, resolveReference } from '@wadeck-app/project-sdk';
-import type { SelfCheckResult } from '@wadeck-app/shared-cli';
-import { findLeftoverLaunchers, leftoverLauncherWarnings } from './leftoverLauncher.js';
+import { type SelfCheckResult, leftoverPlatformPackageWarnings, scanLeftoverPlatformPackages, unreadableLeftoverWarnings } from '@wadeck-app/shared-cli';
 import { ownBundlePath } from './ownBundle.js';
 import { currentVersion } from './version.js';
 
@@ -74,9 +73,18 @@ export function selfChecks(options: SelfCheckOptions = {}): Check[] {
       if (basename(scopeDir) !== '@wadeck-app') {
         return { name: 'Launcher', ok: true, detail: `skipped: the bundle is not installed under node_modules/@wadeck-app (looked at ${scopeDir})` };
       }
-      const leftovers = findLeftoverLaunchers(scopeDir);
-      leftoverLauncherWarnings(leftovers).forEach(warn);
-      return { name: 'Launcher', ok: true, detail: leftovers.length === 0 ? 'no native launcher installed' : `${leftovers.length} old native launcher package(s) found (see the warning)` };
+      // Next to the package, and nested in it (an update that could not remove it, a file held open on Windows for instance): the shared scan looks at one folder.
+      const places = [scopeDir, join(scopeDir, 'project-cli', 'node_modules', '@wadeck-app')];
+      const scans = places.map((place) => scanLeftoverPlatformPackages(place, { cliName: 'project-cli' }));
+      const found = scans.flatMap((scan) => scan.found);
+      const unreadable = scans.flatMap((scan) => scan.unreadable);
+      leftoverPlatformPackageWarnings(found, 'project').forEach(warn);
+      unreadableLeftoverWarnings(unreadable).forEach(warn);
+      const detail =
+        found.length === 0 && unreadable.length === 0
+          ? 'no native launcher installed'
+          : `${found.length} old native launcher package(s) found, ${unreadable.length} path(s) not readable (see the warnings)`;
+      return { name: 'Launcher', ok: true, detail };
     },
   ];
 }

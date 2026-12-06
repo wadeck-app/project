@@ -46,3 +46,16 @@ describe('selfChecks: Launcher outside an installed package', () => {
     expect(result.detail).toContain('not installed under node_modules/@wadeck-app');
   });
 });
+
+describe('selfChecks: Launcher finds a platform package left nested in the package', () => {
+  it('warns about @wadeck-app/project-cli-win32-x64 left inside project-cli/node_modules (an update that could not remove it) with the uninstall command', async () => {
+    const warnings: string[] = [];
+    const scope = join(scratch, 'nested', 'node_modules', '@wadeck-app');
+    mkdirSync(join(scope, 'project-cli', 'node_modules', '@wadeck-app', 'project-cli-win32-x64'), { recursive: true });
+    const result = await selfChecks({ scopeDir: scope, warn: (line) => warnings.push(line) }).at(-1)!();
+    expect(result).toMatchObject({ name: 'Launcher', ok: true });
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain('npm uninstall -g @wadeck-app/project-cli-win32-x64');
+    expect(warnings[0]).toContain(join('project-cli', 'node_modules'));
+  });
+});

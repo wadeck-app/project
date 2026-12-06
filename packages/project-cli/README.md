@@ -104,11 +104,12 @@ ONE plain-JavaScript package, no native file: the Go launcher and the three `pro
 | File | Origin |
 |---|---|
 | `ci/templates/bin-shim.js.tmpl`, `ci/scripts/generate-dist-package.sh` | copied unchanged from the canonical `ci-templates` repo (commit 0d9cc03); `publish.yml` sets `INJECT_BUNDLE_OVERRIDE=1`: the shim tells the bundle its own path through `LAUNCHER_BUNDLE_OVERRIDE`, so the updater finds `project-updater.cjs` and a value leaked by another CLI is replaced instead of warned about. The generated package.json carries `engines.node >=24` |
+| `ci/scripts/verify-dist-package.sh` | copied unchanged from `ci-templates` (0d9cc03): the pre-publish guard of `publish.yml` |
 | `ci/scripts/copy-bundles.sh` | written here (bundles, app-module, README) |
 
 Platforms: Windows x64, macOS arm64 (Apple silicon) and Linux x64, selected by `PLATFORMS=win32-x64,darwin-arm64,linux-x64` in `publish.yml`. Intel Macs and Linux arm64 are not supported: the shim refuses them with `unsupported platform <platform>-<arch>` before running anything.
 
-Leftover of an older install: an update removes the platform package nested in `project-cli`, but a top-level `@wadeck-app/project-cli-<platform>` of an older global install stays on disk with its unsigned executable. `project cli self-check` (check `Launcher`) stays ok and prints `[warn] launcher - ... Fix: npm uninstall -g @wadeck-app/project-cli-<platform>`; project deletes nothing.
+Leftover of an older install: an update removes the platform package nested in `project-cli`, but a top-level `@wadeck-app/project-cli-<platform>` of an older global install stays on disk with its unsigned executable. `project cli self-check` (check `Launcher`, the scan of `@wadeck-app/shared-cli`, run next to the package and nested in it) stays ok and prints `[warn] launcher - ... Fix: npm uninstall -g @wadeck-app/project-cli-<platform>`; project deletes nothing.
 
 Install check: after each publish the job `verify-install` installs the published version on Linux, macOS and Windows in a temp environment and runs `ci/scripts/verify-install.sh <version>` (install, `--version`, `cli self-check`, a smoke test, the packaged app-module and the `deferred` outcome of `cli register` with app-core stopped) and `ci/scripts/verify-update.sh <version>` (the previous published version updates itself, rolls back, updates again; the update must register the app-module). Both can be run locally; see their headers.
 

@@ -75,13 +75,14 @@ describe('publish.yml', () => {
       expect(step.uses ?? '', step.name).not.toContain('setup-go');
       expect(step.run ?? '', step.name).not.toMatch(/build-launcher|generate-platform-packages|copy-binaries|project-cli-(win32|darwin|linux)/);
     }
-    const guard = steps.find((s) => s.name === 'Check that the package carries no native file')!;
-    expect(guard.run).toContain('optionalDependencies');
-    expect(guard.run).toContain('4d5a??00|7f454c46');
-    // A version that was not stamped (0.0.0) is refused too, and the shim that ships is run from the generated layout before the publication.
-    expect(guard.run).toContain('"version": "0.0.0"');
-    const verify = steps.find((s) => s.name?.startsWith('Verify the generated bundle'))!;
-    expect(verify.run).toContain('node packages/project-cli-dist/bin/project.js --version');
+    const guard = steps.find((s) => s.name === 'Check the package before publishing it')!;
+    // The guard is the shared verify-dist-package.sh, given the computed version: it checks the native files, the dependencies, the stamped version and the shim that ships.
+    expect(guard.run).toContain('verify-dist-package.sh packages/project-cli-dist project "${{ steps.version.outputs.version }}"');
+    const script = readFileSync(join(repoRoot, 'packages', 'project-cli', 'ci', 'scripts', 'verify-dist-package.sh'), 'utf8');
+    expect(script).toContain('4d5a??00|7f454c46');
+    expect(script).toContain('optionalDependencies');
+    expect(script).toContain('0.0.0');
+    expect(script).toContain('bin/${CLI}.js');
     // The guard runs before the publication of the package.
     const publish = steps.find((s) => s.run?.includes('npm publish') && s.name?.includes('main package'))!;
     expect(steps.indexOf(guard)).toBeLessThan(steps.indexOf(publish));

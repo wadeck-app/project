@@ -113,24 +113,16 @@ jobs:
             - name: Set the version
               run: (cd packages/project-cli-dist && npm pkg set version="${{ steps.version.outputs.version }}")
 
-            # Refuse to publish a tarball that holds a native file, by name or by magic bytes (PE "MZ", ELF, Mach-O), or that declares a dependency on a platform package
-            - name: Check that the package carries no native file
+            # Pre-publish guard (ci-templates verify-dist-package.sh): no native file (name and magic bytes), no optionalDependencies or dependencies, the version stamped (not 0.0.0) and
+            # equal to the computed one, and `node bin/project.js --version` (the shim that ships, on the stamped bundle) prints exactly that version
+            - name: Check the package before publishing it
+              env:
+                  # The stamped bundle schedules a background update after each command: keep it away from the real config folder and switch it off
+                  XDG_CONFIG_HOME: ${{ runner.temp }}/project-cli-guard
               run: |
-                  out="$(mktemp -d)"
-                  (cd packages/project-cli-dist && npm pack --silent --pack-destination "$out" >/dev/null)
-                  tgz="$(ls "$out"/*.tgz)"
-                  tar -tvzf "$tgz"
-                  mkdir "$out/unpacked"
-                  tar -xzf "$tgz" -C "$out/unpacked"
-                  fail=0
-                  if tar -tzf "$tgz" | grep -E '\.(exe|node|dll|dylib|so|a|lib)$'; then echo "FAIL the tarball carries a native file (by name)" >&2; fail=1; fi
-                  while IFS= read -r -d '' f; do
-                    magic="$(head -c 4 "$f" | od -An -tx1 | tr -d ' \n')"
-                    case "$magic" in 4d5a??00|7f454c46|feedface|feedfacf|cefaedfe|cffaedfe|cafebabe|bebafeca) echo "FAIL native file (magic $magic): $f" >&2; fail=1 ;; esac
-                  done < <(find "$out/unpacked" -type f -print0)
-                  if grep -q 'optionalDependencies' "$out/unpacked/package/package.json"; then echo "FAIL package.json declares optionalDependencies (a platform package)" >&2; fail=1; fi
-                  if grep -q '"version": "0.0.0"' "$out/unpacked/package/package.json"; then echo "FAIL package.json still has the placeholder version 0.0.0 (the version was not stamped)" >&2; fail=1; fi
-                  test "$fail" = 0
+                  mkdir -p "$XDG_CONFIG_HOME/project"
+                  echo "autoUpdate: false" > "$XDG_CONFIG_HOME/project/config.yml"
+                  bash packages/project-cli/ci/scripts/verify-dist-package.sh packages/project-cli-dist project "${{ steps.version.outputs.version }}"
 
             # What gets published must run and know its version, or the auto-update of the installed CLIs would loop on it
             - name: Verify the generated bundle prints the stamped version
@@ -144,12 +136,6 @@ jobs:
                   actual="$(node packages/project-cli-dist/project.cjs --version)"
                   if [ "$actual" != "$expected" ]; then
                     echo "::error::project.cjs --version printed '$actual', expected '$expected'"
-                    exit 1
-                  fi
-                  # The shim that ships (bin/project.js) runs the bundle from the generated layout, before anything is published
-                  shim_actual="$(node packages/project-cli-dist/bin/project.js --version)"
-                  if [ "$shim_actual" != "$expected" ]; then
-                    echo "::error::bin/project.js --version printed '$shim_actual', expected '$expected'"
                     exit 1
                   fi
                   node packages/project-cli-dist/project.cjs cli self-check
