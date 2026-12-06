@@ -83,6 +83,17 @@ run_project cli rollback || fail "project cli rollback exited with status $?"
 ACTUAL="$(installed_version)"
 assert_equals "installed version after the rollback" "$PREVIOUS" "$ACTUAL"
 
+step "(e3b) a rollback blocks the version it rolled back from: the next update does NOT undo it"
+run_project cli update || fail "project cli update (after the rollback) exited with status $?"
+assert_contains "project cli update after the rollback" "blocked by a rollback" "$(last_stdout)$(last_stderr)"
+ACTUAL="$(installed_version)"
+assert_equals "installed version after an update that must be blocked" "$PREVIOUS" "$ACTUAL"
+BLOCKED_FILE="$XDG_CONFIG_HOME/project/blocked-versions.json"
+assert_file "the blocked versions written by the rollback" "$BLOCKED_FILE"
+
+# What the user does to take that version anyway (the message of the update says it): remove the block. Without it the next step could not install $VERSION.
+rm -f "$BLOCKED_FILE"
+
 # The module was registered before: this update must register it again. The pending registration is removed to see it come back.
 rm -f "$APP_CORE_CONFIG_DIR/modules/project.json"
 
