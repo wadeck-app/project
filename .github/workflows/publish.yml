@@ -198,6 +198,9 @@ jobs:
               run: node node_modules/@wadeck-app/shared-cli/ci/verify/annotate-failure.mjs "verify-install (${{ matrix.os }})" "${{ runner.temp }}/verify-install.log"
 
             - name: Update from the previous published version, roll back, update again
+              env:
+                  # `project cli update --allow-blocked` is rejected by the CLI ("unknown option", published 059-43b256fc): the flag is only read from rawArgs by shared-cli and not declared. Back to removing the block by hand until shared-cli declares it.
+                  VERIFY_UNBLOCK: remove
               run: |
                   set -o pipefail
                   bash node_modules/@wadeck-app/shared-cli/ci/verify/verify-update.sh "${{ needs.publish.outputs.version }}" 2>&1 | tee "${{ runner.temp }}/verify-update.log"
