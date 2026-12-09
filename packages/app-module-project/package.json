@@ -18,13 +18,13 @@
     "@wadeck-app/project-sdk": "*"
   },
   "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
     "@types/node": "^26.2.0",
     "@wadeck-app/app-core-cli": "latest",
     "@wadeck-app/app-core-sdk": "latest",
     "@wadeck-app/dsl-renderer": "latest",
     "@wadeck-app/dsl-ui": "latest",
     "js-yaml": "^4.3.2",
-    "@types/js-yaml": "^4.0.9",
     "rimraf": "^6.0.1",
     "typescript": "^7.0.0",
     "vitest": "^4.0.14"

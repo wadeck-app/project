@@ -28,7 +28,8 @@ export function isAtLeast(a: string, b: string): boolean {
 
 function lockedVersion(name: string): string {
   const lock = JSON.parse(readFileSync(lockfile, 'utf8')) as { packages: Record<string, { version?: string }> };
-  const version = lock.packages[`node_modules/${name}`]?.version;
+  // The copy of the app-module comes first: app-core-cli check can hold dsl-ui back to the version the shell serves, which npm then nests there
+  const version = (lock.packages[`packages/app-module-project/node_modules/${name}`] ?? lock.packages[`node_modules/${name}`])?.version;
   if (version === undefined) {
     throw new Error(`${name} is not in ${lockfile}: run npm install`);
   }
