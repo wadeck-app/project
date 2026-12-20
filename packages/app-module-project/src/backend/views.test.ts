@@ -250,10 +250,14 @@ describe('dsl-views', () => {
         expect(findNodes(page.sections, 'PageTabs'), tab.id).toEqual([]);
       }
       expect(findNodes(page.sections, 'DialogForm'), tab.id).toEqual([]);
-      const titles = findNodes(page.sections, 'PageHeader').filter((n) => n['size'] !== 'sm');
+      const titles = findNodes(page.sections, 'PageHeader').filter((n) => n['size'] !== 'sm' && n['$if'] === undefined);
       expect(titles, tab.id).toHaveLength(1);
       // The title sits in the trail row of the shell: the page does not spend a block of height on it
       expect(titles[0]!['placement'], tab.id).toBe('trail');
+      // While the project loads, a placeholder title holds the height of the trail row: the tabs and the content do not jump when the name arrives.
+      const placeholder = findNodes(page.sections, 'PageHeader').filter((n) => n['$if'] === '$ctx.$initialLoading');
+      expect(placeholder, tab.id).toHaveLength(1);
+      expect(placeholder[0]!['placement'], tab.id).toBe('trail');
     }
   });
 
@@ -379,15 +383,5 @@ describe('loading feedback of the projects page', () => {
     const text = readFileSync(join(viewsDir, 'projects-page.yaml'), 'utf8');
     expect(text).toContain('$type: DataTable');
     expect(text).not.toMatch(/\$type: DataTable\n\s+\$if: \$sources\.projects\.ready/);
-  });
-});
-
-describe('layout stability of the project tab pages', () => {
-  // The title lives in the trail row of the shell: without a placeholder the row is shorter until the project loads, and the tabs and the content jump down.
-  it('every tab page holds the height of the trail row with a placeholder title while the project loads', () => {
-    for (const t of TABS) {
-      const text = readFileSync(join(viewsDir, t.file), 'utf8');
-      expect(text, t.file).toMatch(/\$if: \$ctx\.\$initialLoading\n\s+title: Loading\.\.\.\n\s+placement: trail/);
-    }
   });
 });
