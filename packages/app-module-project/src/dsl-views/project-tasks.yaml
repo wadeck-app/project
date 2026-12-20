@@ -22,6 +22,11 @@ sections:
   - $type: VerticalStack
     gap: gap-4
     items:
+      # While the project loads, a title of the same style holds the height of the trail row: the tabs and the content do not jump when the name arrives.
+      - $type: PageHeader
+        $if: $ctx.$initialLoading
+        title: Loading...
+        placement: trail
       - $type: PageHeader
         title: $sources.detail.project.name
         # In the trail row of the shell (next to the breadcrumb): no vertical space of its own

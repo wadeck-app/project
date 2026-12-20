@@ -381,3 +381,13 @@ describe('loading feedback of the projects page', () => {
     expect(text).not.toMatch(/\$type: DataTable\n\s+\$if: \$sources\.projects\.ready/);
   });
 });
+
+describe('layout stability of the project tab pages', () => {
+  // The title lives in the trail row of the shell: without a placeholder the row is shorter until the project loads, and the tabs and the content jump down.
+  it('every tab page holds the height of the trail row with a placeholder title while the project loads', () => {
+    for (const t of TABS) {
+      const text = readFileSync(join(viewsDir, t.file), 'utf8');
+      expect(text, t.file).toMatch(/\$if: \$ctx\.\$initialLoading\n\s+title: Loading\.\.\.\n\s+placement: trail/);
+    }
+  });
+});
