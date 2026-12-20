@@ -8,11 +8,15 @@
 # Extension points (declared in manifest.json `expose`, contract in README.md): project:project-links, project:project-panels, project:project-board.
 $sources:
   detail:
+    $type: http
     url: GET /api/modules/project/projects/{project}?inlineErrors=true
+    strictParams: true
     params:
       project: $route.project
   related:
+    $type: http
     url: GET /api/modules/project/projects/{project}/related?inlineErrors=true
+    strictParams: true
     params:
       project: $route.project
 

@@ -6,6 +6,7 @@
 # the losing ones get deleted after the choice. "current" is the page as it was before the review.
 $sources:
   tree:
+    $type: http
     url: GET /api/modules/project/tree?inlineErrors=true
 
 $type: PageContent

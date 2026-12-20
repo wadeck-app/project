@@ -6,12 +6,15 @@
 # Needs app-core-cli >= 2026.11.19-206: the shell sends {} as JSON on a row action (before, the write guard answered 415). Checked in a browser.
 $sources:
   deleted:
+    $type: http
     url: GET /api/modules/project/deleted?inlineErrors=true
 
 # {ref} is the project chosen in the select of the form (bind: ref), or the id of the clicked row.
 $actions:
   restoreProject:
+    $type: http
     url: POST /api/modules/project/deleted/{ref}/restore
+    strictParams: true
     successMessage: Project restored
     errorPrefix: Could not restore
     reloadSources: true

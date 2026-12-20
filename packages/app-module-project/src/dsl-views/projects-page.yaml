@@ -7,6 +7,7 @@
 # After the choice, the losing variants and the AbTest node are deleted; `current` is the page as it was before the test.
 $sources:
   projects:
+    $type: http
     url: GET /api/modules/project/projects
     params:
       inlineErrors: 'true'
@@ -15,6 +16,7 @@ $sources:
 
 $actions:
   addProject:
+    $type: http
     url: POST /api/modules/project/projects
     successMessage: Project added
     errorPrefix: Could not add the project

@@ -8,104 +8,142 @@
 # Extension points (declared in manifest.json `expose`, contract in README.md): project:project-links, project:project-panels, project:project-board.
 $sources:
   detail:
+    $type: http
     url: GET /api/modules/project/projects/{project}?inlineErrors=true
+    strictParams: true
     params:
       project: $route.project
 
 $actions:
   rename:
+    $type: http
     url: PUT /api/modules/project/projects/{ref}/name
+    strictParams: true
     successMessage: Project renamed
     errorPrefix: Could not rename
     reloadSources: true
   setSlug:
+    $type: http
     url: PUT /api/modules/project/projects/{ref}/slug
+    strictParams: true
     confirm: Change the folder name? The folder of this project in the registry is MOVED to the new name. Stop the tools that use it first (the daemons of task, queue and flow), or the move is refused and nothing changes.
     successMessage: Folder name changed, the folder was moved
     errorPrefix: Could not change the folder name (nothing was changed unless the message says otherwise)
     reloadSources: true
   addAlias:
+    $type: http
     url: POST /api/modules/project/projects/{ref}/aliases
+    strictParams: true
     successMessage: Alias added
     errorPrefix: Could not add the alias
     reloadSources: true
   removeAlias:
+    $type: http
     url: DELETE /api/modules/project/projects/{ref}/aliases
+    strictParams: true
     confirm: Remove this alias?
     successMessage: Alias removed
     errorPrefix: Could not remove the alias
     reloadSources: true
   addLabels:
+    $type: http
     url: POST /api/modules/project/projects/{ref}/labels
+    strictParams: true
     successMessage: Labels added
     errorPrefix: Could not add the labels
     reloadSources: true
   removeLabels:
+    $type: http
     url: DELETE /api/modules/project/projects/{ref}/labels
+    strictParams: true
     confirm: Remove this label?
     successMessage: Label removed
     errorPrefix: Could not remove the label
     reloadSources: true
   setParent:
+    $type: http
     url: PUT /api/modules/project/projects/{ref}/parent
+    strictParams: true
     successMessage: Parent changed
     errorPrefix: Could not change the parent
     reloadSources: true
   clearParent:
+    $type: http
     url: DELETE /api/modules/project/projects/{ref}/parent
+    strictParams: true
     confirm: Remove the parent of this project?
     successMessage: Parent cleared
     errorPrefix: Could not clear the parent
     reloadSources: true
   setGit:
+    $type: http
     url: PUT /api/modules/project/projects/{ref}/git
+    strictParams: true
     successMessage: Git url changed
     errorPrefix: Could not change the git url
     reloadSources: true
   clearGit:
+    $type: http
     url: DELETE /api/modules/project/projects/{ref}/git
+    strictParams: true
     confirm: Clear the git url of this project?
     successMessage: Git url cleared
     errorPrefix: Could not clear the git url
     reloadSources: true
   setFavorite:
+    $type: http
     url: PUT /api/modules/project/projects/{ref}/favorite
+    strictParams: true
     successMessage: Marked as favorite
     errorPrefix: Could not mark the project as favorite
     reloadSources: true
   clearFavorite:
+    $type: http
     url: DELETE /api/modules/project/projects/{ref}/favorite
+    strictParams: true
     successMessage: Favorite mark removed
     errorPrefix: Could not remove the favorite mark
     reloadSources: true
   setPriority:
+    $type: http
     url: PUT /api/modules/project/projects/{ref}/priority
+    strictParams: true
     successMessage: Priority changed
     errorPrefix: Could not change the priority
     reloadSources: true
   addPath:
+    $type: http
     url: POST /api/modules/project/projects/{ref}/paths
+    strictParams: true
     successMessage: Path added
     errorPrefix: Could not add the path
     reloadSources: true
   removePath:
+    $type: http
     url: DELETE /api/modules/project/projects/{ref}/paths
+    strictParams: true
     confirm: Remove this path from the project? The folder itself is not touched.
     successMessage: Path removed
     errorPrefix: Could not remove the path
     reloadSources: true
   movePath:
+    $type: http
     url: PUT /api/modules/project/projects/{ref}/paths
+    strictParams: true
     successMessage: Path moved
     errorPrefix: Could not move the path
     reloadSources: true
   setMain:
+    $type: http
     url: PUT /api/modules/project/projects/{ref}/main
+    strictParams: true
     successMessage: Main path changed
     errorPrefix: Could not change the main path
     reloadSources: true
   removeProject:
+    $type: http
     url: DELETE /api/modules/project/projects/{ref}
+    strictParams: true
     confirm: Remove this project? It goes to the trash and can be restored; its tool folders are kept.
     successMessage: Project removed (it is in the trash)
     errorPrefix: Could not remove the project

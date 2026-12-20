@@ -395,3 +395,15 @@ describe('loading feedback of the projects page', () => {
 it('the statistics tab shows skeleton rows while the related modules answer', () => {
   expect(readFileSync(join(viewsDir, 'project-statistics.yaml'), 'utf8')).toMatch(/\$type: Skeleton\n\s+\$if: \$ctx\.\$initialLoading/);
 });
+
+// dsl-renderer drops the untyped path ($sources/$actions entries without $type): every request of the views is a typed http entry.
+it('every $sources and $actions entry of every view is typed ($type: http)', () => {
+  for (const file of readdirSync(viewsDir).filter((f) => f.endsWith('.yaml'))) {
+    const doc = load(readFileSync(join(viewsDir, file), 'utf8')) as Record<string, Record<string, Record<string, unknown> | string> | undefined>;
+    for (const block of ['$sources', '$actions', '$queries'] as const) {
+      for (const [name, entry] of Object.entries(doc[block] ?? {})) {
+        expect(typeof entry === 'object' && entry['$type'] === 'http', `${file} ${block}.${name} is not typed`).toBe(true);
+      }
+    }
+  }
+});
