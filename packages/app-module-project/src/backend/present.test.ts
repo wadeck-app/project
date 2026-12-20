@@ -1,3 +1,4 @@
+import { detailAnswer } from '../commons/scenarioFixtures.js';
 import type { Project, Registry } from '@wadeck-app/project-sdk';
 import { toNativePath } from '@wadeck-app/project-sdk';
 import { describe, expect, it } from 'vitest';
@@ -183,6 +184,15 @@ describe('detailOf', () => {
     const detail = detailOf(registryDir, registry, shop);
     expect(detail).toMatchObject({ idLine: 'ID: ' + shop.id, aliasesLine: 'Aliases: sh', labelsLine: 'Labels: state::production', gitLine: 'Git: git@x:shop.git' });
     expect(detailOf(registryDir, registry, grand)).toMatchObject({ aliasesLine: 'Aliases: none', labelsLine: 'Labels: none', gitLine: 'Git: none' });
+  });
+
+  // The scenarios (src/dsl-scenarios) answer the detail page with a made-up project: a field the presenter adds or drops must be mirrored there, or the page is judged on data it never gets.
+  it('the detail fixture has the keys of a real detail (only the optional ones may be missing)', () => {
+    const optional = ['git', 'remote', 'slug'];
+    const real = Object.keys(detailOf(registryDir, registry, shop));
+    const fixture = Object.keys(detailAnswer['project'] as object);
+    expect(fixture.filter((k) => !real.includes(k) && !optional.includes(k))).toEqual([]);
+    expect(real.filter((k) => !fixture.includes(k) && !optional.includes(k))).toEqual([]);
   });
 
   it('gives the identity as facts (label, value, mono for the id) for a card: every value is a string, a missing one says none, the remote only when set', () => {
