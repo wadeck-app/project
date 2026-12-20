@@ -345,7 +345,7 @@ describe('dsl-views', () => {
   });
 
   it('the identity is shown as facts (a KeyValueList of the facts of the detail) in every variant that shows it, never as one badge per line', () => {
-    expect(text('settings')).toContain('items: $sources.detail.project.facts');
+    expect(text('settings')).toContain('items: $sources.detail.project.factsLeft');
     expect(text('settings')).not.toMatch(/label: \$sources\.detail\.project\.\w+Line/);
   });
 

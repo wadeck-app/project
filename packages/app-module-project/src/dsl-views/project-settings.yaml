@@ -153,8 +153,16 @@ sections:
                     - $type: PageHeader
                       size: sm
                       title: Identity
-                    - $type: KeyValueList
-                      items: $sources.detail.project.facts
+                    - &factsGrid
+                      $type: HorizontalStack
+                      gap: gap-8
+                      align: items-start
+                      columns: [{ min: 18, max: 1, unit: fr }, { min: 18, max: 1, unit: fr }]
+                      items:
+                        - $type: KeyValueList
+                          items: $sources.detail.project.factsLeft
+                        - $type: KeyValueList
+                          items: $sources.detail.project.factsRight
                 - $type: HorizontalStack
                   $if: $sources.detail.project
                   gap: gap-4
@@ -513,17 +521,17 @@ sections:
               sidePosition: left
               sideWidth: normal
               stickyTop: top-32
-              side: *identity
+              side: [*identity]
               main:
-                $type: VerticalStack
-                gap: gap-4
-                items:
-                  - $type: HorizontalStack
-                    gap: gap-4
-                    align: items-start
-                    columns: *col2
-                    items: [*cName, *cSlug, *cGit, *cAliases, *cLabels, *cImportance, *cHierarchy, *cFolders]
-                  - *cDanger
+                - $type: VerticalStack
+                  gap: gap-4
+                  items:
+                    - $type: HorizontalStack
+                      gap: gap-4
+                      align: items-start
+                      columns: *col2
+                      items: [*cName, *cSlug, *cGit, *cAliases, *cLabels, *cImportance, *cHierarchy, *cFolders]
+                    - *cDanger
 
           sections:
             label: Sections of plain forms
@@ -536,8 +544,7 @@ sections:
                   $if: $sources.detail.project
                   title: Identity
                   items:
-                    - $type: KeyValueList
-                      items: $sources.detail.project.facts
+                    - *factsGrid
                     - $type: HorizontalStack
                       gap: gap-6
                       align: items-start

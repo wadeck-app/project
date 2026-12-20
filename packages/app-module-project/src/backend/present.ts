@@ -189,6 +189,14 @@ export interface ProjectRef {
   href: string;
 }
 
+type Fact = { label: string; value: string; mono?: boolean };
+
+/** The facts and their two halves (a KeyValueList has one column: two lists side by side save the vertical space). */
+function factColumns(facts: Fact[]): { facts: Fact[]; factsLeft: Fact[]; factsRight: Fact[] } {
+  const half = Math.ceil(facts.length / 2);
+  return { facts, factsLeft: facts.slice(0, half), factsRight: facts.slice(half) };
+}
+
 export interface Detail {
   id: string;
   name: string;
@@ -216,7 +224,11 @@ export interface Detail {
   slug?: string;
   slugLine: string;
   /** The identity as label/value pairs for a KeyValueList (strings only: a pair without a string value is dropped by the component). */
-  facts: { label: string; value: string; mono?: boolean }[];
+  facts: Fact[];
+  /** The first half of the facts, for the left column of a two-column identity card. */
+  factsLeft: Fact[];
+  /** The second half of the facts, for the right column of a two-column identity card. */
+  factsRight: Fact[];
   virtual: boolean;
   virtualText: string;
   parent: ProjectRef | null;
@@ -291,7 +303,7 @@ export function detailOf(registryDir: string, registry: Registry, project: Proje
     remoteLine: remoteLine(remoteOf(project)),
     ...(project.slug === undefined ? {} : { slug: project.slug }),
     slugLine: `Folder name (slug): ${project.slug ?? 'none'}`,
-    facts: [
+    ...factColumns([
       { label: 'Name', value: project.name },
       { label: 'ID', value: project.id, mono: true },
       { label: 'Folder name (slug)', value: project.slug ?? 'none' },
@@ -303,7 +315,7 @@ export function detailOf(registryDir: string, registry: Registry, project: Proje
       { label: 'Favorite', value: project.favorite === true ? 'yes' : 'no' },
       ...(remoteOf(project) === undefined ? [] : [{ label: 'Remote', value: remoteText(remoteOf(project)!) }]),
       { label: 'Created', value: project.createdAt },
-    ],
+    ]),
     virtual: isVirtual(project),
     virtualText: isVirtual(project) ? 'virtual' : '',
     parent: parent === undefined ? null : refOf(parent),

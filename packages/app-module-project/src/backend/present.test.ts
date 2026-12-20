@@ -191,6 +191,9 @@ describe('detailOf', () => {
     expect(facts.find((f) => f.label === 'ID')).toEqual({ label: 'ID', value: shop.id, mono: true });
     expect(facts.find((f) => f.label === 'Aliases')!.value).toBe('sh');
     expect(facts.every((f) => typeof f.value === 'string' && f.value !== '')).toBe(true);
+    const d = detailOf(registryDir, registry, shop);
+    expect([...d.factsLeft, ...d.factsRight]).toEqual(d.facts);
+    expect(d.factsLeft.length - d.factsRight.length).toBeLessThanOrEqual(1);
     const bare = detailOf(registryDir, registry, grand).facts;
     expect(bare.find((f) => f.label === 'Git')!.value).toBe('none');
     expect(bare.find((f) => f.label === 'Folder name (slug)')!.value).toBe('none');
