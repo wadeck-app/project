@@ -57,7 +57,6 @@ sections:
                   urlParam: q
                   placeholder: Text in the name, alias, id, label or path
             - $type: DataTable
-              $if: $sources.projects.ready
               rows: $sources.projects.projects
               navigateTo: '{href}'
               emptyMessage: No project matches the filters
@@ -173,7 +172,6 @@ sections:
                     - $type: ButtonSave
                       label: Add the project
             - $type: DataTable
-              $if: $sources.projects.ready
               rows: $sources.projects.projects
               navigateTo: '{href}'
               emptyMessage: "No project matches the filters: clear the label or the text filter, or add a project."
@@ -231,7 +229,6 @@ sections:
                           label: $concat($sources.projects.count, " of ", $sources.projects.total)
                           variant: default
                     - $type: DataTable
-                      $if: $sources.projects.ready
                       rows: $sources.projects.projects
                       navigateTo: '{href}'
                       emptyMessage: "No project matches the filters: clear the label or the text filter, or add a project."
@@ -319,7 +316,6 @@ sections:
                           label: $concat($sources.projects.count, " of ", $sources.projects.total, " projects")
                           variant: default
                     - $type: DataTable
-                      $if: $sources.projects.ready
                       rows: $sources.projects.projects
                       navigateTo: '{href}'
                       emptyMessage: "No project matches the filters: clear the label or the text filter, or use the Add a project tab."
@@ -413,7 +409,6 @@ sections:
                       focusExpand: true
                       placeholder: Name, alias, id, path
                 - $type: DataTable
-                  $if: $sources.projects.ready
                   rows: $sources.projects.projects
                   navigateTo: '{href}'
                   emptyMessage: "No project matches the filters: clear the label or the text filter, or add a project below."

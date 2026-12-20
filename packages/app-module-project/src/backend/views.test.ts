@@ -372,3 +372,12 @@ describe('trash page: the restore action matches the route', () => {
     }
   });
 });
+
+describe('loading feedback of the projects page', () => {
+  // A DataTable gated by `$if: $sources.x.ready` is not drawn before the first answer: the page stays empty for as long as the load takes. Without the gate the table shows its skeleton rows ($ctx.$initialLoading).
+  it('no DataTable of the projects page waits for the source to be ready (it would show nothing while loading)', () => {
+    const text = readFileSync(join(viewsDir, 'projects-page.yaml'), 'utf8');
+    expect(text).toContain('$type: DataTable');
+    expect(text).not.toMatch(/\$type: DataTable\n\s+\$if: \$sources\.projects\.ready/);
+  });
+});
