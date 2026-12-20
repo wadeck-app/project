@@ -93,10 +93,11 @@ describe('manifest.json', () => {
     ]);
   });
 
-  it('exposes the two slots with the types they accept', () => {
+  it('exposes the three slots with the types they accept', () => {
     expect(manifest.expose?.slots).toEqual({
       'project-panels': { accepts: ['Section', 'Collapsible', 'Badge', 'ButtonLink'] },
       'project-links': { accepts: ['ButtonLink', 'IconButton', 'Badge'] },
+      'project-board': { accepts: ['Section', 'Collapsible'] },
     });
   });
 
@@ -234,7 +235,7 @@ describe('dsl-views', () => {
   it('the detail page is organised in tabs kept in the URL: overview, statistics, one per tool, settings last', () => {
     const tabs = findNodes(detailPage().sections, 'PageTabs')[0] as { urlParam?: string; tabs?: { id: string; label: string; children: unknown[] }[] };
     expect(tabs.urlParam).toBe('tab');
-    expect(tabs.tabs?.map((t) => t.id)).toEqual(['overview', 'statistics', 'task', 'flow', 'queue', 'settings']);
+    expect(tabs.tabs?.map((t) => t.id)).toEqual(['overview', 'statistics', 'task', 'board', 'flow', 'queue', 'settings']);
     for (const tab of tabs.tabs ?? []) {
       expect(tab.children.length, tab.id).toBeGreaterThan(0);
     }
@@ -247,6 +248,14 @@ describe('dsl-views', () => {
     expect(withSummary('overview')).toBe(0);
   });
 
+  it('the Board tab is the slot project:project-board, with a message when no module fills it (task not loaded)', () => {
+    const tabs = (findNodes(detailPage().sections, 'PageTabs')[0] as { tabs: { id: string; label: string; children: Record<string, unknown>[] }[] }).tabs;
+    const board = tabs.find((t) => t.id === 'board')!;
+    expect(board.label).toBe('Board');
+    expect(findNodes(board.children, 'ExtensionSlot').map((n) => n['items'])).toEqual(['$sources.boardPanels']);
+    expect(findNodes(board.children, 'Badge').map((n) => n['$if'])).toEqual(['!$sources.boardPanels.length']);
+  });
+
   it('the page keeps every action of the page, both slots and the removal switch', () => {
     const page = detailPage();
     const actions = Object.entries(page.$actions).filter(([, a]) => a.url !== undefined).map(([name]) => name).sort();
@@ -254,7 +263,7 @@ describe('dsl-views', () => {
     expect(Object.keys(page.$actions).sort()).toEqual(actions);
     const submitted = [...new Set(findForms(page.sections).map((f) => String(f['onSubmit']).replace('$ctx.', '')))].sort();
     expect(submitted).toEqual(actions);
-    expect(findNodes(page.sections, 'ExtensionSlot').map((n) => n['items']).sort()).toEqual(['$sources.links', '$sources.panels']);
+    expect(findNodes(page.sections, 'ExtensionSlot').map((n) => n['items']).sort()).toEqual(['$sources.boardPanels', '$sources.links', '$sources.panels']);
     expect(findNodes(page.sections, 'Switch').filter((n) => n['bind'] === 'recursive')).toHaveLength(1);
     expect(findNodes(page.sections, 'PageHeader')).toHaveLength(1);
   });
@@ -277,7 +286,8 @@ describe('dsl-views', () => {
     const page = readFileSync(join(viewsDir, 'project-page.yaml'), 'utf8');
     expect(page).toContain('url: GET /api/slots/project:project-links');
     expect(page).toContain('url: GET /api/slots/project:project-panels');
-    expect(page.match(/\$type: ExtensionSlot/g)).toHaveLength(2);
+    expect(page).toContain('url: GET /api/slots/project:project-board');
+    expect(page.match(/\$type: ExtensionSlot/g)).toHaveLength(3);
   });
 });
 

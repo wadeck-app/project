@@ -63,16 +63,17 @@ A client that is not a browser sends no `Origin` and passes if it sends the othe
 
 ### Layout of the project page
 
-`/projects/:project` is organised in tabs (`PageTabs`, the selected one is the URL parameter `tab`, so a tab can be linked and survives a reload): **Overview** (a table with what each module counts for the project, the modules that could not answer, then the `project:project-panels` slot), **Tasks**, **Flows**, **Queue** (what that module says about the project, from the `related` route: `tabs.<module>` of the response, with the reason when a module has nothing or did not answer), **Settings** (identity with the folder name (slug) form, hierarchy, folders, removal). The tool tabs are fixed (task, flow, queue: the `optionalRequires`); a module outside that list appears only in the overview table and the slot. The statistics are the counts the modules send (`count` + `countLabel`, shown as `countText`): they have different units, so there is no chart; per-state or over-time figures need a contract extension on the `related` response.
+`/projects/:project` is organised in tabs (`PageTabs`, the selected one is the URL parameter `tab`, so a tab can be linked and survives a reload): **Overview** (the `project:project-panels` slot), **Statistics** (a table with what each module counts for the project, and the modules that could not answer), **Tasks**, **Board** (the `project:project-board` slot, filled by task), **Flows**, **Queue** (what that module says about the project, from the `related` route: `tabs.<module>` of the response, with the reason when a module has nothing or did not answer), **Settings** (identity with the folder name (slug) form, hierarchy, folders, removal). The tool tabs are fixed (task, flow, queue: the `optionalRequires`); a module outside that list appears only in the overview table and the slot. The statistics are the counts the modules send (`count` + `countLabel`, shown as `countText`): they have different units, so there is no chart; per-state or over-time figures need a contract extension on the `related` response.
 
 ### What other modules can add to the project page
 
-The detail page embeds two `ExtensionSlot`s. A contributor lists `"requires": { "project": "*" }` (or `optionalRequires` if it works without this module) and adds an `extensionPoints` entry `{ "kind": "widget", "slot": "project:<slot>", "view": ... }`.
+The detail page embeds three `ExtensionSlot`s. A contributor lists `"requires": { "project": "*" }` (or `optionalRequires` if it works without this module) and adds an `extensionPoints` entry `{ "kind": "widget", "slot": "project:<slot>", "view": ... }`.
 
 | Slot id | Accepted root `$type` | Use |
 |---|---|---|
 | `project:project-links` | `ButtonLink`, `IconButton`, `Badge` | Links/buttons about the project, in the header |
 | `project:project-panels` | `Section`, `Collapsible`, `Badge`, `ButtonLink` | A section about the project |
+| `project:project-board` | `Section`, `Collapsible` | The content of the **Board** tab (task: the board configuration); the tab says so when nothing fills it |
 
 Host context: a contribution is rendered with the data of the detail page. Available: `$route.project` (the address segment: id, name or alias) and `$sources.detail.project.*` (`id`, `name`, `aliases`, `labels`, `git`, `parent`, `paths`, ...; see `GET /projects/:ref`). A `$sources` on the contributed node is ignored by app-core: to show data of your own module, use the Related contract below, or a `dslLib` component. Example fixture: `src/backend/__fixtures__/contributor`.
 

@@ -314,6 +314,10 @@ ${serverOutput}`);
     expect(panels.body[0]).toMatchObject({ $type: 'Section', title: 'Contributor panel' });
     const links = await call('GET', '/api/slots/project:project-links');
     expect(links.body[0]).toMatchObject({ $type: 'ButtonLink', label: 'Contributor link' });
+    // The board tab slot is exposed and empty until a module (task) fills it
+    const board = await call('GET', '/api/slots/project:project-board');
+    expect(board.status).toBe(200);
+    expect(board.body).toEqual([]);
   });
 
   it('GET /projects/:ref/related calls the contributor over the real server (the module calls its own app-core back)', async () => {

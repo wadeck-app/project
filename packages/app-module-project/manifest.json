@@ -15,6 +15,12 @@
           "ButtonLink"
         ]
       },
+      "project-board": {
+        "accepts": [
+          "Section",
+          "Collapsible"
+        ]
+      },
       "project-links": {
         "accepts": [
           "ButtonLink",

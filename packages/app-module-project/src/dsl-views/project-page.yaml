@@ -11,6 +11,7 @@
 # Extension points (declared in manifest.json `expose`, contract in README.md):
 # - project:project-links  links/buttons about THIS project (root: ButtonLink, IconButton, Badge)
 # - project:project-panels sections about THIS project (root: Section, Collapsible, Badge, ButtonLink)
+# - project:project-board  the content of the Board tab (root: Section, Collapsible): the board configuration, contributed by task
 # A contribution cannot declare `$sources` (ignored); it reads this page's data (`$sources.detail.project.*`) and `$route.project`.
 # The "Related" section below is filled by the other modules through the convention GET /api/modules/<id>/related/project/<projectId>.
 $sources:
@@ -26,6 +27,8 @@ $sources:
     url: GET /api/slots/project:project-links
   panels:
     url: GET /api/slots/project:project-panels
+  boardPanels:
+    url: GET /api/slots/project:project-board
 
 $actions:
   rename:
@@ -242,6 +245,17 @@ sections:
                     columns:
                       - { key: 'label', label: 'Item' }
                       - { key: 'subtitle', label: '' }
+          - id: board
+            label: Board
+            children:
+              - $type: Badge
+                $if: '!$sources.boardPanels.length'
+                label: No module fills the Board tab (the task module is not loaded or has no board configuration yet)
+                variant: info
+              # Extension point project:project-board.
+              - $type: ExtensionSlot
+                $if: $sources.detail.project
+                items: $sources.boardPanels
           - id: flow
             label: Flows
             children:
