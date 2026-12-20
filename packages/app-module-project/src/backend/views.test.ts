@@ -250,7 +250,7 @@ describe('dsl-views', () => {
         expect(findNodes(page.sections, 'PageTabs'), tab.id).toEqual([]);
       }
       expect(findNodes(page.sections, 'DialogForm'), tab.id).toEqual([]);
-      const titles = findNodes(page.sections, 'PageHeader').filter((n) => n['size'] !== 'sm' && n['$if'] === undefined);
+      const titles = findNodes(page.sections, 'PageHeader').filter((n) => n['size'] !== 'sm' && (n['$if'] === undefined || n['$if'] === '$sources.detail.project'));
       expect(titles, tab.id).toHaveLength(1);
       // The title sits in the trail row of the shell: the page does not spend a block of height on it
       expect(titles[0]!['placement'], tab.id).toBe('trail');

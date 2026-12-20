@@ -30,6 +30,7 @@ sections:
       # The title is the chain of ancestors ending with the project (just its name without a parent): a parent does not add a row that pushes the content down.
       # In the trail row of the shell (next to the breadcrumb): no vertical space of its own.
       - $type: PageHeader
+        $if: $sources.detail.project
         title: $sources.detail.project.chainText
         placement: trail
       # A project that cannot be read keeps a title: the trail row keeps its height.
