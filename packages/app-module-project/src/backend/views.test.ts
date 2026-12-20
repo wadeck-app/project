@@ -385,3 +385,8 @@ describe('loading feedback of the projects page', () => {
     expect(text).not.toMatch(/\$type: DataTable\n\s+\$if: \$sources\.projects\.ready/);
   });
 });
+
+// The statistics table is drawn only when the modules answered (hasPanels): without skeleton rows the section is empty for as long as the modules take.
+it('the statistics tab shows skeleton rows while the related modules answer', () => {
+  expect(readFileSync(join(viewsDir, 'project-statistics.yaml'), 'utf8')).toMatch(/\$type: Skeleton\n\s+\$if: \$ctx\.\$initialLoading/);
+});

@@ -50,6 +50,11 @@ sections:
             $if: $sources.related.emptyText
             label: $sources.related.emptyText
             variant: info
+          # The table below is drawn only once the modules answered: rows of skeleton hold its place while they do.
+          - $type: Skeleton
+            $if: $ctx.$initialLoading
+            count: 3
+            height: 2rem
           - $type: DataTable
             $if: $sources.related.hasPanels
             rows: $sources.related.summary
