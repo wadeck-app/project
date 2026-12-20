@@ -119,6 +119,8 @@ sections:
     items:
       - $type: PageHeader
         title: $sources.detail.project.name
+        # In the trail row of the shell (next to the breadcrumb): no vertical space of its own
+        placement: trail
       # The chain of ancestors, only when the project has a parent (it would repeat the title otherwise).
       - $type: Badge
         $if: $sources.detail.project.parent
@@ -127,299 +129,558 @@ sections:
         $if: $sources.detail.errorText
         label: $sources.detail.errorText
         variant: danger
-      - $type: Section
-        $if: $sources.detail.project
-        title: Identity
-        items:
-          - $type: VerticalStack
-            gap: gap-1
-            items:
-              - $type: Badge
-                label: $sources.detail.project.idLine
-              - $type: Badge
-                label: $sources.detail.project.aliasesLine
-              - $type: Badge
-                label: $sources.detail.project.labelsLine
-              - $type: Badge
-                label: $sources.detail.project.gitLine
-              - $type: Badge
-                label: $sources.detail.project.slugLine
-              - $type: Badge
-                label: $sources.detail.project.favoriteLine
-              - $type: Badge
-                label: $sources.detail.project.priorityLine
-              - $type: Badge
-                label: $sources.detail.project.remoteLine
-          - $type: Form
-            onSubmit: $ctx.rename
-            initialData: $sources.detail.forms.rename
-            fields:
-              - $type: FieldText
-                label: Name
-                bind: name
-                required: true
-            actions:
-              - $type: ButtonSave
-                label: Rename
-          - $type: Form
-            onSubmit: $ctx.setSlug
-            initialData: $sources.detail.forms.slug
-            fields:
-              - $type: FieldText
-                label: Folder name (slug, kebab-case, 1 to 20 characters; changing it moves the folder)
-                bind: slug
-                required: true
-            actions:
-              - $type: ButtonSave
-                label: Change the folder name
-          - $type: Form
-            onSubmit: $ctx.addAlias
-            initialData: $sources.detail.forms.empty
-            fields:
-              - $type: FieldText
-                label: New alias
-                bind: alias
-                required: true
-            actions:
-              - $type: ButtonSave
-                label: Add the alias
-          - $type: Form
-            $if: $sources.detail.options.aliases.length
-            onSubmit: $ctx.removeAlias
-            initialData: $sources.detail.forms.empty
-            fields:
-              - $type: FieldSelect
-                label: Alias to remove
-                bind: alias
-                options: $sources.detail.options.aliases
-                placeholder: Choose an alias
-                required: true
-            actions:
-              - $type: ButtonSave
-                label: Remove the alias
-          - $type: Form
-            onSubmit: $ctx.addLabels
-            initialData: $sources.detail.forms.empty
-            fields:
-              - $type: FieldText
-                label: Labels to add (separated by spaces or commas, e.g. state::production team::blue)
-                bind: labels
-                required: true
-            actions:
-              - $type: ButtonSave
-                label: Add the labels
-          - $type: Form
-            $if: $sources.detail.options.labels.length
-            onSubmit: $ctx.removeLabels
-            initialData: $sources.detail.forms.empty
-            fields:
-              - $type: FieldSelect
-                label: Label to remove
-                bind: labels
-                options: $sources.detail.options.labels
-                placeholder: Choose a label
-                required: true
-            actions:
-              - $type: ButtonSave
-                label: Remove the label
-          - $type: Form
-            onSubmit: $ctx.setGit
-            initialData: $sources.detail.forms.git
-            fields:
-              - $type: FieldText
-                label: Git url
-                bind: git
-                required: true
-            actions:
-              - $type: ButtonSave
-                label: Set the git url
-          - $type: Form
-            $if: $sources.detail.project.git
-            onSubmit: $ctx.clearGit
-            initialData: $sources.detail.forms.empty
-            fields: []
-            actions:
-              - $type: ButtonAction
-                label: Clear the git url
-                variant: danger
-                type: submit
-          # Favorite and priority order every list of projects (favorites first, then high, normal, low): see compareProjectsByImportance in the SDK.
-          - $type: Form
-            $if: '!$sources.detail.project.favorite'
-            onSubmit: $ctx.setFavorite
-            initialData: $sources.detail.forms.empty
-            fields: []
-            actions:
-              - $type: ButtonAction
-                label: Mark as favorite
-                variant: secondary
-                type: submit
-          - $type: Form
-            $if: $sources.detail.project.favorite
-            onSubmit: $ctx.clearFavorite
-            initialData: $sources.detail.forms.empty
-            fields: []
-            actions:
-              - $type: ButtonAction
-                label: Remove the favorite mark
-                variant: secondary
-                type: submit
-          - $type: Form
-            onSubmit: $ctx.setPriority
-            initialData: $sources.detail.forms.priority
-            fields:
-              - $type: FieldSelect
-                label: Priority
-                bind: priority
-                options: $sources.detail.options.priorities
-                required: true
-            actions:
-              - $type: ButtonSave
-                label: Change the priority
 
-      - $type: Section
-        $if: $sources.detail.project
-        title: Hierarchy
-        items:
-          - $type: DataTable
-            $if: $sources.detail.project.hasChildren
-            rows: $sources.detail.project.children
-            navigateTo: '{href}'
-            emptyMessage: No child
-            columns:
-              - { key: 'name', label: 'Children', nowrap: true }
-              - { key: 'id', label: 'ID', mono: true, nowrap: true }
-              - { key: 'virtualText', label: '', nowrap: true }
-          - $type: DataTable
-            $if: $sources.detail.project.descendantsCount
-            rows: $sources.detail.project.descendants
-            navigateTo: '{href}'
-            emptyMessage: No descendant
-            columns:
-              - { key: 'name', label: 'All descendants', nowrap: true }
-              - { key: 'parentName', label: 'Parent', nowrap: true }
-              - { key: 'id', label: 'ID', mono: true, nowrap: true }
-          - $type: Form
-            onSubmit: $ctx.setParent
-            initialData: $sources.detail.forms.parent
-            fields:
-              - $type: FieldSelect
-                label: Parent
-                bind: parent
-                options: $sources.detail.options.parents
-                placeholder: Choose a parent
-                required: true
-            actions:
-              - $type: ButtonSave
-                label: Set the parent
-          - $type: Form
-            $if: $sources.detail.project.parent
-            onSubmit: $ctx.clearParent
-            initialData: $sources.detail.forms.empty
-            fields: []
-            actions:
-              - $type: ButtonAction
-                label: Remove the parent
-                variant: danger
-                type: submit
+      # A/B experiment (dev builds only, the floating dock): six layouts of the same settings, none of them a vertical list of forms.
+      # Every variant keeps every capability (same $actions). The parts are written once, as YAML anchors (&name) in the first
+      # variant that shows them, and reused with aliases (*name) by the others: an alias must come AFTER its anchor in this file,
+      # and js-yaml expands them when the view is compiled. A grid is a HorizontalStack with `columns` (tracks of 18rem to 1fr).
+      - $type: AbTest
+        id: settings-layout
+        label: Settings layout
+        initial: cards
+        variants:
+          cards:
+            label: Cards grid
+            hint: The identity as one card of facts, then one small card per change in a three-column grid; hierarchy, folders and removal below.
+            view:
+              $type: VerticalStack
+              gap: gap-4
+              items:
+                - &identity
+                  $type: Card
+                  $if: $sources.detail.project
+                  header: { $type: PageHeader, size: sm, title: Identity }
+                  items:
+                    - $type: KeyValueList
+                      items: $sources.detail.project.facts
+                - $type: HorizontalStack
+                  $if: $sources.detail.project
+                  gap: gap-4
+                  align: items-start
+                  columns: &col3 [{ min: 18, max: 1, unit: fr }, { min: 18, max: 1, unit: fr }, { min: 18, max: 1, unit: fr }]
+                  items:
+                    - &cName
+                      $type: Card
+                      header: { $type: PageHeader, size: sm, title: Name }
+                      items:
+                        - &fRename
+                          $type: Form
+                          onSubmit: $ctx.rename
+                          initialData: $sources.detail.forms.rename
+                          fields:
+                            - $type: FieldText
+                              label: Name
+                              bind: name
+                              required: true
+                          actions:
+                            - $type: ButtonSave
+                              label: Rename
+                    - &cSlug
+                      $type: Card
+                      header: { $type: PageHeader, size: sm, title: Folder name }
+                      items:
+                        - &fSetSlug
+                          $type: Form
+                          onSubmit: $ctx.setSlug
+                          initialData: $sources.detail.forms.slug
+                          fields:
+                            - $type: FieldText
+                              label: Slug (kebab-case, 1 to 20 characters; changing it moves the folder)
+                              bind: slug
+                              required: true
+                          actions:
+                            - $type: ButtonSave
+                              label: Change the folder name
+                    - &cGit
+                      $type: Card
+                      header: { $type: PageHeader, size: sm, title: Git url }
+                      items:
+                        - &fSetGit
+                          $type: Form
+                          onSubmit: $ctx.setGit
+                          initialData: $sources.detail.forms.git
+                          fields:
+                            - $type: FieldText
+                              label: Git url
+                              bind: git
+                              required: true
+                          actions:
+                            - $type: ButtonSave
+                              label: Set the git url
+                        - &fClearGit
+                          $type: Form
+                          $if: $sources.detail.project.git
+                          onSubmit: $ctx.clearGit
+                          initialData: $sources.detail.forms.empty
+                          fields: []
+                          actions:
+                            - $type: ButtonAction
+                              label: Clear the git url
+                              variant: danger
+                              type: submit
+                    - &cAliases
+                      $type: Card
+                      header: { $type: PageHeader, size: sm, title: Aliases }
+                      items:
+                        - &fAddAlias
+                          $type: Form
+                          onSubmit: $ctx.addAlias
+                          initialData: $sources.detail.forms.empty
+                          fields:
+                            - $type: FieldText
+                              label: New alias
+                              bind: alias
+                              required: true
+                          actions:
+                            - $type: ButtonSave
+                              label: Add the alias
+                        - &fRemoveAlias
+                          $type: Form
+                          $if: $sources.detail.options.aliases.length
+                          onSubmit: $ctx.removeAlias
+                          initialData: $sources.detail.forms.empty
+                          fields:
+                            - $type: FieldSelect
+                              label: Alias to remove
+                              bind: alias
+                              options: $sources.detail.options.aliases
+                              placeholder: Choose an alias
+                              required: true
+                          actions:
+                            - $type: ButtonSave
+                              label: Remove the alias
+                    - &cLabels
+                      $type: Card
+                      header: { $type: PageHeader, size: sm, title: Labels }
+                      items:
+                        - &fAddLabels
+                          $type: Form
+                          onSubmit: $ctx.addLabels
+                          initialData: $sources.detail.forms.empty
+                          fields:
+                            - $type: FieldText
+                              label: Labels to add (separated by spaces or commas, e.g. state::production team::blue)
+                              bind: labels
+                              required: true
+                          actions:
+                            - $type: ButtonSave
+                              label: Add the labels
+                        - &fRemoveLabels
+                          $type: Form
+                          $if: $sources.detail.options.labels.length
+                          onSubmit: $ctx.removeLabels
+                          initialData: $sources.detail.forms.empty
+                          fields:
+                            - $type: FieldSelect
+                              label: Label to remove
+                              bind: labels
+                              options: $sources.detail.options.labels
+                              placeholder: Choose a label
+                              required: true
+                          actions:
+                            - $type: ButtonSave
+                              label: Remove the label
+                    # Favorite and priority order every list of projects (favorites first, then high, normal, low): see compareProjectsByImportance in the SDK.
+                    - &cImportance
+                      $type: Card
+                      header: { $type: PageHeader, size: sm, title: Importance }
+                      items:
+                        - &fSetPriority
+                          $type: Form
+                          onSubmit: $ctx.setPriority
+                          initialData: $sources.detail.forms.priority
+                          fields:
+                            - $type: FieldSelect
+                              label: Priority
+                              bind: priority
+                              options: $sources.detail.options.priorities
+                              required: true
+                          actions:
+                            - $type: ButtonSave
+                              label: Change the priority
+                        - &fFavorite
+                          $type: Form
+                          $if: '!$sources.detail.project.favorite'
+                          onSubmit: $ctx.setFavorite
+                          initialData: $sources.detail.forms.empty
+                          fields: []
+                          actions:
+                            - $type: ButtonAction
+                              label: Mark as favorite
+                              variant: secondary
+                              type: submit
+                        - &fUnfavorite
+                          $type: Form
+                          $if: $sources.detail.project.favorite
+                          onSubmit: $ctx.clearFavorite
+                          initialData: $sources.detail.forms.empty
+                          fields: []
+                          actions:
+                            - $type: ButtonAction
+                              label: Remove the favorite mark
+                              variant: secondary
+                              type: submit
+                - $type: HorizontalStack
+                  $if: $sources.detail.project
+                  gap: gap-4
+                  align: items-start
+                  columns: &col2 [{ min: 24, max: 1, unit: fr }, { min: 24, max: 1, unit: fr }]
+                  items:
+                    - &cHierarchy
+                      $type: Card
+                      header: { $type: PageHeader, size: sm, title: Hierarchy }
+                      items:
+                        - &childrenTable
+                          $type: DataTable
+                          $if: $sources.detail.project.hasChildren
+                          rows: $sources.detail.project.children
+                          navigateTo: '{href}'
+                          emptyMessage: No child
+                          columns:
+                            - { key: 'name', label: 'Children', nowrap: true }
+                            - { key: 'id', label: 'ID', mono: true, nowrap: true }
+                            - { key: 'virtualText', label: '', nowrap: true }
+                        - &descTable
+                          $type: DataTable
+                          $if: $sources.detail.project.descendantsCount
+                          rows: $sources.detail.project.descendants
+                          navigateTo: '{href}'
+                          emptyMessage: No descendant
+                          columns:
+                            - { key: 'name', label: 'All descendants', nowrap: true }
+                            - { key: 'parentName', label: 'Parent', nowrap: true }
+                            - { key: 'id', label: 'ID', mono: true, nowrap: true }
+                        - &fSetParent
+                          $type: Form
+                          onSubmit: $ctx.setParent
+                          initialData: $sources.detail.forms.parent
+                          fields:
+                            - $type: FieldSelect
+                              label: Parent
+                              bind: parent
+                              options: $sources.detail.options.parents
+                              placeholder: Choose a parent
+                              required: true
+                          actions:
+                            - $type: ButtonSave
+                              label: Set the parent
+                        - &fClearParent
+                          $type: Form
+                          $if: $sources.detail.project.parent
+                          onSubmit: $ctx.clearParent
+                          initialData: $sources.detail.forms.empty
+                          fields: []
+                          actions:
+                            - $type: ButtonAction
+                              label: Remove the parent
+                              variant: danger
+                              type: submit
+                    - &cFolders
+                      $type: Card
+                      header: { $type: PageHeader, size: sm, title: Folders }
+                      items:
+                        - &virtFolderBadge
+                          $type: Badge
+                          $if: $sources.detail.project.virtualText
+                          label: No folder is registered (virtual project). Add one below.
+                          variant: info
+                        - &pathsTable
+                          $type: DataTable
+                          $if: $sources.detail.project.hasPaths
+                          rows: $sources.detail.project.paths
+                          emptyMessage: No folder
+                          columns:
+                            - { key: 'pathText', label: 'Path', mono: true, truncate: true, title: '{pathText}' }
+                            - { key: 'mainText', label: '', nowrap: true }
+                        - &toolFoldersBadge
+                          $type: Badge
+                          label: $sources.detail.project.toolFoldersText
+                        - &fAddPath
+                          $type: Form
+                          onSubmit: $ctx.addPath
+                          initialData: $sources.detail.forms.empty
+                          fields:
+                            - $type: FieldText
+                              label: Folder to add (an existing folder)
+                              bind: path
+                              required: true
+                            - $type: Switch
+                              label: Make it the main folder
+                              bind: main
+                          actions:
+                            - $type: ButtonSave
+                              label: Add the folder
+                        - &fSetMain
+                          $type: Form
+                          $if: $sources.detail.options.otherPaths.length
+                          onSubmit: $ctx.setMain
+                          initialData: $sources.detail.forms.empty
+                          fields:
+                            - $type: FieldSelect
+                              label: New main folder
+                              bind: path
+                              options: $sources.detail.options.otherPaths
+                              placeholder: Choose a folder
+                              required: true
+                          actions:
+                            - $type: ButtonSave
+                              label: Make it the main folder
+                        - &fMovePath
+                          $type: Form
+                          $if: $sources.detail.options.paths.length
+                          onSubmit: $ctx.movePath
+                          initialData: $sources.detail.forms.empty
+                          fields:
+                            - $type: FieldSelect
+                              label: Folder that moved
+                              bind: from
+                              options: $sources.detail.options.paths
+                              placeholder: Choose a folder
+                              required: true
+                            - $type: FieldText
+                              label: Its new location (an existing folder)
+                              bind: to
+                              required: true
+                          actions:
+                            - $type: ButtonSave
+                              label: Move the folder
+                        - &fRemovePath
+                          $type: Form
+                          $if: $sources.detail.options.paths.length
+                          onSubmit: $ctx.removePath
+                          initialData: $sources.detail.forms.empty
+                          fields:
+                            - $type: FieldSelect
+                              label: Folder to remove
+                              bind: path
+                              options: $sources.detail.options.paths
+                              placeholder: Choose a folder
+                              required: true
+                            - $type: FieldSelect
+                              $if: $sources.detail.options.otherPaths.length
+                              label: New main folder (needed when removing the main folder)
+                              bind: newMain
+                              options: $sources.detail.options.otherPaths
+                              placeholder: Keep the current main folder
+                          actions:
+                            - $type: ButtonSave
+                              label: Remove the folder
+                - &cDanger
+                  $type: Card
+                  $if: $sources.detail.project
+                  header: { $type: PageHeader, size: sm, title: Remove the project }
+                  items:
+                    - &fRemoveProject
+                      $type: Form
+                      onSubmit: $ctx.removeProject
+                      initialData: $sources.detail.forms.empty
+                      fields:
+                        - $type: Switch
+                          $if: $sources.detail.project.hasChildren
+                          label: Also remove the descendants (required when the project has children)
+                          bind: recursive
+                      actions:
+                        - $type: ButtonAction
+                          label: Remove the project
+                          variant: danger
 
-      - $type: Section
-        $if: $sources.detail.project
-        title: Folders
-        items:
-          - $type: Badge
-            $if: $sources.detail.project.virtualText
-            label: No folder is registered (virtual project). Add one below.
-            variant: info
-          - $type: DataTable
-            $if: $sources.detail.project.hasPaths
-            rows: $sources.detail.project.paths
-            emptyMessage: No folder
-            columns:
-              - { key: 'pathText', label: 'Path', mono: true, truncate: true, title: '{pathText}' }
-              - { key: 'mainText', label: '', nowrap: true }
-          - $type: Badge
-            label: $sources.detail.project.toolFoldersText
-          - $type: Form
-            onSubmit: $ctx.addPath
-            initialData: $sources.detail.forms.empty
-            fields:
-              - $type: FieldText
-                label: Folder to add (an existing folder)
-                bind: path
-                required: true
-              - $type: Switch
-                label: Make it the main folder
-                bind: main
-            actions:
-              - $type: ButtonSave
-                label: Add the folder
-          - $type: Form
-            $if: $sources.detail.options.otherPaths.length
-            onSubmit: $ctx.setMain
-            initialData: $sources.detail.forms.empty
-            fields:
-              - $type: FieldSelect
-                label: New main folder
-                bind: path
-                options: $sources.detail.options.otherPaths
-                placeholder: Choose a folder
-                required: true
-            actions:
-              - $type: ButtonSave
-                label: Make it the main folder
-          - $type: Form
-            $if: $sources.detail.options.paths.length
-            onSubmit: $ctx.movePath
-            initialData: $sources.detail.forms.empty
-            fields:
-              - $type: FieldSelect
-                label: Folder that moved
-                bind: from
-                options: $sources.detail.options.paths
-                placeholder: Choose a folder
-                required: true
-              - $type: FieldText
-                label: Its new location (an existing folder)
-                bind: to
-                required: true
-            actions:
-              - $type: ButtonSave
-                label: Move the folder
-          - $type: Form
-            $if: $sources.detail.options.paths.length
-            onSubmit: $ctx.removePath
-            initialData: $sources.detail.forms.empty
-            fields:
-              - $type: FieldSelect
-                label: Folder to remove
-                bind: path
-                options: $sources.detail.options.paths
-                placeholder: Choose a folder
-                required: true
-              - $type: FieldSelect
-                $if: $sources.detail.options.otherPaths.length
-                label: New main folder (needed when removing the main folder)
-                bind: newMain
-                options: $sources.detail.options.otherPaths
-                placeholder: Keep the current main folder
-            actions:
-              - $type: ButtonSave
-                label: Remove the folder
+          split:
+            label: Facts beside the changes
+            hint: The identity card stays in a column on the left while the changes (two-column grid of cards) fill the rest of the width.
+            view:
+              $type: SplitLayout
+              $if: $sources.detail.project
+              sidePosition: left
+              sideWidth: normal
+              stickyTop: top-32
+              side: *identity
+              main:
+                $type: VerticalStack
+                gap: gap-4
+                items:
+                  - $type: HorizontalStack
+                    gap: gap-4
+                    align: items-start
+                    columns: *col2
+                    items: [*cName, *cSlug, *cGit, *cAliases, *cLabels, *cImportance, *cHierarchy, *cFolders]
+                  - *cDanger
 
-      - $type: Section
-        $if: $sources.detail.project
-        title: Remove
-        items:
-          - $type: Form
-            onSubmit: $ctx.removeProject
-            initialData: $sources.detail.forms.empty
-            fields:
-              - $type: Switch
-                $if: $sources.detail.project.hasChildren
-                label: Also remove the descendants (required when the project has children)
-                bind: recursive
-            actions:
-              - $type: ButtonAction
-                label: Remove the project
-                variant: danger
+          sections:
+            label: Sections of plain forms
+            hint: 'No cards, four titled sections (Identity, Hierarchy, Folders, Remove); the forms of each section sit side by side in a grid.'
+            view:
+              $type: VerticalStack
+              gap: gap-6
+              items:
+                - $type: Section
+                  $if: $sources.detail.project
+                  title: Identity
+                  items:
+                    - $type: KeyValueList
+                      items: $sources.detail.project.facts
+                    - $type: HorizontalStack
+                      gap: gap-6
+                      align: items-start
+                      columns: *col3
+                      items: [*fRename, *fSetSlug, *fSetPriority, *fAddAlias, *fRemoveAlias, *fAddLabels, *fRemoveLabels, *fSetGit, *fClearGit, *fFavorite, *fUnfavorite]
+                - $type: Section
+                  $if: $sources.detail.project
+                  title: Hierarchy
+                  items:
+                    - $type: HorizontalStack
+                      gap: gap-6
+                      align: items-start
+                      columns: *col2
+                      items: [*childrenTable, *descTable]
+                    - $type: HorizontalStack
+                      gap: gap-6
+                      align: items-start
+                      columns: *col2
+                      items: [*fSetParent, *fClearParent]
+                - $type: Section
+                  $if: $sources.detail.project
+                  title: Folders
+                  items:
+                    - *virtFolderBadge
+                    - *pathsTable
+                    - *toolFoldersBadge
+                    - $type: HorizontalStack
+                      gap: gap-6
+                      align: items-start
+                      columns: *col2
+                      items: [*fAddPath, *fSetMain, *fMovePath, *fRemovePath]
+                - $type: Section
+                  $if: $sources.detail.project
+                  title: Remove
+                  items: [*fRemoveProject]
+
+          folded:
+            label: Folded groups
+            hint: The identity card stays open; Names, Hierarchy and Folders are folded rows that open on a click, each with its cards in a grid; removal last.
+            view:
+              $type: VerticalStack
+              gap: gap-3
+              items:
+                - *identity
+                - $type: Collapsible
+                  $if: $sources.detail.project
+                  title: Names and labels
+                  items:
+                    - $type: HorizontalStack
+                      gap: gap-4
+                      align: items-start
+                      columns: *col3
+                      items: [*cName, *cSlug, *cGit, *cAliases, *cLabels, *cImportance]
+                - $type: Collapsible
+                  $if: $sources.detail.project
+                  title: Hierarchy and folders
+                  items:
+                    - $type: HorizontalStack
+                      gap: gap-4
+                      align: items-start
+                      columns: *col2
+                      items: [*cHierarchy, *cFolders]
+                - $type: Collapsible
+                  $if: $sources.detail.project
+                  title: Remove the project
+                  items: [*fRemoveProject]
+
+          rows:
+            label: Settings rows
+            hint: One row per setting, like a preferences page - the name of the setting, its current value, then the form to change it on the same line.
+            view:
+              $type: VerticalStack
+              gap: gap-3
+              items:
+                - $type: HorizontalStack
+                  $if: $sources.detail.project
+                  gap: gap-4
+                  align: items-start
+                  columns: &row [{ min: 9, max: 9 }, { min: 14, max: 1, unit: fr }, { min: 24, max: 2, unit: fr }]
+                  items:
+                    - { $type: Text, text: Name, weight: semibold }
+                    - { $type: Text, text: $sources.detail.project.name }
+                    - *fRename
+                    - { $type: Text, text: Folder name, weight: semibold }
+                    - { $type: Text, text: $sources.detail.project.slugLine, tone: muted }
+                    - *fSetSlug
+                    - { $type: Text, text: Aliases, weight: semibold }
+                    - { $type: Text, text: $sources.detail.project.aliasesLine, tone: muted }
+                    - $type: VerticalStack
+                      gap: gap-2
+                      items: [*fAddAlias, *fRemoveAlias]
+                    - { $type: Text, text: Labels, weight: semibold }
+                    - { $type: Text, text: $sources.detail.project.labelsLine, tone: muted }
+                    - $type: VerticalStack
+                      gap: gap-2
+                      items: [*fAddLabels, *fRemoveLabels]
+                    - { $type: Text, text: Git, weight: semibold }
+                    - { $type: Text, text: $sources.detail.project.gitLine, tone: muted }
+                    - $type: VerticalStack
+                      gap: gap-2
+                      items: [*fSetGit, *fClearGit]
+                    - { $type: Text, text: Importance, weight: semibold }
+                    - $type: VerticalStack
+                      gap: gap-0
+                      items:
+                        - { $type: Text, text: $sources.detail.project.priorityLine, tone: muted }
+                        - { $type: Text, text: $sources.detail.project.favoriteLine, tone: muted }
+                    - $type: VerticalStack
+                      gap: gap-2
+                      items: [*fSetPriority, *fFavorite, *fUnfavorite]
+                    - { $type: Text, text: Parent, weight: semibold }
+                    - { $type: Text, text: $sources.detail.project.parentText, tone: muted }
+                    - $type: VerticalStack
+                      gap: gap-2
+                      items: [*fSetParent, *fClearParent]
+                - $type: Section
+                  $if: $sources.detail.project
+                  title: Children
+                  items: [*childrenTable, *descTable]
+                - $type: Section
+                  $if: $sources.detail.project
+                  title: Folders
+                  items:
+                    - *virtFolderBadge
+                    - *pathsTable
+                    - *toolFoldersBadge
+                    - $type: HorizontalStack
+                      gap: gap-4
+                      align: items-start
+                      columns: *col2
+                      items: [*fAddPath, *fSetMain, *fMovePath, *fRemovePath]
+                - *cDanger
+
+          sectionTabs:
+            label: Tabs inside Settings
+            hint: Four sub-tabs (Identity, Hierarchy, Folders, Remove) kept in the URL (?section=); each shows its cards in a grid.
+            view:
+              $type: PageTabs
+              $if: $sources.detail.project
+              urlParam: section
+              tabs:
+                - id: identity
+                  label: Identity
+                  children:
+                    - *identity
+                    - $type: HorizontalStack
+                      gap: gap-4
+                      align: items-start
+                      columns: *col3
+                      items: [*cName, *cSlug, *cGit, *cAliases, *cLabels, *cImportance]
+                - id: hierarchy
+                  label: Hierarchy
+                  children:
+                    - $type: HorizontalStack
+                      gap: gap-4
+                      align: items-start
+                      columns: *col2
+                      items: [*cHierarchy]
+                - id: folders
+                  label: Folders
+                  children:
+                    - *cFolders
+                - id: remove
+                  label: Remove
+                  children:
+                    - *cDanger

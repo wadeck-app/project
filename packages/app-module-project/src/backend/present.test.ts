@@ -185,6 +185,20 @@ describe('detailOf', () => {
     expect(detailOf(registryDir, registry, grand)).toMatchObject({ aliasesLine: 'Aliases: none', labelsLine: 'Labels: none', gitLine: 'Git: none' });
   });
 
+  it('gives the identity as facts (label, value, mono for the id) for a card: every value is a string, a missing one says none, the remote only when set', () => {
+    const facts = detailOf(registryDir, registry, shop).facts;
+    expect(facts.map((f) => f.label)).toEqual(['Name', 'ID', 'Folder name (slug)', 'Aliases', 'Labels', 'Git', 'Parent', 'Priority', 'Favorite', 'Created']);
+    expect(facts.find((f) => f.label === 'ID')).toEqual({ label: 'ID', value: shop.id, mono: true });
+    expect(facts.find((f) => f.label === 'Aliases')!.value).toBe('sh');
+    expect(facts.every((f) => typeof f.value === 'string' && f.value !== '')).toBe(true);
+    const bare = detailOf(registryDir, registry, grand).facts;
+    expect(bare.find((f) => f.label === 'Git')!.value).toBe('none');
+    expect(bare.find((f) => f.label === 'Folder name (slug)')!.value).toBe('none');
+    const remote = detailOf(registryDir, registry, project(9, { name: 'x', remote: { machine: '3f2b8f84-9a17-4c0e-8a4b-0a1b2c3d4e5f', id: 'x1', name: 'laptop' } })).facts;
+    expect(remote.find((f) => f.label === 'Remote')!.value).toBe('laptop (3f2b8f84-9a17-4c0e-8a4b-0a1b2c3d4e5f), project x1');
+    expect(bare.some((f) => f.label === 'Remote')).toBe(false);
+  });
+
   it('shows the slug as a labelled line, and none for a project without one', () => {
     expect(detailOf(registryDir, registry, project(9, { name: 'x', slug: 'ex' }))).toMatchObject({ slug: 'ex', slugLine: 'Folder name (slug): ex' });
     const none = detailOf(registryDir, registry, grand);

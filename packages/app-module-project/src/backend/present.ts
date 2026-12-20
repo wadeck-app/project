@@ -215,6 +215,8 @@ export interface Detail {
   remoteLine: string;
   slug?: string;
   slugLine: string;
+  /** The identity as label/value pairs for a KeyValueList (strings only: a pair without a string value is dropped by the component). */
+  facts: { label: string; value: string; mono?: boolean }[];
   virtual: boolean;
   virtualText: string;
   parent: ProjectRef | null;
@@ -289,6 +291,19 @@ export function detailOf(registryDir: string, registry: Registry, project: Proje
     remoteLine: remoteLine(remoteOf(project)),
     ...(project.slug === undefined ? {} : { slug: project.slug }),
     slugLine: `Folder name (slug): ${project.slug ?? 'none'}`,
+    facts: [
+      { label: 'Name', value: project.name },
+      { label: 'ID', value: project.id, mono: true },
+      { label: 'Folder name (slug)', value: project.slug ?? 'none' },
+      { label: 'Aliases', value: textOf(project.aliases, 'none') },
+      { label: 'Labels', value: textOf(labels, 'none') },
+      { label: 'Git', value: project.git ?? 'none' },
+      { label: 'Parent', value: parent === undefined ? 'none' : parent.name },
+      { label: 'Priority', value: priorityOf(project) },
+      { label: 'Favorite', value: project.favorite === true ? 'yes' : 'no' },
+      ...(remoteOf(project) === undefined ? [] : [{ label: 'Remote', value: remoteText(remoteOf(project)!) }]),
+      { label: 'Created', value: project.createdAt },
+    ],
     virtual: isVirtual(project),
     virtualText: isVirtual(project) ? 'virtual' : '',
     parent: parent === undefined ? null : refOf(parent),
@@ -311,8 +326,9 @@ export function detailOf(registryDir: string, registry: Registry, project: Proje
 
 /** The remote as one labelled line: the name of the machine is a hint, the UUID is what counts. */
 function remoteLine(remote: ProjectRemote | undefined): string {
-  if (remote === undefined) {
-    return 'Remote: none';
-  }
-  return `Remote: ${remote.name === undefined ? remote.machine : `${remote.name} (${remote.machine})`}, project ${remote.id}`;
+  return remote === undefined ? 'Remote: none' : `Remote: ${remoteText(remote)}`;
+}
+
+function remoteText(remote: ProjectRemote): string {
+  return `${remote.name === undefined ? remote.machine : `${remote.name} (${remote.machine})`}, project ${remote.id}`;
 }

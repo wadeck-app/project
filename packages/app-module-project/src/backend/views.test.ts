@@ -245,9 +245,15 @@ describe('dsl-views', () => {
       const page = tabPage(tab.id);
       expect(page.$type, tab.id).toBe('PageContent');
       expect(page.maxWidth, tab.id).toBe('full');
-      expect(findNodes(page.sections, 'PageTabs'), tab.id).toEqual([]);
+      // The settings tab holds an A/B test whose variants may use sub-tabs (and cards headed by a small PageHeader)
+      if (tab.id !== 'settings') {
+        expect(findNodes(page.sections, 'PageTabs'), tab.id).toEqual([]);
+      }
       expect(findNodes(page.sections, 'DialogForm'), tab.id).toEqual([]);
-      expect(findNodes(page.sections, 'PageHeader'), tab.id).toHaveLength(1);
+      const titles = findNodes(page.sections, 'PageHeader').filter((n) => n['size'] !== 'sm');
+      expect(titles, tab.id).toHaveLength(1);
+      // The title sits in the trail row of the shell: the page does not spend a block of height on it
+      expect(titles[0]!['placement'], tab.id).toBe('trail');
     }
   });
 
@@ -297,18 +303,50 @@ describe('dsl-views', () => {
     }
   });
 
-  it('the settings tab keeps every action of the page, the removal switch and the folder name (slug) form, whose action warns that the folder is moved', () => {
+  // The settings tab is an A/B test of its layout: every variant must offer every change, whatever the arrangement.
+  interface SettingsVariant {
+    label: string;
+    hint: string;
+    view: unknown;
+  }
+  function settingsTest(): { id: string; initial: string; variants: Record<string, SettingsVariant> } {
+    const [test] = findNodes(tabPage('settings').sections, 'AbTest') as unknown as { id: string; initial: string; variants: Record<string, SettingsVariant> }[];
+    expect(test).toBeDefined();
+    return test!;
+  }
+  /** The nodes once each: a YAML alias makes the same object appear in several places, only the distinct ones are separate forms. */
+  const distinct = (nodes: Record<string, unknown>[]): Record<string, unknown>[] => [...new Set(nodes)];
+
+  it('the settings layout is an A/B test of at least five variants, the first one being the initial, each with a label and a hint', () => {
+    const test = settingsTest();
+    expect(test.id).toBe('settings-layout');
+    expect(Object.keys(test.variants).length).toBeGreaterThanOrEqual(5);
+    expect(Object.keys(test.variants)).toContain(test.initial);
+    for (const [id, variant] of Object.entries(test.variants)) {
+      expect(variant.label, id).toBeTruthy();
+      expect(variant.hint, id).toBeTruthy();
+    }
+  });
+
+  it('every settings variant keeps every change: all the actions are submitted, the removal switch and the folder name (slug) form are there once', () => {
     const page = tabPage('settings');
     const actions = Object.entries(page.$actions!).filter(([, a]) => a.url !== undefined).map(([name]) => name).sort();
     // No popup action is left: every action calls a route.
     expect(Object.keys(page.$actions!).sort()).toEqual(actions);
-    const submitted = [...new Set(findForms(page.sections).map((f) => String(f['onSubmit']).replace('$ctx.', '')))].sort();
-    expect(submitted).toEqual(actions);
-    expect(findNodes(page.sections, 'Switch').filter((n) => n['bind'] === 'recursive')).toHaveLength(1);
-    expect(findForms(page.sections).filter((f) => f['onSubmit'] === '$ctx.setSlug')).toHaveLength(1);
+    for (const [id, variant] of Object.entries(settingsTest().variants)) {
+      const forms = distinct(findForms(variant.view));
+      expect([...new Set(forms.map((f) => String(f['onSubmit']).replace('$ctx.', '')))].sort(), id).toEqual(actions);
+      expect(distinct(findNodes(variant.view, 'Switch')).filter((n) => n['bind'] === 'recursive'), id).toHaveLength(1);
+      expect(forms.filter((f) => f['onSubmit'] === '$ctx.setSlug'), id).toHaveLength(1);
+    }
     const action = page.$actions!['setSlug']!;
     expect(action.url).toBe('PUT /api/modules/project/projects/{ref}/slug');
     expect(action.confirm).toMatch(/MOVED.*Stop the tools/s);
+  });
+
+  it('the identity is shown as facts (a KeyValueList of the facts of the detail) in every variant that shows it, never as one badge per line', () => {
+    expect(text('settings')).toContain('items: $sources.detail.project.facts');
+    expect(text('settings')).not.toMatch(/label: \$sources\.detail\.project\.\w+Line/);
   });
 
   // A provider's moreUrl must be a visible link, not only the click on the row: a column with the text "See all" whose address is the row href.

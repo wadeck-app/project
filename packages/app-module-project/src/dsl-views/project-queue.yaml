@@ -24,6 +24,8 @@ sections:
     items:
       - $type: PageHeader
         title: $sources.detail.project.name
+        # In the trail row of the shell (next to the breadcrumb): no vertical space of its own
+        placement: trail
       # The chain of ancestors, only when the project has a parent (it would repeat the title otherwise).
       - $type: Badge
         $if: $sources.detail.project.parent
