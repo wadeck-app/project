@@ -27,14 +27,16 @@ sections:
         $if: $ctx.$initialLoading
         title: Loading...
         placement: trail
+      # The title is the chain of ancestors ending with the project (just its name without a parent): a parent does not add a row that pushes the content down.
+      # In the trail row of the shell (next to the breadcrumb): no vertical space of its own.
       - $type: PageHeader
-        title: $sources.detail.project.name
-        # In the trail row of the shell (next to the breadcrumb): no vertical space of its own
+        title: $sources.detail.project.chainText
         placement: trail
-      # The chain of ancestors, only when the project has a parent (it would repeat the title otherwise).
-      - $type: Badge
-        $if: $sources.detail.project.parent
-        label: $sources.detail.project.chainText
+      # A project that cannot be read keeps a title: the trail row keeps its height.
+      - $type: PageHeader
+        $if: $sources.detail.errorText
+        title: Project unavailable
+        placement: trail
       - $type: Badge
         $if: $sources.detail.errorText
         label: $sources.detail.errorText

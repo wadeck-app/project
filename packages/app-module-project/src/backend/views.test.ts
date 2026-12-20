@@ -258,6 +258,11 @@ describe('dsl-views', () => {
       const placeholder = findNodes(page.sections, 'PageHeader').filter((n) => n['$if'] === '$ctx.$initialLoading');
       expect(placeholder, tab.id).toHaveLength(1);
       expect(placeholder[0]!['placement'], tab.id).toBe('trail');
+      // The ancestors are part of the title (chainText is the bare name without a parent): a badge row that appears with the project would push the content down.
+      expect(titles[0]!['title'], tab.id).toBe('$sources.detail.project.chainText');
+      expect(findNodes(page.sections, 'Badge').filter((n) => n['label'] === '$sources.detail.project.chainText'), tab.id).toEqual([]);
+      // A project that cannot be read keeps a title: the trail row keeps its height.
+      expect(findNodes(page.sections, 'PageHeader').filter((n) => n['$if'] === '$sources.detail.errorText' && n['placement'] === 'trail'), tab.id).toHaveLength(1);
     }
   });
 
