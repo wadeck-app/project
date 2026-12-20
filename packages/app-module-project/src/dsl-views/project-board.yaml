@@ -1,0 +1,40 @@
+# Project page, third-level tab (route /projects/:project/..., group "project" of the shell: the tabs sit in the sticky block under the trail).
+# Board: the content of the slot project:project-board (task contributes the board configuration).
+# Conventions
+# - Every source answers 200 with `errorText` on failure (inlineErrors): a failing source would blank the whole page.
+# - :project = $route.project: the id, a name or an alias.
+# - A refused change is shown by the shell as a toast with the message of the route (the SDK message and what to do).
+# - Destructive actions ask for a confirmation first.
+# Extension points (declared in manifest.json `expose`, contract in README.md): project:project-links, project:project-panels, project:project-board.
+$sources:
+  detail:
+    url: GET /api/modules/project/projects/{project}?inlineErrors=true
+    params:
+      project: $route.project
+  boardPanels:
+    url: GET /api/slots/project:project-board
+
+$type: PageContent
+maxWidth: full
+sections:
+  - $type: VerticalStack
+    gap: gap-4
+    items:
+      - $type: PageHeader
+        title: $sources.detail.project.name
+      # The chain of ancestors, only when the project has a parent (it would repeat the title otherwise).
+      - $type: Badge
+        $if: $sources.detail.project.parent
+        label: $sources.detail.project.chainText
+      - $type: Badge
+        $if: $sources.detail.errorText
+        label: $sources.detail.errorText
+        variant: danger
+      - $type: Badge
+        $if: '!$sources.boardPanels.length'
+        label: No module fills the Board tab (the task module is not loaded or has no board configuration yet)
+        variant: info
+      # Extension point project:project-board.
+      - $type: ExtensionSlot
+        $if: $sources.detail.project
+        items: $sources.boardPanels

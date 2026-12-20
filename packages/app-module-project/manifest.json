@@ -66,9 +66,104 @@
       "slot": "route",
       "label": "Project",
       "path": "/projects/:project",
+      "tab": {
+        "group": "project",
+        "label": "Overview",
+        "order": 10
+      },
       "view": {
         "type": "path",
         "value": "./src/dsl-views/project-page.yaml"
+      }
+    },
+    {
+      "kind": "page",
+      "slot": "route",
+      "label": "Project statistics",
+      "path": "/projects/:project/statistics",
+      "tab": {
+        "group": "project",
+        "label": "Statistics",
+        "order": 20
+      },
+      "view": {
+        "type": "path",
+        "value": "./src/dsl-views/project-statistics.yaml"
+      }
+    },
+    {
+      "kind": "page",
+      "slot": "route",
+      "label": "Project tasks",
+      "path": "/projects/:project/tasks",
+      "tab": {
+        "group": "project",
+        "label": "Tasks",
+        "order": 30
+      },
+      "view": {
+        "type": "path",
+        "value": "./src/dsl-views/project-tasks.yaml"
+      }
+    },
+    {
+      "kind": "page",
+      "slot": "route",
+      "label": "Project board",
+      "path": "/projects/:project/board",
+      "tab": {
+        "group": "project",
+        "label": "Board",
+        "order": 40
+      },
+      "view": {
+        "type": "path",
+        "value": "./src/dsl-views/project-board.yaml"
+      }
+    },
+    {
+      "kind": "page",
+      "slot": "route",
+      "label": "Project flows",
+      "path": "/projects/:project/flows",
+      "tab": {
+        "group": "project",
+        "label": "Flows",
+        "order": 50
+      },
+      "view": {
+        "type": "path",
+        "value": "./src/dsl-views/project-flows.yaml"
+      }
+    },
+    {
+      "kind": "page",
+      "slot": "route",
+      "label": "Project queue",
+      "path": "/projects/:project/queue",
+      "tab": {
+        "group": "project",
+        "label": "Queue",
+        "order": 60
+      },
+      "view": {
+        "type": "path",
+        "value": "./src/dsl-views/project-queue.yaml"
+      }
+    },
+    {
+      "kind": "page",
+      "slot": "route",
+      "label": "Project settings",
+      "path": "/projects/:project/settings",
+      "tab": {
+        "group": "project",
+        "label": "Settings",
+        "order": 70
+      },
+      "view": {
+        "type": "path",
+        "value": "./src/dsl-views/project-settings.yaml"
       }
     },
     {

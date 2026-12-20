@@ -1,0 +1,65 @@
+# Project page, third-level tab (route /projects/:project/..., group "project" of the shell: the tabs sit in the sticky block under the trail).
+# Statistics: what each module counts for the project, and the modules that could not answer.
+# Conventions
+# - Every source answers 200 with `errorText` on failure (inlineErrors): a failing source would blank the whole page.
+# - :project = $route.project: the id, a name or an alias.
+# - A refused change is shown by the shell as a toast with the message of the route (the SDK message and what to do).
+# - Destructive actions ask for a confirmation first.
+# Extension points (declared in manifest.json `expose`, contract in README.md): project:project-links, project:project-panels, project:project-board.
+$sources:
+  detail:
+    url: GET /api/modules/project/projects/{project}?inlineErrors=true
+    params:
+      project: $route.project
+  related:
+    url: GET /api/modules/project/projects/{project}/related?inlineErrors=true
+    params:
+      project: $route.project
+
+$type: PageContent
+maxWidth: full
+sections:
+  - $type: VerticalStack
+    gap: gap-4
+    items:
+      - $type: PageHeader
+        title: $sources.detail.project.name
+      # The chain of ancestors, only when the project has a parent (it would repeat the title otherwise).
+      - $type: Badge
+        $if: $sources.detail.project.parent
+        label: $sources.detail.project.chainText
+      - $type: Badge
+        $if: $sources.detail.errorText
+        label: $sources.detail.errorText
+        variant: danger
+      - $type: Section
+        title: Statistics
+        items:
+          - $type: Badge
+            $if: $sources.related.errorText
+            label: $sources.related.errorText
+            variant: warning
+          - $type: Badge
+            $if: $sources.related.emptyText
+            label: $sources.related.emptyText
+            variant: info
+          - $type: DataTable
+            $if: $sources.related.hasPanels
+            rows: $sources.related.summary
+            navigateTo: '{href}'
+            emptyMessage: Nothing related
+            columns:
+              - { key: 'module', label: 'Module', nowrap: true }
+              - { key: 'title', label: 'What' }
+              - { key: 'countText', label: 'Count', nowrap: true }
+              - { key: 'noteText', label: '', nowrap: true }
+              - { key: 'seeAllText', label: '', href: '{href}', nowrap: true }
+          - $type: VerticalStack
+            $if: $sources.related.warnings.length
+            gap: gap-1
+            items:
+              - $type: DataTable
+                rows: $sources.related.warnings
+                emptyMessage: No warning
+                columns:
+                  - { key: 'text', label: 'Modules that could not answer' }

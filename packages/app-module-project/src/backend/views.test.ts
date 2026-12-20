@@ -84,12 +84,18 @@ describe('manifest.json', () => {
     }
   });
 
-  it('declares the pages: Projects (/projects), Tree, Trash in the menu and /projects/:project for the detail', () => {
+  it('declares the pages: Projects (/projects), Tree, Trash in the menu and the seven tabs of /projects/:project for the detail', () => {
     expect(manifest.extensionPoints.filter((p) => p.kind === 'page').map((p) => `${p.kind}:${p.slot}:${p.path}:${p.label}`)).toEqual([
       'page:nav:/projects:Projects',
       'page:nav:/tree:Tree',
       'page:nav:/deleted:Trash',
       'page:route:/projects/:project:Project',
+      'page:route:/projects/:project/statistics:Project statistics',
+      'page:route:/projects/:project/tasks:Project tasks',
+      'page:route:/projects/:project/board:Project board',
+      'page:route:/projects/:project/flows:Project flows',
+      'page:route:/projects/:project/queue:Project queue',
+      'page:route:/projects/:project/settings:Project settings',
     ]);
   });
 
@@ -206,89 +212,110 @@ describe('dsl-views', () => {
     }
   });
 
-  // The Count column shows `countText` (built by countTextOf): the page must not read the provider's raw `count`.
-  it('the Related table of the detail page shows countText and never the raw count of a provider', () => {
-    const page = readFileSync(join(viewsDir, 'project-page.yaml'), 'utf8');
-    expect(page).toContain("key: 'countText'");
-    expect(page).not.toMatch(/key: 'count'/);
-    // `.countText` is the allowed field; the raw `.count` (alone) is not
-    expect(page).not.toMatch(/\.count(?![A-Za-z])/);
-  });
-
-  // The A/B test of the layout is over (the user kept `current`, 2026-12-20): the page is the tabbed layout, full width, no AbTest.
-  interface DetailPage {
+  // The project page is seven pages, the third-level tabs of the shell (group "project"): every tab has its own file and address.
+  const TABS = [
+    { id: 'overview', file: 'project-page.yaml', path: '/projects/:project', label: 'Overview' },
+    { id: 'statistics', file: 'project-statistics.yaml', path: '/projects/:project/statistics', label: 'Statistics' },
+    { id: 'tasks', file: 'project-tasks.yaml', path: '/projects/:project/tasks', label: 'Tasks' },
+    { id: 'board', file: 'project-board.yaml', path: '/projects/:project/board', label: 'Board' },
+    { id: 'flows', file: 'project-flows.yaml', path: '/projects/:project/flows', label: 'Flows' },
+    { id: 'queue', file: 'project-queue.yaml', path: '/projects/:project/queue', label: 'Queue' },
+    { id: 'settings', file: 'project-settings.yaml', path: '/projects/:project/settings', label: 'Settings' },
+  ] as const;
+  interface TabPage {
     $type: string;
     maxWidth?: string;
-    $actions: Record<string, { url?: string; confirm?: string }>;
+    $sources: Record<string, { url: string }>;
+    $actions?: Record<string, { url?: string; confirm?: string }>;
     sections: unknown[];
   }
-  const detailPage = (): DetailPage => parseView('project-page.yaml') as unknown as DetailPage;
+  const tabPage = (id: (typeof TABS)[number]['id']): TabPage => parseView(TABS.find((t) => t.id === id)!.file) as unknown as TabPage;
+  const text = (id: (typeof TABS)[number]['id']): string => readFileSync(join(viewsDir, TABS.find((t) => t.id === id)!.file), 'utf8');
 
-  it('the detail page uses the full width and has no A/B test left', () => {
-    const page = detailPage();
-    expect(page.$type).toBe('PageContent');
-    expect(page.maxWidth).toBe('full');
-    expect(findNodes(page.sections, 'AbTest')).toEqual([]);
-    expect(findNodes(page.sections, 'DialogForm')).toEqual([]);
+  it('the project page is seven third-level tabs of the group "project", in this order, each with its own file and address', () => {
+    const entries = manifest.extensionPoints.filter((p) => p.kind === 'page' && (p.path ?? '').startsWith('/projects/:project')) as unknown as { path: string; label: string; tab: { group: string; label: string; order: number }; view: { value: string } }[];
+    expect(entries.map((e) => [e.path, e.tab.label, e.view.value])).toEqual(TABS.map((t) => [t.path, t.label, `./src/dsl-views/${t.file}`]));
+    expect(entries.every((e) => e.tab.group === 'project')).toBe(true);
+    const orders = entries.map((e) => e.tab.order);
+    expect([...orders].sort((x, y) => x - y)).toEqual(orders);
   });
 
-  it('the detail page is organised in tabs kept in the URL: overview, statistics, one per tool, settings last', () => {
-    const tabs = findNodes(detailPage().sections, 'PageTabs')[0] as { urlParam?: string; tabs?: { id: string; label: string; children: unknown[] }[] };
-    expect(tabs.urlParam).toBe('tab');
-    expect(tabs.tabs?.map((t) => t.id)).toEqual(['overview', 'statistics', 'task', 'board', 'flow', 'queue', 'settings']);
-    for (const tab of tabs.tabs ?? []) {
-      expect(tab.children.length, tab.id).toBeGreaterThan(0);
+  it('every tab page uses the full width, has no PageTabs, no popup and exactly one PageHeader', () => {
+    for (const tab of TABS) {
+      const page = tabPage(tab.id);
+      expect(page.$type, tab.id).toBe('PageContent');
+      expect(page.maxWidth, tab.id).toBe('full');
+      expect(findNodes(page.sections, 'PageTabs'), tab.id).toEqual([]);
+      expect(findNodes(page.sections, 'DialogForm'), tab.id).toEqual([]);
+      expect(findNodes(page.sections, 'PageHeader'), tab.id).toHaveLength(1);
     }
   });
 
-  it('the module / what / count table sits in the statistics tab, not in the overview', () => {
-    const tabs = (findNodes(detailPage().sections, 'PageTabs')[0] as { tabs: { id: string; children: unknown[] }[] }).tabs;
-    const withSummary = (id: string): number => findNodes(tabs.find((t) => t.id === id)!.children, 'DataTable').filter((t) => t['rows'] === '$sources.related.summary').length;
-    expect(withSummary('statistics')).toBe(1);
-    expect(withSummary('overview')).toBe(0);
+  // The Count column shows `countText` (built by countTextOf): the page must not read the provider's raw `count`.
+  it('the Related table of the statistics tab shows countText and never the raw count of a provider', () => {
+    const page = text('statistics');
+    expect(page).toContain("key: 'countText'");
+    expect(page).not.toMatch(/key: 'count'/);
+    // `.countText` is the allowed field; the raw `.count` (alone) is not
+    for (const tab of TABS) {
+      expect(text(tab.id), tab.id).not.toMatch(/\.count(?![A-Za-z])/);
+    }
+  });
+
+  it('the module / what / count table is the statistics tab, and the overview has none', () => {
+    const summary = (id: (typeof TABS)[number]['id']): number => findNodes(tabPage(id).sections, 'DataTable').filter((t) => t['rows'] === '$sources.related.summary').length;
+    expect(summary('statistics')).toBe(1);
+    expect(summary('overview')).toBe(0);
   });
 
   it('the Board tab is the slot project:project-board, with a message when no module fills it (task not loaded)', () => {
-    const tabs = (findNodes(detailPage().sections, 'PageTabs')[0] as { tabs: { id: string; label: string; children: Record<string, unknown>[] }[] }).tabs;
-    const board = tabs.find((t) => t.id === 'board')!;
-    expect(board.label).toBe('Board');
-    expect(findNodes(board.children, 'ExtensionSlot').map((n) => n['items'])).toEqual(['$sources.boardPanels']);
-    expect(findNodes(board.children, 'Badge').map((n) => n['$if'])).toEqual(['!$sources.boardPanels.length']);
+    const page = tabPage('board');
+    expect(findNodes(page.sections, 'ExtensionSlot').map((n) => n['items'])).toEqual(['$sources.boardPanels']);
+    expect(findNodes(page.sections, 'Badge').map((n) => n['$if'])).toContain('!$sources.boardPanels.length');
   });
 
-  it('the page keeps every action of the page, both slots and the removal switch', () => {
-    const page = detailPage();
-    const actions = Object.entries(page.$actions).filter(([, a]) => a.url !== undefined).map(([name]) => name).sort();
+  it('the overview embeds the links and panels slots, the others only what they need, with the sources of the shell', () => {
+    const slots = (id: (typeof TABS)[number]['id']): unknown[] => findNodes(tabPage(id).sections, 'ExtensionSlot').map((n) => n['items']).sort();
+    expect(slots('overview')).toEqual(['$sources.links', '$sources.panels']);
+    expect(text('overview')).toContain('url: GET /api/slots/project:project-links');
+    expect(text('overview')).toContain('url: GET /api/slots/project:project-panels');
+    expect(text('board')).toContain('url: GET /api/slots/project:project-board');
+    for (const id of ['statistics', 'tasks', 'flows', 'queue', 'settings'] as const) {
+      expect(slots(id), id).toEqual([]);
+    }
+    expect(TABS.reduce((n, t) => n + (text(t.id).match(/\$type: ExtensionSlot/g)?.length ?? 0), 0)).toBe(3);
+  });
+
+  it('every source of a tab is declared there and every $sources.<name> it reads exists in the same file', () => {
+    for (const tab of TABS) {
+      const page = tabPage(tab.id);
+      const declared = new Set(Object.keys(page.$sources));
+      const used = new Set([...text(tab.id).matchAll(/\$sources\.(\w+)/g)].map((m) => m[1]!));
+      for (const name of used) {
+        expect(declared.has(name), `${tab.id}: $sources.${name} is not declared`).toBe(true);
+      }
+    }
+  });
+
+  it('the settings tab keeps every action of the page, the removal switch and the folder name (slug) form, whose action warns that the folder is moved', () => {
+    const page = tabPage('settings');
+    const actions = Object.entries(page.$actions!).filter(([, a]) => a.url !== undefined).map(([name]) => name).sort();
     // No popup action is left: every action calls a route.
-    expect(Object.keys(page.$actions).sort()).toEqual(actions);
+    expect(Object.keys(page.$actions!).sort()).toEqual(actions);
     const submitted = [...new Set(findForms(page.sections).map((f) => String(f['onSubmit']).replace('$ctx.', '')))].sort();
     expect(submitted).toEqual(actions);
-    expect(findNodes(page.sections, 'ExtensionSlot').map((n) => n['items']).sort()).toEqual(['$sources.boardPanels', '$sources.links', '$sources.panels']);
     expect(findNodes(page.sections, 'Switch').filter((n) => n['bind'] === 'recursive')).toHaveLength(1);
-    expect(findNodes(page.sections, 'PageHeader')).toHaveLength(1);
-  });
-
-  it('the page has the folder name (slug) form, and its action warns that the folder is moved and the tools must be stopped', () => {
-    const page = detailPage();
     expect(findForms(page.sections).filter((f) => f['onSubmit'] === '$ctx.setSlug')).toHaveLength(1);
-    const action = page.$actions['setSlug']!;
+    const action = page.$actions!['setSlug']!;
     expect(action.url).toBe('PUT /api/modules/project/projects/{ref}/slug');
     expect(action.confirm).toMatch(/MOVED.*Stop the tools/s);
   });
 
   // A provider's moreUrl must be a visible link, not only the click on the row: a column with the text "See all" whose address is the row href.
   it('the Related table shows a "See all" link per panel (empty text, so no link, when the provider sent no moreUrl)', () => {
-    const page = readFileSync(join(viewsDir, 'project-page.yaml'), 'utf8');
-    expect(page).toContain("{ key: 'seeAllText', label: '', href: '{href}', nowrap: true }");
+    expect(text('statistics')).toContain("{ key: 'seeAllText', label: '', href: '{href}', nowrap: true }");
   });
 
-  it('the detail page embeds both slots, with the sources of the shell', () => {
-    const page = readFileSync(join(viewsDir, 'project-page.yaml'), 'utf8');
-    expect(page).toContain('url: GET /api/slots/project:project-links');
-    expect(page).toContain('url: GET /api/slots/project:project-panels');
-    expect(page).toContain('url: GET /api/slots/project:project-board');
-    expect(page.match(/\$type: ExtensionSlot/g)).toHaveLength(3);
-  });
 });
 
 // Seen in a browser (isolated app-core, removed projects): the form sent {id} and the route refused "unknown field 'id'; the accepted fields are: ref, recursive".

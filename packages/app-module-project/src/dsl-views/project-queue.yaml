@@ -1,0 +1,63 @@
+# Project page, third-level tab (route /projects/:project/..., group "project" of the shell: the tabs sit in the sticky block under the trail).
+# Queue entries of the project, from the related contract of the queue module.
+# Conventions
+# - Every source answers 200 with `errorText` on failure (inlineErrors): a failing source would blank the whole page.
+# - :project = $route.project: the id, a name or an alias.
+# - A refused change is shown by the shell as a toast with the message of the route (the SDK message and what to do).
+# - Destructive actions ask for a confirmation first.
+# Extension points (declared in manifest.json `expose`, contract in README.md): project:project-links, project:project-panels, project:project-board.
+$sources:
+  detail:
+    url: GET /api/modules/project/projects/{project}?inlineErrors=true
+    params:
+      project: $route.project
+  related:
+    url: GET /api/modules/project/projects/{project}/related?inlineErrors=true
+    params:
+      project: $route.project
+
+$type: PageContent
+maxWidth: full
+sections:
+  - $type: VerticalStack
+    gap: gap-4
+    items:
+      - $type: PageHeader
+        title: $sources.detail.project.name
+      # The chain of ancestors, only when the project has a parent (it would repeat the title otherwise).
+      - $type: Badge
+        $if: $sources.detail.project.parent
+        label: $sources.detail.project.chainText
+      - $type: Badge
+        $if: $sources.detail.errorText
+        label: $sources.detail.errorText
+        variant: danger
+      - $type: Badge
+        $if: $sources.related.tabs.queue.emptyText
+        label: $sources.related.tabs.queue.emptyText
+        variant: info
+      - $type: Section
+        $if: $sources.related.tabs.queue.title
+        title: $sources.related.tabs.queue.title
+        items:
+          - $type: HorizontalStack
+            gap: gap-2
+            items:
+              - $type: Badge
+                label: $sources.related.tabs.queue.countText
+              - $type: Badge
+                $if: $sources.related.tabs.queue.noteText
+                label: $sources.related.tabs.queue.noteText
+                variant: warning
+              - $type: ButtonLink
+                $if: $sources.related.tabs.queue.seeAllText
+                label: See all queue entries
+                to: $sources.related.tabs.queue.href
+                size: sm
+          - $type: DataTable
+            rows: $sources.related.tabs.queue.rows
+            navigateTo: '{href}'
+            emptyMessage: Nothing yet
+            columns:
+              - { key: 'label', label: 'Item' }
+              - { key: 'subtitle', label: '' }
