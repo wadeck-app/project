@@ -149,8 +149,10 @@ sections:
                 - &identity
                   $type: Card
                   $if: $sources.detail.project
-                  header: { $type: PageHeader, size: sm, title: Identity }
                   items:
+                    - $type: PageHeader
+                      size: sm
+                      title: Identity
                     - $type: KeyValueList
                       items: $sources.detail.project.facts
                 - $type: HorizontalStack
@@ -161,8 +163,10 @@ sections:
                   items:
                     - &cName
                       $type: Card
-                      header: { $type: PageHeader, size: sm, title: Name }
                       items:
+                        - $type: PageHeader
+                          size: sm
+                          title: Name
                         - &fRename
                           $type: Form
                           onSubmit: $ctx.rename
@@ -177,8 +181,10 @@ sections:
                               label: Rename
                     - &cSlug
                       $type: Card
-                      header: { $type: PageHeader, size: sm, title: Folder name }
                       items:
+                        - $type: PageHeader
+                          size: sm
+                          title: Folder name
                         - &fSetSlug
                           $type: Form
                           onSubmit: $ctx.setSlug
@@ -193,8 +199,10 @@ sections:
                               label: Change the folder name
                     - &cGit
                       $type: Card
-                      header: { $type: PageHeader, size: sm, title: Git url }
                       items:
+                        - $type: PageHeader
+                          size: sm
+                          title: Git url
                         - &fSetGit
                           $type: Form
                           onSubmit: $ctx.setGit
@@ -220,8 +228,10 @@ sections:
                               type: submit
                     - &cAliases
                       $type: Card
-                      header: { $type: PageHeader, size: sm, title: Aliases }
                       items:
+                        - $type: PageHeader
+                          size: sm
+                          title: Aliases
                         - &fAddAlias
                           $type: Form
                           onSubmit: $ctx.addAlias
@@ -251,8 +261,10 @@ sections:
                               label: Remove the alias
                     - &cLabels
                       $type: Card
-                      header: { $type: PageHeader, size: sm, title: Labels }
                       items:
+                        - $type: PageHeader
+                          size: sm
+                          title: Labels
                         - &fAddLabels
                           $type: Form
                           onSubmit: $ctx.addLabels
@@ -283,8 +295,10 @@ sections:
                     # Favorite and priority order every list of projects (favorites first, then high, normal, low): see compareProjectsByImportance in the SDK.
                     - &cImportance
                       $type: Card
-                      header: { $type: PageHeader, size: sm, title: Importance }
                       items:
+                        - $type: PageHeader
+                          size: sm
+                          title: Importance
                         - &fSetPriority
                           $type: Form
                           onSubmit: $ctx.setPriority
@@ -328,8 +342,10 @@ sections:
                   items:
                     - &cHierarchy
                       $type: Card
-                      header: { $type: PageHeader, size: sm, title: Hierarchy }
                       items:
+                        - $type: PageHeader
+                          size: sm
+                          title: Hierarchy
                         - &childrenTable
                           $type: DataTable
                           $if: $sources.detail.project.hasChildren
@@ -377,8 +393,10 @@ sections:
                               type: submit
                     - &cFolders
                       $type: Card
-                      header: { $type: PageHeader, size: sm, title: Folders }
                       items:
+                        - $type: PageHeader
+                          size: sm
+                          title: Folders
                         - &virtFolderBadge
                           $type: Badge
                           $if: $sources.detail.project.virtualText
@@ -468,8 +486,10 @@ sections:
                 - &cDanger
                   $type: Card
                   $if: $sources.detail.project
-                  header: { $type: PageHeader, size: sm, title: Remove the project }
                   items:
+                    - $type: PageHeader
+                      size: sm
+                      title: Remove the project
                     - &fRemoveProject
                       $type: Form
                       onSubmit: $ctx.removeProject
