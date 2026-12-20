@@ -214,55 +214,55 @@ describe('dsl-views', () => {
     expect(page).not.toMatch(/\.count(?![A-Za-z])/);
   });
 
-  // The page is one AbTest: `current` is the tabbed page (overview, one tab per tool, settings last, the tab kept in the URL).
-  interface AbVariant {
-    label: string;
-    hint: string;
-    view: unknown;
+  // The A/B test of the layout is over (the user kept `current`, 2026-12-20): the page is the tabbed layout, full width, no AbTest.
+  interface DetailPage {
+    $type: string;
+    maxWidth?: string;
+    $actions: Record<string, { url?: string; confirm?: string }>;
+    sections: unknown[];
   }
-  function abVariants(): { id: string; initial: string; variants: Record<string, AbVariant> } {
-    const page = parseView('project-page.yaml') as { sections: { $type: string; id?: string; initial?: string; variants?: Record<string, AbVariant> }[] };
-    expect(page.sections.map((s) => s.$type)).toEqual(['AbTest']);
-    const test = page.sections[0]!;
-    expect(test.id).toBe('detail-layout');
-    return { id: test.id!, initial: test.initial!, variants: test.variants! };
-  }
+  const detailPage = (): DetailPage => parseView('project-page.yaml') as unknown as DetailPage;
 
-  it('the detail page is organised in tabs kept in the URL in its current variant: overview, one per tool, settings last', () => {
-    const { initial, variants } = abVariants();
-    expect(initial).toBe('current');
-    const tabs = findNodes(variants['current']!.view, 'PageTabs')[0] as { urlParam?: string; tabs?: { id: string; label: string; children: unknown[] }[] };
+  it('the detail page uses the full width and has no A/B test left', () => {
+    const page = detailPage();
+    expect(page.$type).toBe('PageContent');
+    expect(page.maxWidth).toBe('full');
+    expect(findNodes(page.sections, 'AbTest')).toEqual([]);
+    expect(findNodes(page.sections, 'DialogForm')).toEqual([]);
+  });
+
+  it('the detail page is organised in tabs kept in the URL: overview, statistics, one per tool, settings last', () => {
+    const tabs = findNodes(detailPage().sections, 'PageTabs')[0] as { urlParam?: string; tabs?: { id: string; label: string; children: unknown[] }[] };
     expect(tabs.urlParam).toBe('tab');
-    expect(tabs.tabs?.map((t) => t.id)).toEqual(['overview', 'task', 'flow', 'queue', 'settings']);
+    expect(tabs.tabs?.map((t) => t.id)).toEqual(['overview', 'statistics', 'task', 'flow', 'queue', 'settings']);
     for (const tab of tabs.tabs ?? []) {
       expect(tab.children.length, tab.id).toBeGreaterThan(0);
     }
   });
 
-  it('every layout variant keeps every action of the page, both slots and the removal switch', () => {
-    const { variants } = abVariants();
-    expect(Object.keys(variants).length).toBeGreaterThanOrEqual(3);
-    const page = parseView('project-page.yaml') as { $actions: Record<string, { url?: string }> };
-    // The actions that call a route; the ones that only open a popup are checked in the popups test below.
-    const actions = Object.entries(page.$actions).filter(([, a]) => a.url !== undefined).map(([name]) => name).sort();
-    const submitted = (view: unknown): string[] => [...new Set(findForms(view).map((f) => String(f['onSubmit']).replace('$ctx.', '')))].sort();
-    for (const [id, variant] of Object.entries(variants)) {
-      expect(variant.label, id).toBeTruthy();
-      expect(variant.hint, id).toBeTruthy();
-      expect(submitted(variant.view), id).toEqual(actions);
-      expect(findNodes(variant.view, 'ExtensionSlot').map((n) => n['items']).sort(), id).toEqual(['$sources.links', '$sources.panels']);
-      expect(findNodes(variant.view, 'Switch').filter((n) => n['bind'] === 'recursive'), id).toHaveLength(1);
-      expect(findNodes(variant.view, 'PageHeader'), id).toHaveLength(1);
-    }
+  it('the module / what / count table sits in the statistics tab, not in the overview', () => {
+    const tabs = (findNodes(detailPage().sections, 'PageTabs')[0] as { tabs: { id: string; children: unknown[] }[] }).tabs;
+    const withSummary = (id: string): number => findNodes(tabs.find((t) => t.id === id)!.children, 'DataTable').filter((t) => t['rows'] === '$sources.related.summary').length;
+    expect(withSummary('statistics')).toBe(1);
+    expect(withSummary('overview')).toBe(0);
   });
 
-  it('every layout variant has the folder name (slug) form, and its action warns that the folder is moved and the tools must be stopped', () => {
-    const { variants } = abVariants();
-    for (const [id, variant] of Object.entries(variants)) {
-      const forms = findForms(variant.view).filter((f) => f['onSubmit'] === '$ctx.setSlug');
-      expect(forms, id).toHaveLength(1);
-    }
-    const action = (parseView('project-page.yaml') as { $actions: Record<string, { url: string; confirm?: string }> }).$actions['setSlug']!;
+  it('the page keeps every action of the page, both slots and the removal switch', () => {
+    const page = detailPage();
+    const actions = Object.entries(page.$actions).filter(([, a]) => a.url !== undefined).map(([name]) => name).sort();
+    // No popup action is left: every action calls a route.
+    expect(Object.keys(page.$actions).sort()).toEqual(actions);
+    const submitted = [...new Set(findForms(page.sections).map((f) => String(f['onSubmit']).replace('$ctx.', '')))].sort();
+    expect(submitted).toEqual(actions);
+    expect(findNodes(page.sections, 'ExtensionSlot').map((n) => n['items']).sort()).toEqual(['$sources.links', '$sources.panels']);
+    expect(findNodes(page.sections, 'Switch').filter((n) => n['bind'] === 'recursive')).toHaveLength(1);
+    expect(findNodes(page.sections, 'PageHeader')).toHaveLength(1);
+  });
+
+  it('the page has the folder name (slug) form, and its action warns that the folder is moved and the tools must be stopped', () => {
+    const page = detailPage();
+    expect(findForms(page.sections).filter((f) => f['onSubmit'] === '$ctx.setSlug')).toHaveLength(1);
+    const action = page.$actions['setSlug']!;
     expect(action.url).toBe('PUT /api/modules/project/projects/{ref}/slug');
     expect(action.confirm).toMatch(/MOVED.*Stop the tools/s);
   });
@@ -294,51 +294,6 @@ describe('trash page: the restore action matches the route', () => {
     for (const form of forms) {
       const binds = ((form['fields'] ?? []) as { bind?: string }[]).map((f) => f.bind).filter((b) => b !== 'recursive');
       expect(binds).toEqual(['ref']);
-    }
-  });
-});
-
-// Round 2 of the detail page: every change is a popup. A popup opens when its button runs an action with a `resultKey` and no url; the DialogForm
-// has `visible: $<resultKey>`. A button without its dialog (or the reverse) opens nothing and says nothing.
-describe('detail page: popups are wired from a button to a DialogForm', () => {
-  const page = parseView('project-page.yaml') as { $actions: Record<string, { url?: string; resultKey?: string; clear?: boolean }>; sections: { variants: Record<string, { view: unknown }> }[] };
-  const openActions = Object.entries(page.$actions).filter(([, a]) => a.url === undefined && a.clear !== true);
-  const variantsWithDialogs = Object.entries(page.sections[0]!.variants).filter(([, v]) => findNodes(v.view, 'DialogForm').length > 0);
-
-  it('has at least two variants with popups, and every action without a url has a resultKey', () => {
-    expect(variantsWithDialogs.length).toBeGreaterThanOrEqual(2);
-    for (const [name, action] of openActions) {
-      expect(action.resultKey, name).toEqual(expect.any(String));
-    }
-  });
-
-  it.each(variantsWithDialogs.map(([id]) => id))('%s: every open button has its dialog, every dialog has a button, once each', (id) => {
-    const view = page.sections[0]!.variants[id]!.view;
-    const visibles = findNodes(view, 'DialogForm').map((d) => String(d['visible']).replace(/^\$/, ''));
-    expect(new Set(visibles).size, 'two dialogs share a visible key').toBe(visibles.length);
-    const keys = openActions.map(([, a]) => a.resultKey!);
-    expect([...visibles].sort()).toEqual([...keys].sort());
-    const clicked = (collect(view, 'onClick') as string[]).map((v) => v.replace('$ctx.', ''));
-    for (const [name] of openActions) {
-      expect(clicked, `no button runs ${name}`).toContain(name);
-    }
-  });
-});
-
-// A popup that opens and cannot close was seen in a browser (a DialogForm without onClose stays open after Cancel, the X and a successful Save).
-describe('detail page: every popup closes', () => {
-  const page = parseView('project-page.yaml') as { $actions: Record<string, { url?: string; resultKey?: string; clear?: boolean }>; sections: { variants: Record<string, { view: unknown }> }[] };
-
-  it('every dialog has an onClose that runs an action which clears the very key of its `visible`', () => {
-    const dialogs = Object.values(page.sections[0]!.variants).flatMap((v) => findNodes(v.view, 'DialogForm'));
-    expect(dialogs.length).toBeGreaterThan(0);
-    for (const dialog of dialogs) {
-      const name = String(dialog['onClose']).replace('$ctx.', '');
-      const action = page.$actions[name];
-      expect(action, `${String(dialog['title'])}: onClose ${String(dialog['onClose'])} is not a declared action`).toBeDefined();
-      expect(action!.clear, `${name} must clear`).toBe(true);
-      expect(action!.url, `${name} must have no url`).toBeUndefined();
-      expect(`$${action!.resultKey}`, `${name} must clear the key the dialog shows`).toBe(String(dialog['visible']));
     }
   });
 });
