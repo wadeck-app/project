@@ -9,6 +9,7 @@ $sources:
   projects:
     $type: http
     url: GET /api/modules/project/projects
+    response: ProjectsResponse
     params:
       inlineErrors: 'true'
       label: $urlParam.label

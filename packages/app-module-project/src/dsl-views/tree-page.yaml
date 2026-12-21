@@ -8,6 +8,7 @@ $sources:
   tree:
     $type: http
     url: GET /api/modules/project/tree?inlineErrors=true
+    response: TreeResponse
 
 $type: PageContent
 sections:

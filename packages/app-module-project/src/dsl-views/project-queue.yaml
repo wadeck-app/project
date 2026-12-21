@@ -10,12 +10,14 @@ $sources:
   detail:
     $type: http
     url: GET /api/modules/project/projects/{project}?inlineErrors=true
+    response: DetailResponse
     strictParams: true
     params:
       project: $route.project
   related:
     $type: http
     url: GET /api/modules/project/projects/{project}/related?inlineErrors=true
+    response: RelatedResponse
     strictParams: true
     params:
       project: $route.project

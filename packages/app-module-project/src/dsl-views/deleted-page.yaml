@@ -8,6 +8,7 @@ $sources:
   deleted:
     $type: http
     url: GET /api/modules/project/deleted?inlineErrors=true
+    response: DeletedResponse
 
 # {ref} is the project chosen in the select of the form (bind: ref), or the id of the clicked row.
 $actions:
