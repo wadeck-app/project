@@ -23,9 +23,12 @@ describe('appCoreBaseUrl', () => {
     expect(appCoreBaseUrl({ APP_CORE_CONFIG_DIR: configDirWith(JSON.stringify({ pid: 1, port: 4861 })) })).toBe('http://127.0.0.1:4861');
   });
 
-  it('then 4850', () => {
-    expect(appCoreBaseUrl({ APP_CORE_CONFIG_DIR: configDirWith() })).toBe('http://127.0.0.1:4850');
-    expect(appCoreBaseUrl({ APP_CORE_CONFIG_DIR: configDirWith('not json') })).toBe('http://127.0.0.1:4850');
+  // The default profile of the SDK (app-core-sdk >= 467) is dev: 4860; prod (4850) only when APP_CORE_PROFILE=prod. Never written here.
+  it('then the port of the profile: dev by default, prod only when asked', () => {
+    const CONFIG_DIR_ONLY = { APP_CORE_CONFIG_DIR: configDirWith() };
+    expect(appCoreBaseUrl(CONFIG_DIR_ONLY)).toBe('http://127.0.0.1:4860');
+    expect(appCoreBaseUrl({ APP_CORE_CONFIG_DIR: configDirWith('not json') })).toBe('http://127.0.0.1:4860');
+    expect(appCoreBaseUrl({ ...CONFIG_DIR_ONLY, APP_CORE_PROFILE: 'prod' })).toBe('http://127.0.0.1:4850');
   });
 
   it('refuses a malformed APP_CORE_PORT instead of calling another port', () => {

@@ -1,6 +1,7 @@
 # Fixture of the executions list: the slot flow:executions-project-header is embedded as flow does. The host has only the URL parameter project.
 $sources:
   header:
+    $type: http
     url: GET /api/slots/flow:executions-project-header
 
 $type: PageContent

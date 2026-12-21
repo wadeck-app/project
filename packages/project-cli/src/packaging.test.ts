@@ -74,9 +74,13 @@ describe('the bundle (ci/scripts/bundle.ts)', () => {
     // npm prints its own warnings on the runner (setup-node writes an npmrc with an unknown key): only real errors count.
     // The packaging of the app-module prints one "optional module ... was not found" warning per provider that is not installed (task, queue,
     // flow are never dependencies of this repository): expected, and not an error.
-    const unexpected = significantStderr(built.stderr)
-      .split('\n')
-      .filter((line) => !line.startsWith('warning: optional module '));
+    // The four views contributed to a slot of another module (task, queue, flow) get one "typed binding check, not judged" note each: their $sources
+    // are those of the host page, declared in the module that owns the slot (information, not a finding; any other typed-binding warning stays an error).
+    const CONTRIBUTIONS = ['task-project-link', 'queue-project-link', 'flow-execution-project-link', 'flow-executions-project-link'];
+    const lines = significantStderr(built.stderr).split('\n');
+    const notJudged = lines.filter((line) => line.startsWith('warning: typed binding check, not judged: '));
+    expect(notJudged.map((line) => /\.\/src\/dsl-views\/([\w-]+)\.yaml is contributed to the slot/.exec(line)?.[1]).sort()).toEqual([...CONTRIBUTIONS].sort());
+    const unexpected = lines.filter((line) => !line.startsWith('warning: optional module ') && !notJudged.includes(line));
     expect(unexpected.join('\n')).toBe('');
     expect(built.status).toBe(0);
     expect(existsSync(join(bundleDir, 'project.cjs'))).toBe(true);
