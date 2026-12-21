@@ -79,8 +79,11 @@ describe('the bundle (ci/scripts/bundle.ts)', () => {
     const CONTRIBUTIONS = ['task-project-link', 'queue-project-link', 'flow-execution-project-link', 'flow-executions-project-link'];
     const lines = significantStderr(built.stderr).split('\n');
     const notJudged = lines.filter((line) => line.startsWith('warning: typed binding check, not judged: '));
-    expect(notJudged.map((line) => /\.\/src\/dsl-views\/([\w-]+)\.yaml is contributed to the slot/.exec(line)?.[1]).sort()).toEqual([...CONTRIBUTIONS].sort());
-    const unexpected = lines.filter((line) => !line.startsWith('warning: optional module ') && !notJudged.includes(line));
+    const contributed = notJudged.filter((line) => line.includes('is contributed to the slot'));
+    expect(contributed.map((line) => /\.\/src\/dsl-views\/([\w-]+)\.yaml is contributed to the slot/.exec(line)?.[1]).sort()).toEqual([...CONTRIBUTIONS].sort());
+    // A binding the check cannot compare to a prop type (an expression such as $concat(...) or $ctx.x, or a node inside a map it does not walk) is reported as "binding-unchecked": information, not a finding. A wrongly typed binding is another warning and stays an error.
+    const unchecked = notJudged.filter((line) => line.startsWith('warning: typed binding check, not judged: [pageTypesGenerator] binding-unchecked: '));
+    const unexpected = lines.filter((line) => !line.startsWith('warning: optional module ') && !contributed.includes(line) && !unchecked.includes(line));
     expect(unexpected.join('\n')).toBe('');
     expect(built.status).toBe(0);
     expect(existsSync(join(bundleDir, 'project.cjs'))).toBe(true);
