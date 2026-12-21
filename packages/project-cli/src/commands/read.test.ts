@@ -39,11 +39,11 @@ describe('read commands', () => {
     it('lists id, name, aliases, parent and main path, virtual projects included', async () => {
       const result = await h.cli(['list']);
       const lines = result.out.split('\n');
-      expect(lines[0]).toMatch(/^ID\s+NAME\s+ALIASES\s+PARENT\s+LABELS\s+FAV\s+PRIORITY\s+REMOTE\s+MAIN PATH$/);
+      expect(lines[0]).toMatch(/^ID\s+NAME\s+KEY\s+ALIASES\s+PARENT\s+LABELS\s+FAV\s+PRIORITY\s+REMOTE\s+MAIN PATH$/);
       const shopLine = lines.find((l) => l.includes(idOf('shop')))!;
-      expect(shopLine).toMatch(new RegExp(`${idOf('shop')}\\s+shop\\s+sh\\s+base\\s+-\\s+`));
+      expect(shopLine).toMatch(new RegExp(`${idOf('shop')}\\s+shop\\s+-\\s+sh\\s+base\\s+-\\s+`));
       expect(shopLine.endsWith(native(shop))).toBe(true);
-      expect(lines.find((l) => l.includes(idOf('base')))).toMatch(/base\s+-\s+-\s+-\s+-\s+normal\s+-\s+\(virtual\)$/);
+      expect(lines.find((l) => l.includes(idOf('base')))).toMatch(/base\s+-\s+-\s+-\s+-\s+-\s+normal\s+-\s+\(virtual\)$/);
     });
 
     it('prints the projects as a JSON array', async () => {
@@ -60,6 +60,7 @@ describe('read commands', () => {
       expect(result.out.split('\n')).toEqual([
         `shop (${idOf('shop')})`,
         '  slug: shop',
+        '  key: none',
         '  aliases: sh',
         '  labels: none',
         '  favorite: no',

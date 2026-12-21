@@ -208,6 +208,8 @@ export interface Detail {
   labelRows: { label: string }[];
   git?: string;
   gitText: string;
+  /** Jira-style key of the project (e.g. TASK), absent when it has none. */
+  key?: string;
   createdAt: string;
   /** The identity as labelled lines: a badge shows a bare value without its meaning. */
   idLine: string;
@@ -289,6 +291,7 @@ export function detailOf(registryDir: string, registry: Registry, project: Proje
     labelsText: textOf(labels, 'none'),
     labelRows: labels.map((label) => ({ label })),
     ...(project.git === undefined ? {} : { git: project.git }),
+    ...(project.key === undefined ? {} : { key: project.key }),
     gitText: project.git ?? 'none',
     createdAt: project.createdAt,
     idLine: `ID: ${project.id}`,
@@ -307,6 +310,7 @@ export function detailOf(registryDir: string, registry: Registry, project: Proje
       { label: 'Name', value: project.name },
       { label: 'ID', value: project.id, mono: true },
       { label: 'Folder name (slug)', value: project.slug ?? 'none' },
+      { label: 'Key', value: project.key ?? 'none' },
       { label: 'Aliases', value: textOf(project.aliases, 'none') },
       { label: 'Labels', value: textOf(labels, 'none') },
       { label: 'Git', value: project.git ?? 'none' },

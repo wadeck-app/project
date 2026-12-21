@@ -30,6 +30,7 @@ export type { MutationOptions } from './update.js';
 export { type AddProjectInput, addAlias, addProject, removeAlias, renameProject, setGit, setParent } from './projectMutations.js';
 export { type RenameSlugOptions, type RenameSlugResult, renameSlug } from './projectSlug.js';
 export { MAX_SLUG_LENGTH, slugify, validateSlug } from './slug.js';
+export { MAX_KEY_LENGTH, MIN_KEY_LENGTH, findProjectByKey, setKey, validateKey } from './projectKey.js';
 export { REMOTE_ID_RULE, remoteOf, remoteProblem, setRemote } from './projectRemote.js';
 export { PROJECT_PRIORITIES, type ProjectPriority, compareProjectsByImportance, isProjectPriority, priorityOf, setFavorite, setPriority } from './projectImportance.js';
 export { type ProjectImportance, importanceIndex } from './projectPriority.js';

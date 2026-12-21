@@ -9,6 +9,7 @@ import { describeProject } from './projects.js';
 import { validateProjectLabels } from './projectLabels.js';
 import { realPathKey } from './realPath.js';
 import { PROJECT_PRIORITIES, isProjectPriority } from './projectPriority.js';
+import { validateKey } from './projectKey.js';
 import { validateSlug } from './slug.js';
 
 export interface ValidateOptions {
@@ -53,6 +54,13 @@ function checkIdentity(project: Project): void {
       throw new RegistryInvalidError(`${describe(project)}: remote is not valid: ${problem}; fix it with 'project remote set' or drop it with 'project remote clear'`);
     }
   }
+  if (project.key !== undefined) {
+    try {
+      validateKey(project.key);
+    } catch (error) {
+      throw new RegistryInvalidError(`${describe(project)}: ${(error as Error).message}; set a valid one with 'project key set' or drop it with 'project key clear'`);
+    }
+  }
   if (project.slug !== undefined) {
     try {
       validateSlug(project.slug);
@@ -73,6 +81,20 @@ function checkLabelsUnique(projects: Project[]): void {
       }
       owners.set(label, project);
     }
+  }
+}
+
+function checkKeysUnique(projects: Project[]): void {
+  const owners = new Map<string, Project>();
+  for (const project of projects) {
+    if (project.key === undefined) {
+      continue;
+    }
+    const owner = owners.get(project.key);
+    if (owner !== undefined) {
+      throw new RegistryInvalidError(`'${project.key}' is the key of both ${describe(owner)} and ${describe(project)}; keys are unique across projects, change one with 'project key set' or drop it with 'project key clear'`);
+    }
+    owners.set(project.key, project);
   }
 }
 
@@ -136,6 +158,7 @@ function checkPaths(projects: Project[], toCheck: boolean | readonly string[]): 
 export function validateRegistry(registry: Registry, options: ValidateOptions = {}): void {
   registry.projects.forEach(checkIdentity);
   checkLabelsUnique(registry.projects);
+  checkKeysUnique(registry.projects);
   checkPaths(registry.projects, options.checkPaths ?? false);
   for (const project of registry.projects) {
     getChain(registry, project);

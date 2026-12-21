@@ -3,11 +3,11 @@ import type { CommandOutput, PlainCommand } from '../command.js';
 import { forJson, table } from '../format.js';
 import { remoteCell } from './remote.js';
 
-const HEADER = ['ID', 'NAME', 'ALIASES', 'PARENT', 'LABELS', 'FAV', 'PRIORITY', 'REMOTE', 'MAIN PATH'];
+const HEADER = ['ID', 'NAME', 'KEY', 'ALIASES', 'PARENT', 'LABELS', 'FAV', 'PRIORITY', 'REMOTE', 'MAIN PATH'];
 
 function rowOf(p: Project, parentName: (parent: string | undefined) => string): string[] {
   const main = mainPath(p);
-  return [p.id, p.name, p.aliases.join(',') || '-', parentName(p.parent), (p.labels ?? []).join(',') || '-', p.favorite === true ? '*' : '-', priorityOf(p), remoteCell(p.remote), main === undefined ? '(virtual)' : toNativePath(main)];
+  return [p.id, p.name, p.key ?? '-', p.aliases.join(',') || '-', parentName(p.parent), (p.labels ?? []).join(',') || '-', p.favorite === true ? '*' : '-', priorityOf(p), remoteCell(p.remote), main === undefined ? '(virtual)' : toNativePath(main)];
 }
 
 /** The deleted projects, with the date of their deletion (the data of a project is kept, `project restore` brings it back). */

@@ -98,9 +98,9 @@ describe('project restore / project list --deleted', () => {
       await h.cli(['remove', 'shop']);
       const result = await h.cli(['list', '--deleted']);
       const rows = result.out.split('\n');
-      expect(rows[0]).toMatch(/^ID\s+NAME\s+ALIASES\s+PARENT\s+LABELS\s+FAV\s+PRIORITY\s+REMOTE\s+MAIN PATH\s+DELETED$/);
+      expect(rows[0]).toMatch(/^ID\s+NAME\s+KEY\s+ALIASES\s+PARENT\s+LABELS\s+FAV\s+PRIORITY\s+REMOTE\s+MAIN PATH\s+DELETED$/);
       expect(rows).toHaveLength(2);
-      expect(rows[1]).toMatch(/shop\s+sh\s+-\s+state::production\s+.*\s\d{4}-\d{2}-\d{2}T[\d:.]+Z$/);
+      expect(rows[1]).toMatch(/shop\s+-\s+sh\s+-\s+state::production\s+.*\s\d{4}-\d{2}-\d{2}T[\d:.]+Z$/);
       expect(result.out).not.toContain('blog');
     });
 

@@ -367,3 +367,27 @@ export class InvalidRemoteError extends ProjectError {
     this.problem = details.problem;
   }
 }
+
+/** A project key (e.g. TASK) that breaks the rule, see validateKey. */
+export class InvalidKeyError extends ProjectError {
+  /** The key as it was given. */
+  readonly key: string;
+
+  constructor(message: string, details: { key: string }) {
+    super('INVALID_KEY', message);
+    this.key = details.key;
+  }
+}
+
+/** A project key already held by another live project. */
+export class KeyTakenError extends ProjectError {
+  readonly key: string;
+  /** The project that holds the key. */
+  readonly owner: ProjectRef;
+
+  constructor(message: string, details: { key: string; owner: ProjectRef }) {
+    super('KEY_TAKEN', message);
+    this.key = details.key;
+    this.owner = details.owner;
+  }
+}

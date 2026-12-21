@@ -70,6 +70,10 @@ function restoreOne(registry: Registry, all: DeletedProject[], entry: DeletedPro
     }
     throw error;
   }
+  const keyOwner = project.key === undefined ? undefined : registry.projects.find((p) => p.key === project.key);
+  if (keyOwner !== undefined) {
+    throw conflict(project, `its key '${project.key}' is now the key of the live project ${describeProject(keyOwner)}; change or clear it there (project key set / project key clear), then restore again`, keyOwner);
+  }
   for (const entryPath of project.paths) {
     const owner = findPathOwner(registry, entryPath.path);
     if (owner !== undefined) {

@@ -22,6 +22,8 @@ export interface Project {
   favorite?: boolean;
   /** high or low (normal is never written: it removes the field, but a hand-written 'normal' is accepted); missing = normal. See projectImportance.ts. */
   priority?: 'high' | 'normal' | 'low';
+  /** Jira-style key of the project (e.g. TASK), used to build ids such as TASK-1: 2 to 10 uppercase letters or digits starting with a letter, unique across live projects, see projectKey.ts. Missing = no key. */
+  key?: string;
   /** Where the same project lives on another machine (see projectRemote.ts). Missing on the machine that holds the project itself. */
   remote?: ProjectRemote;
   createdAt: string;

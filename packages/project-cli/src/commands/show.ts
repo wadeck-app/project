@@ -19,6 +19,7 @@ export const showCommand: TargetCommand = {
       lines: [
         describeProject(project),
         `  slug: ${project.slug ?? 'none'}`,
+        `  key: ${project.key ?? 'none'}`,
         `  aliases: ${project.aliases.join(', ') || 'none'}`,
         `  labels: ${labelList(project)}`,
         `  favorite: ${project.favorite === true ? 'yes' : 'no'}`,

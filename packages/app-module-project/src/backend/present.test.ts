@@ -188,7 +188,7 @@ describe('detailOf', () => {
 
   // The scenarios (src/dsl-scenarios) answer the detail page with a made-up project: a field the presenter adds or drops must be mirrored there, or the page is judged on data it never gets.
   it('the detail fixture has the keys of a real detail (only the optional ones may be missing)', () => {
-    const optional = ['git', 'remote', 'slug'];
+    const optional = ['git', 'remote', 'slug', 'key'];
     const real = Object.keys(detailOf(registryDir, registry, shop));
     const fixture = Object.keys(detailAnswer['project'] as object);
     expect(fixture.filter((k) => !real.includes(k) && !optional.includes(k))).toEqual([]);
@@ -197,7 +197,7 @@ describe('detailOf', () => {
 
   it('gives the identity as facts (label, value, mono for the id) for a card: every value is a string, a missing one says none, the remote only when set', () => {
     const facts = detailOf(registryDir, registry, shop).facts;
-    expect(facts.map((f) => f.label)).toEqual(['Name', 'ID', 'Folder name (slug)', 'Aliases', 'Labels', 'Git', 'Parent', 'Priority', 'Favorite', 'Created']);
+    expect(facts.map((f) => f.label)).toEqual(['Name', 'ID', 'Folder name (slug)', 'Key', 'Aliases', 'Labels', 'Git', 'Parent', 'Priority', 'Favorite', 'Created']);
     expect(facts.find((f) => f.label === 'ID')).toEqual({ label: 'ID', value: shop.id, mono: true });
     expect(facts.find((f) => f.label === 'Aliases')!.value).toBe('sh');
     expect(facts.every((f) => typeof f.value === 'string' && f.value !== '')).toBe(true);

@@ -24,6 +24,45 @@ describe('mutating commands', () => {
     return found;
   }
 
+  describe('key', () => {
+    it('sets the key, shows it in show and list and in JSON, and logs the mutation', async () => {
+      const set = await h.cli(['key', 'set', 'shop', 'SHOP']);
+      expect(set).toMatchObject({ code: 0, out: `key of shop (${project('shop').id}) is now SHOP` });
+      expect(project('shop').key).toBe('SHOP');
+      expect((await h.cli(['show', 'shop'])).out).toContain('  key: SHOP');
+      expect((await h.cli(['list'])).out).toMatch(/shop\s+SHOP\s+sh/);
+      expect(JSON.parse((await h.cli(['show', 'shop', '--json'])).out).key).toBe('SHOP');
+    });
+
+    it('acts on the project of the cwd when only the key is given', async () => {
+      expect((await h.cli(['key', 'set', 'SHOP'], { cwd: shop })).code).toBe(0);
+      expect(project('shop').key).toBe('SHOP');
+    });
+
+    it('clears the key, and says so when there was none', async () => {
+      await h.cli(['key', 'set', 'shop', 'SHOP']);
+      expect((await h.cli(['key', 'clear', 'shop'])).out).toBe(`key of shop (${project('shop').id}) was cleared`);
+      expect(project('shop').key).toBeUndefined();
+      expect((await h.cli(['key', 'clear', 'shop'])).out).toBe(`shop (${project('shop').id}) has no key, nothing changed`);
+    });
+
+    it('refuses an invalid key with the rule and the uppercase form, exit 1, nothing written', async () => {
+      const result = await h.cli(['key', 'set', 'shop', 'shop']);
+      expect(result.code).toBe(1);
+      expect(result.err).toContain("'shop' is not a valid project key");
+      expect(result.err).toContain("did you mean 'SHOP'");
+      expect(project('shop').key).toBeUndefined();
+    });
+
+    it('refuses a key held by another project, naming it', async () => {
+      await h.cli(['add', h.dir('other')]);
+      await h.cli(['key', 'set', 'shop', 'SHOP']);
+      const result = await h.cli(['key', 'set', 'other', 'SHOP']);
+      expect(result.code).toBe(1);
+      expect(result.err).toMatch(/'SHOP' is already the key of shop/);
+    });
+  });
+
   describe('slug', () => {
     function folderOf(ref: string): string {
       return join(h.registryDir, 'projects', `${project(ref).id}-${project(ref).slug}`);
