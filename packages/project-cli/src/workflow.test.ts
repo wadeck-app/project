@@ -26,28 +26,29 @@ interface Job {
   steps: Step[];
 }
 
-const workflow = parse(readFileSync(join(repoRoot, '.github', 'workflows', 'publish.yml'), 'utf8')) as { jobs: Record<string, Job> };
+const workflows = join(repoRoot, '.github', 'workflows');
+const workflow = parse(readFileSync(join(workflows, 'publish.yml'), 'utf8')) as { name: string; jobs: Record<string, Job> };
+const crossOs = parse(readFileSync(join(workflows, 'cross-os.yml'), 'utf8')) as { name: string; on: Record<string, unknown>; permissions: Record<string, string>; jobs: Record<string, Job & { if?: string }> };
 
-const OS = ['ubuntu-latest', 'windows-latest', 'macos-latest'];
+const ADVISORY_OS = ['windows-latest', 'macos-latest'];
 
 describe('publish.yml', () => {
-  it('still builds and tests on the three systems before publishing', () => {
-    expect(workflow.jobs['build-and-test']!.strategy!.matrix.os).toEqual(OS);
-    // Publish waits for the gate of the matrix, never directly for it: one OS without a runner (macOS, cancelled) must not block the publication.
-    expect([workflow.jobs['publish']!.needs].flat()).toEqual(['gate']);
+  it('builds, tests and publishes on ubuntu only: no OS matrix, no gate, publish waits for the tests only', () => {
+    const tests = workflow.jobs['build-and-test']!;
+    expect(tests['runs-on']).toBe('ubuntu-latest');
+    expect(tests.strategy).toBeUndefined();
+    expect(workflow.jobs['gate']).toBeUndefined();
+    expect([workflow.jobs['publish']!.needs].flat()).toEqual(['build-and-test']);
+    for (const [name, job] of Object.entries(workflow.jobs)) {
+      expect(job['runs-on'], name).toBe('ubuntu-latest');
+    }
   });
 
-  describe('gate', () => {
-    const gate = workflow.jobs['gate'] as unknown as { needs: string[]; if: string; permissions: Record<string, string>; steps: { uses: string; with: Record<string, string> }[] };
-
-    it('follows the build-and-test matrix even when a leg is cancelled, and applies the shared matrix-gate to it', () => {
-      expect([gate.needs].flat()).toEqual(['build-and-test']);
-      expect(gate.if).toContain('!cancelled()');
-      expect(gate.permissions).toEqual({ actions: 'read' });
-      expect(gate.steps).toHaveLength(1);
-      expect(gate.steps[0]!.uses).toBe('wadeck-app/ci-templates/.github/actions/matrix-gate@main');
-      expect(gate.steps[0]!.with).toEqual({ job: 'build-and-test' });
-    });
+  it('hands the published version to cross-os.yml in an artifact (a workflow_run cannot read job outputs)', () => {
+    const job = workflow.jobs['publish-version']!;
+    expect([job.needs].flat()).toEqual(['publish']);
+    expect(job.steps.some((s) => s.run?.includes('needs.publish.outputs.version'))).toBe(true);
+    expect(job.steps.find((s) => s.uses?.startsWith('actions/upload-artifact'))!.with).toMatchObject({ name: 'published-version' });
   });
 
   describe('build-and-test', () => {
@@ -109,11 +110,10 @@ describe('publish.yml', () => {
   describe('verify-install', () => {
     const job = workflow.jobs['verify-install']!;
 
-    it('runs after publish only (it is skipped when publish did not run), on the three systems, without cancelling the others', () => {
+    it('runs after publish only (it is skipped when publish did not run), on ubuntu', () => {
       expect([job.needs].flat()).toEqual(['publish']);
-      expect(job.strategy!.matrix.os).toEqual(OS);
-      expect(job.strategy!['fail-fast']).toBe(false);
-      expect(job['runs-on']).toBe('${{ matrix.os }}');
+      expect(job.strategy).toBeUndefined();
+      expect(job['runs-on']).toBe('ubuntu-latest');
     });
 
     it('may only read packages (and the repository, for the scripts)', () => {
@@ -166,5 +166,50 @@ describe('publish.yml', () => {
         expect(existsSync(join(repoRoot, 'node_modules', '@wadeck-app', 'shared-cli', 'ci', 'verify', script)), script).toBe(true);
       }
     });
+  });
+});
+
+describe('cross-os.yml', () => {
+  it('has its own name, apart from the main workflow in the Actions list', () => {
+    expect(crossOs.name).toBe('Cross-OS (advisory)');
+    expect(crossOs.name).not.toBe(workflow.name);
+  });
+
+  it('runs the tests on push and pull request, and the post-publish checks when the main workflow completes', () => {
+    expect(Object.keys(crossOs.on).sort()).toEqual(['pull_request', 'push', 'workflow_run']);
+    expect(crossOs.on['workflow_run']).toEqual({ workflows: [workflow.name], types: ['completed'] });
+  });
+
+  it('never publishes: read-only token, no publish step, nothing in the main workflow needs it', () => {
+    expect(crossOs.permissions).toEqual({ contents: 'read', packages: 'read' });
+    for (const job of Object.values(crossOs.jobs)) {
+      for (const step of job.steps) expect(step.run ?? '').not.toContain('npm publish');
+    }
+    expect(JSON.stringify(workflow.jobs)).not.toContain('cross-os');
+  });
+
+  it('runs the tests on Windows and macOS, as the main workflow did before the split', () => {
+    const job = crossOs.jobs['tests']!;
+    expect(job.strategy!.matrix.os).toEqual(ADVISORY_OS);
+    expect(job.strategy!['fail-fast']).toBe(false);
+    expect(job.if).toBe("github.event_name != 'workflow_run'");
+    const commands = job.steps.map((s) => s.run ?? '');
+    for (const c of ['npm run build', 'npm run check']) expect(commands).toContain(c);
+    expect(commands.some((c) => c.includes('npm test 2>&1 | tee'))).toBe(true);
+  });
+
+  it('verifies the install and the update of the version just published on Windows and macOS, only after a successful publication run', () => {
+    const job = crossOs.jobs['verify-install']!;
+    expect(job.strategy!.matrix.os).toEqual(ADVISORY_OS);
+    expect(job.strategy!['fail-fast']).toBe(false);
+    expect(job.if).toContain("github.event_name == 'workflow_run'");
+    expect(job.if).toContain("conclusion == 'success'");
+    expect(job.if).toContain("event != 'pull_request'");
+    expect(job.env).toMatchObject({ VERIFY_PACKAGE: '@wadeck-app/project-cli', VERIFY_BIN: 'project' });
+    const download = job.steps.find((s) => s.uses?.startsWith('actions/download-artifact'))!;
+    expect(download.with).toMatchObject({ name: 'published-version', 'run-id': '${{ github.event.workflow_run.id }}' });
+    const commands = job.steps.map((s) => s.run ?? '');
+    expect(commands.some((c) => c.includes('verify-install.sh'))).toBe(true);
+    expect(commands.some((c) => c.includes('verify-update.sh'))).toBe(true);
   });
 });

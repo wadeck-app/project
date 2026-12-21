@@ -1,0 +1,120 @@
+name: Cross-OS (advisory)
+
+# Windows and macOS checks, apart from the main workflow ("CI / Publish"): a failure or a missing runner here never stops a publication.
+# - push / pull_request: build and tests on Windows and macOS.
+# - workflow_run of the main workflow: install and update checks of the version it just published, on Windows and macOS.
+on:
+    push:
+        branches: [main]
+    pull_request:
+    workflow_run:
+        workflows: ['CI / Publish']
+        types: [completed]
+
+permissions:
+    contents: read
+    packages: read
+
+jobs:
+    tests:
+        if: github.event_name != 'workflow_run'
+        strategy:
+            fail-fast: false
+            matrix:
+                os: [windows-latest, macos-latest]
+        runs-on: ${{ matrix.os }}
+        steps:
+            - uses: actions/checkout@v5
+
+            - uses: actions/setup-node@v5
+              with:
+                  node-version: '24'
+                  registry-url: 'https://npm.pkg.github.com'
+                  scope: '@wadeck-app'
+
+            - name: Install dependencies
+              run: npm ci
+              env:
+                  NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Build TypeScript
+              run: npm run build
+
+            - name: Check the app-core module
+              run: npm run check
+
+            # The log is kept to put its end in an annotation: the job logs are not readable without admin rights
+            - name: Run tests
+              shell: bash
+              run: |
+                  set -o pipefail
+                  npm test 2>&1 | tee "${{ runner.temp }}/tests.log"
+
+            - name: Annotate the failure of the tests
+              if: failure()
+              shell: bash
+              run: node node_modules/@wadeck-app/shared-cli/ci/verify/annotate-failure.mjs "tests (${{ matrix.os }})" "${{ runner.temp }}/tests.log"
+
+    # Only after a publication: the main workflow succeeded on a push or a manual run (the version artifact exists)
+    verify-install:
+        if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request'
+        strategy:
+            fail-fast: false
+            matrix:
+                os: [windows-latest, macos-latest]
+        runs-on: ${{ matrix.os }}
+        permissions:
+            contents: read
+            packages: read
+            actions: read
+        defaults:
+            run:
+                shell: bash
+        env:
+            NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            VERIFY_PACKAGE: '@wadeck-app/project-cli'
+            VERIFY_BIN: project
+            VERIFY_HOOKS: ${{ github.workspace }}/packages/project-cli/ci/verify-hooks.sh
+        steps:
+            - uses: actions/checkout@v5
+              with:
+                  ref: ${{ github.event.workflow_run.head_sha }}
+
+            - uses: actions/setup-node@v5
+              with:
+                  node-version: '24'
+                  registry-url: 'https://npm.pkg.github.com'
+                  scope: '@wadeck-app'
+
+            # Only for the shared scripts of shared-cli
+            - name: Install dependencies
+              run: npm ci --ignore-scripts
+
+            - name: Read the published version
+              uses: actions/download-artifact@v4
+              with:
+                  name: published-version
+                  run-id: ${{ github.event.workflow_run.id }}
+                  github-token: ${{ secrets.GITHUB_TOKEN }}
+                  path: ${{ runner.temp }}/published-version
+
+            - name: Install the published version and check it works (install, --version, self-check, smoke test, app-module)
+              run: |
+                  set -o pipefail
+                  version="$(cat "${{ runner.temp }}/published-version/published-version.txt")"
+                  echo "published version: $version"
+                  bash node_modules/@wadeck-app/shared-cli/ci/verify/verify-install.sh "$version" 2>&1 | tee "${{ runner.temp }}/verify-install.log"
+
+            - name: Annotate the failure of the install check
+              if: failure()
+              run: node node_modules/@wadeck-app/shared-cli/ci/verify/annotate-failure.mjs "verify-install (${{ matrix.os }})" "${{ runner.temp }}/verify-install.log"
+
+            - name: Update from the previous published version, roll back, update again
+              run: |
+                  set -o pipefail
+                  version="$(cat "${{ runner.temp }}/published-version/published-version.txt")"
+                  bash node_modules/@wadeck-app/shared-cli/ci/verify/verify-update.sh "$version" 2>&1 | tee "${{ runner.temp }}/verify-update.log"
+
+            - name: Annotate the failure of the update check
+              if: failure()
+              run: node node_modules/@wadeck-app/shared-cli/ci/verify/annotate-failure.mjs "verify-update (${{ matrix.os }})" "${{ runner.temp }}/verify-update.log"

@@ -20,13 +20,9 @@ permissions:
     packages: write
 
 jobs:
-    # The SDK and the CLI run on every developer machine: build and test both on all three OS
+    # Ubuntu only: this workflow decides the publication. Windows and macOS run in cross-os.yml (advisory, never blocks a publish).
     build-and-test:
-        strategy:
-            fail-fast: false
-            matrix:
-                os: [ubuntu-latest, windows-latest, macos-latest]
-        runs-on: ${{ matrix.os }}
+        runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v5
 
@@ -58,23 +54,10 @@ jobs:
             - name: Annotate the failure of the tests
               if: failure()
               shell: bash
-              run: node node_modules/@wadeck-app/shared-cli/ci/verify/annotate-failure.mjs "tests (${{ matrix.os }})" "${{ runner.temp }}/tests.log"
-
-    # One OS without a runner (typically macOS: the job never starts and ends cancelled) must not block the publication: at least one leg passes and none fails.
-    # A real failure of any leg still fails the CI. The rule is the shared action of ci-templates (matrix-gate); the job name is the one of the Actions UI.
-    gate:
-        needs: [build-and-test]
-        if: ${{ !cancelled() }}
-        runs-on: ubuntu-latest
-        permissions:
-            actions: read
-        steps:
-            - uses: wadeck-app/ci-templates/.github/actions/matrix-gate@main
-              with:
-                  job: build-and-test
+              run: node node_modules/@wadeck-app/shared-cli/ci/verify/annotate-failure.mjs "tests (ubuntu-latest)" "${{ runner.temp }}/tests.log"
 
     publish:
-        needs: [gate]
+        needs: [build-and-test]
         if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
         runs-on: ubuntu-latest
         # The version that was published: verify-install installs exactly this one
@@ -168,15 +151,23 @@ jobs:
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-    # What was just published is installed from the registry on the three systems, in an isolated temp environment (npm prefix, config folder, home).
+    # The version that was published, for cross-os.yml (a workflow_run cannot read the outputs of the jobs)
+    publish-version:
+        needs: [publish]
+        runs-on: ubuntu-latest
+        steps:
+            - run: echo -n "${{ needs.publish.outputs.version }}" > published-version.txt
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: published-version
+                  path: published-version.txt
+                  if-no-files-found: error
+
+    # What was just published is installed from the registry on ubuntu, in an isolated temp environment (npm prefix, config folder, home); Windows and macOS do it in cross-os.yml.
     # Skipped when publish did not run. The scripts are the shared ones of shared-cli (ci/verify, see its README): the project only brings its hooks.
     verify-install:
         needs: [publish]
-        strategy:
-            fail-fast: false
-            matrix:
-                os: [ubuntu-latest, windows-latest, macos-latest]
-        runs-on: ${{ matrix.os }}
+        runs-on: ubuntu-latest
         permissions:
             contents: read
             packages: read
@@ -208,7 +199,7 @@ jobs:
 
             - name: Annotate the failure of the install check
               if: failure()
-              run: node node_modules/@wadeck-app/shared-cli/ci/verify/annotate-failure.mjs "verify-install (${{ matrix.os }})" "${{ runner.temp }}/verify-install.log"
+              run: node node_modules/@wadeck-app/shared-cli/ci/verify/annotate-failure.mjs "verify-install (ubuntu-latest)" "${{ runner.temp }}/verify-install.log"
 
             - name: Update from the previous published version, roll back, update again
               run: |
@@ -217,4 +208,4 @@ jobs:
 
             - name: Annotate the failure of the update check
               if: failure()
-              run: node node_modules/@wadeck-app/shared-cli/ci/verify/annotate-failure.mjs "verify-update (${{ matrix.os }})" "${{ runner.temp }}/verify-update.log"
+              run: node node_modules/@wadeck-app/shared-cli/ci/verify/annotate-failure.mjs "verify-update (ubuntu-latest)" "${{ runner.temp }}/verify-update.log"
