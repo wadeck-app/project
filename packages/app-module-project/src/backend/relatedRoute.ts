@@ -6,6 +6,7 @@ import { NegativeCache, collectRelated } from './related.js';
 import { findLive } from './readRoutes.js';
 import { refOf } from './request.js';
 import { type RouteKit, ok } from './routeKit.js';
+import type { RelatedResponse } from './responses.js';
 
 // Shared by all requests: a module that has nothing for a project is not asked again for a minute.
 const negativeCache = new NegativeCache();
@@ -76,6 +77,6 @@ export function registerRelatedRoute(kit: RouteKit): void {
         }),
       ),
       ...(all.length === 0 ? { emptyText: EMPTY_TEXT } : {}),
-    });
+    } satisfies RelatedResponse);
   });
 }

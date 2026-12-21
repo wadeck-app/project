@@ -15,6 +15,7 @@ import { RequestError } from './httpError.js';
 import { detailForms, detailOptions, parentChoices } from './options.js';
 import { deletedRow, detailOf, projectRow, treeRows } from './present.js';
 import { queryList, queryValue, refOf } from './request.js';
+import type { DeletedResponse, DetailResponse, ProjectsResponse, TreeResponse } from './responses.js';
 import { type RouteKit, ok } from './routeKit.js';
 
 const EMPTY_TEXT = "No project is registered yet. Add one with the form below, or with 'project add' in a terminal.";
@@ -55,19 +56,19 @@ export function registerReadRoutes(kit: RouteKit): void {
       projects: [...shown].sort(compareProjectsByImportance).map((p) => projectRow(p, registry)),
       parentOptions: parentChoices(registry.projects),
       ...(registry.projects.length === 0 ? { emptyText: EMPTY_TEXT } : {}),
-    });
+    } satisfies ProjectsResponse);
   });
 
   kit.route('GET', '/projects/:ref', async (req) => {
     const registryDir = defaultRegistryDir(process.env);
     const registry = loadRegistry(registryDir);
     const project = findLive(registryDir, registry, refOf(req));
-    return ok({ project: detailOf(registryDir, registry, project), options: detailOptions(registry, project), forms: detailForms(project) });
+    return ok({ project: detailOf(registryDir, registry, project), options: detailOptions(registry, project), forms: detailForms(project) } satisfies DetailResponse);
   });
 
   kit.route('GET', '/tree', async () => {
     const { rows, warnings } = treeRows(loadRegistry(defaultRegistryDir(process.env)));
-    return ok({ rows, warnings, warningsText: warnings.join(' '), ...(rows.length === 0 ? { emptyText: EMPTY_TEXT } : {}) });
+    return ok({ rows, warnings, warningsText: warnings.join(' '), ...(rows.length === 0 ? { emptyText: EMPTY_TEXT } : {}) } satisfies TreeResponse);
   });
 
   // For a consumer that only sorts or filters (task, board): the order of THE importance rule, with the favorite and the priority, nothing else of the registry.
@@ -85,6 +86,6 @@ export function registerReadRoutes(kit: RouteKit): void {
       projects: deleted.map((entry) => deletedRow(entry, deleted, live)),
       options: deleted.map((entry) => ({ value: entry.id, label: `${entry.name} (${entry.id})` })),
       ...(deleted.length === 0 ? { emptyText: 'The trash is empty.' } : {}),
-    });
+    } satisfies DeletedResponse);
   });
 }
