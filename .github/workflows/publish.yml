@@ -60,8 +60,21 @@ jobs:
               shell: bash
               run: node node_modules/@wadeck-app/shared-cli/ci/verify/annotate-failure.mjs "tests (${{ matrix.os }})" "${{ runner.temp }}/tests.log"
 
-    publish:
+    # One OS without a runner (typically macOS: the job never starts and ends cancelled) must not block the publication: at least one leg passes and none fails.
+    # A real failure of any leg still fails the CI. The rule is the shared action of ci-templates (matrix-gate); the job name is the one of the Actions UI.
+    gate:
         needs: [build-and-test]
+        if: ${{ !cancelled() }}
+        runs-on: ubuntu-latest
+        permissions:
+            actions: read
+        steps:
+            - uses: wadeck-app/ci-templates/.github/actions/matrix-gate@main
+              with:
+                  job: build-and-test
+
+    publish:
+        needs: [gate]
         if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
         runs-on: ubuntu-latest
         # The version that was published: verify-install installs exactly this one

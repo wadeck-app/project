@@ -33,7 +33,21 @@ const OS = ['ubuntu-latest', 'windows-latest', 'macos-latest'];
 describe('publish.yml', () => {
   it('still builds and tests on the three systems before publishing', () => {
     expect(workflow.jobs['build-and-test']!.strategy!.matrix.os).toEqual(OS);
-    expect([workflow.jobs['publish']!.needs].flat()).toContain('build-and-test');
+    // Publish waits for the gate of the matrix, never directly for it: one OS without a runner (macOS, cancelled) must not block the publication.
+    expect([workflow.jobs['publish']!.needs].flat()).toEqual(['gate']);
+  });
+
+  describe('gate', () => {
+    const gate = workflow.jobs['gate'] as unknown as { needs: string[]; if: string; permissions: Record<string, string>; steps: { uses: string; with: Record<string, string> }[] };
+
+    it('follows the build-and-test matrix even when a leg is cancelled, and applies the shared matrix-gate to it', () => {
+      expect([gate.needs].flat()).toEqual(['build-and-test']);
+      expect(gate.if).toContain('!cancelled()');
+      expect(gate.permissions).toEqual({ actions: 'read' });
+      expect(gate.steps).toHaveLength(1);
+      expect(gate.steps[0]!.uses).toBe('wadeck-app/ci-templates/.github/actions/matrix-gate@main');
+      expect(gate.steps[0]!.with).toEqual({ job: 'build-and-test' });
+    });
   });
 
   describe('build-and-test', () => {
