@@ -1,4 +1,4 @@
-import { loadDeleted, loadRegistry } from './registryIo.js';
+import { loadDeleted, loadRegistry } from './registry/registryIo.js';
 import type { Project } from './types.js';
 
 /**

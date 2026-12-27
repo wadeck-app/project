@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { AtomicWriteError, HasChildrenError, ProjectNotFoundError } from './errors.js';
 import { addProject } from './projectMutations.js';
-import { deletedFilePath, loadDeleted, loadRegistry, registryFilePath } from './registryIo.js';
+import { deletedFilePath, loadDeleted, loadRegistry, registryFilePath } from './registry/registryIo.js';
 import { removeProject } from './removal.js';
 import { type Workspace, makeWorkspace } from './testHelpers.js';
 

@@ -1,4 +1,4 @@
-import { ConfigSchemaError } from './errors.js';
+import { ConfigSchemaError } from '../errors.js';
 
 export type ConfigScope = 'global' | 'local' | 'inherit';
 export type MergeStrategy = 'replace' | 'deep' | 'append';

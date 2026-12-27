@@ -1,15 +1,15 @@
 import { existsSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { ProjectFolderInUseError, SlugFolderExistsError, SlugRenameFailedError } from './errors.js';
-import { withRegistryLock } from './lock.js';
+import { withRegistryLock } from './registry/lock.js';
 import { describeProject } from './projects.js';
 import { resolveReference } from './references.js';
-import { loadRegistry, registryFilePath, saveRegistry } from './registryIo.js';
+import { loadRegistry, registryFilePath, saveRegistry } from './registry/registryIo.js';
 import { validateSlug } from './slug.js';
-import { resolveProjectDir } from './toolDirs.js';
+import { resolveProjectDir } from './registry/toolDirs.js';
 import type { Project } from './types.js';
-import type { MutationOptions } from './update.js';
-import { validateRegistry } from './validate.js';
+import type { MutationOptions } from './registry/update.js';
+import { validateRegistry } from './registry/validate.js';
 
 export interface RenameSlugOptions extends MutationOptions {
   /** Test seam: replaces fs.renameSync for the forward move (the rollback always uses the real one). */

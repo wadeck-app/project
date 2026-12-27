@@ -5,8 +5,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { significantStderr } from './testHelpers.js';
-import { loadRegistry } from './registryIo.js';
-import { validateRegistry } from './validate.js';
+import { loadRegistry } from './registry/registryIo.js';
+import { validateRegistry } from './registry/validate.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const builtEntry = join(here, '..', 'dist', 'esm', 'index.js');

@@ -3,7 +3,7 @@ import { assertPathFree } from './pathOwnership.js';
 import { assertDirectory, normalizePath, pathKey, toNativePath } from './paths.js';
 import { resolveReference } from './references.js';
 import type { Project, ProjectPath } from './types.js';
-import { type MutationOptions, updateRegistry } from './update.js';
+import { type MutationOptions, updateRegistry } from './registry/update.js';
 import { describeProject } from './projects.js';
 
 function ownPath(project: Project, path: string): ProjectPath {

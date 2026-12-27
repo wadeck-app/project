@@ -2,8 +2,8 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { DanglingParentError, InvalidIdError, InvalidToolError } from './errors.js';
-import { makeProject, makeRegistry } from './testHelpers.js';
+import { DanglingParentError, InvalidIdError, InvalidToolError } from '../errors.js';
+import { makeProject, makeRegistry } from '../testHelpers.js';
 import { defaultRegistryDir } from './registryDir.js';
 import { getConfigLayers, listProjectTools, projectDir, projectToolDir } from './toolDirs.js';
 

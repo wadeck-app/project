@@ -1,7 +1,7 @@
 import { HasChildrenError } from './errors.js';
 import { resolveReference } from './references.js';
 import type { DeletedProject, Project, Registry } from './types.js';
-import { type MutationOptions, updateRegistry } from './update.js';
+import { type MutationOptions, updateRegistry } from './registry/update.js';
 import { describeProject, projectRef } from './projects.js';
 
 /** The project followed by all its descendants, parents before children. */

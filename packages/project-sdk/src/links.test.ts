@@ -10,7 +10,7 @@ import { addProject } from './projectMutations.js';
 import { realPathKey } from './realPath.js';
 import { findProjectForPath, resolveScope } from './resolution.js';
 import { type Workspace, makeProject, makeRegistry, makeWorkspace } from './testHelpers.js';
-import { validateRegistry } from './validate.js';
+import { validateRegistry } from './registry/validate.js';
 
 const isWin = process.platform === 'win32';
 

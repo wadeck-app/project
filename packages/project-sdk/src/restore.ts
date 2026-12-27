@@ -5,9 +5,9 @@ import { findPathOwner } from './pathOwnership.js';
 import { assertDirectory, pathKey, toNativePath } from './paths.js';
 import { describeProject, projectRef } from './projects.js';
 import { suggest } from './references.js';
-import { loadDeleted } from './registryIo.js';
+import { loadDeleted } from './registry/registryIo.js';
 import type { DeletedProject, Project, Registry } from './types.js';
-import { type MutationOptions, updateRegistry } from './update.js';
+import { type MutationOptions, updateRegistry } from './registry/update.js';
 
 function notFound(candidates: DeletedProject[], original: string, wanted: string): ProjectNotFoundError {
   const found = suggest({ schemaVersion: 1, projects: candidates }, wanted);

@@ -5,10 +5,10 @@ import { assertPathFree } from './pathOwnership.js';
 import { assertDirectory, pathKey } from './paths.js';
 import { MAX_PROJECT_LABELS, assertLabelCount, normalizeLabelSet } from './projectLabels.js';
 import { resolveReference } from './references.js';
-import { loadDeleted } from './registryIo.js';
+import { loadDeleted } from './registry/registryIo.js';
 import type { Project } from './types.js';
 import { slugify, validateSlug } from './slug.js';
-import { type MutationOptions, updateRegistry } from './update.js';
+import { type MutationOptions, updateRegistry } from './registry/update.js';
 import { describeProject } from './projects.js';
 
 export interface AddProjectInput {

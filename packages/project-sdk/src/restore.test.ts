@@ -5,7 +5,7 @@ import { AmbiguousReferenceError, ProjectNotFoundError, RestoreConflictError } f
 import { addPath } from './pathMutations.js';
 import { addLabels } from './labelMutations.js';
 import { addAlias, addProject, setGit } from './projectMutations.js';
-import { deletedFilePath, loadDeleted, loadRegistry, registryFilePath } from './registryIo.js';
+import { deletedFilePath, loadDeleted, loadRegistry, registryFilePath } from './registry/registryIo.js';
 import { removeProject } from './removal.js';
 import { restoreProject } from './restore.js';
 import { toNativePath } from './paths.js';

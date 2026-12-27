@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { writeFileAtomic } from './atomicWrite.js';
-import { AtomicWriteError, LockLostError } from './errors.js';
+import { AtomicWriteError, LockLostError } from '../errors.js';
 
 describe('writeFileAtomic', () => {
   let dir: string;

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { writeFileAtomic } from './atomicWrite.js';
-import { LockLostError, LockTimeoutError } from './errors.js';
+import { LockLostError, LockTimeoutError } from '../errors.js';
 import { type LockWaitInfo, lockFilePath, withRegistryLock } from './lock.js';
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));

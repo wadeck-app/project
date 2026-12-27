@@ -1,7 +1,7 @@
 export * from './errors.js';
 export type { DeletedProject, DeletedRegistry, Project, ProjectPath, ProjectRemote, Registry } from './types.js';
 
-export { defaultRegistryDir } from './registryDir.js';
+export { defaultRegistryDir } from './registry/registryDir.js';
 export { generateId, isIdLike } from './ids.js';
 export { type LabelKind, deriveName, normalizeLabel } from './labels.js';
 export { describeProject, isVirtual, mainPath } from './projects.js';
@@ -21,12 +21,12 @@ export { findProjectIncludingDeleted } from './deletedLookup.js';
 export { addLabels, removeLabels } from './labelMutations.js';
 export { assertDirectory, isSameOrInside, normalizePath, pathKey, toNativePath } from './paths.js';
 
-export { writeFileAtomic, type AtomicWriteOptions } from './atomicWrite.js';
-export { type LockHandle, type LockOptions, type LockWaitInfo, lockFilePath, withRegistryLock } from './lock.js';
+export { writeFileAtomic, type AtomicWriteOptions } from './registry/atomicWrite.js';
+export { type LockHandle, type LockOptions, type LockWaitInfo, lockFilePath, withRegistryLock } from './registry/lock.js';
 
-export { REGISTRY_SCHEMA_VERSION, deletedFilePath, loadDeleted, loadRegistry, registryFilePath } from './registryIo.js';
-export { type ValidateOptions, validateRegistry } from './validate.js';
-export type { MutationOptions } from './update.js';
+export { REGISTRY_SCHEMA_VERSION, deletedFilePath, loadDeleted, loadRegistry, registryFilePath } from './registry/registryIo.js';
+export { type ValidateOptions, validateRegistry } from './registry/validate.js';
+export type { MutationOptions } from './registry/update.js';
 export { type AddProjectInput, addAlias, addProject, removeAlias, renameProject, setGit, setParent } from './projectMutations.js';
 export { type RenameSlugOptions, type RenameSlugResult, renameSlug } from './projectSlug.js';
 export { MAX_SLUG_LENGTH, slugify, validateSlug } from './slug.js';
@@ -54,7 +54,7 @@ export {
 } from './resolution.js';
 
 export { getAncestors, getChain, getChildren, getDescendants } from './chain.js';
-export { type ConfigLayer, type ProjectToolFolder, type ToolDirKind, getConfigLayers, listProjectTools, projectDir, projectToolDir } from './toolDirs.js';
+export { type ConfigLayer, type ProjectToolFolder, type ToolDirKind, getConfigLayers, listProjectTools, projectDir, projectToolDir } from './registry/toolDirs.js';
 export {
   type ConfigScope,
   type ConfigSchema,
@@ -64,5 +64,5 @@ export {
   type NamedLayer,
   mergeLayers,
   validateLayer,
-} from './config.js';
+} from './registry/config.js';
 export { type RelatedItem, type RelatedPanel, assertRelatedResponse, buildRelatedResponse, isModuleUrl, parseRelatedResponse } from './related.js';

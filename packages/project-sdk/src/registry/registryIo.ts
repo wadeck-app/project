@@ -1,11 +1,11 @@
-import { remoteProblem } from './remoteCheck.js';
+import { remoteProblem } from '../remoteCheck.js';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { writeFileAtomic } from './atomicWrite.js';
-import { RegistryCorruptError, UnsupportedSchemaVersionError } from './errors.js';
+import { RegistryCorruptError, UnsupportedSchemaVersionError } from '../errors.js';
 import type { LockHandle } from './lock.js';
-import { PROJECT_PRIORITIES, isProjectPriority } from './projectPriority.js';
-import type { DeletedProject, DeletedRegistry, Project, Registry } from './types.js';
+import { PROJECT_PRIORITIES, isProjectPriority } from '../projectPriority.js';
+import type { DeletedProject, DeletedRegistry, Project, Registry } from '../types.js';
 
 /** The only schemaVersion of registry.json and deleted_projects.json this version reads and writes. */
 export const REGISTRY_SCHEMA_VERSION = 1;

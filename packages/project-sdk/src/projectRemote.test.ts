@@ -3,9 +3,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { InvalidRemoteError, RegistryCorruptError, RegistryInvalidError } from './errors.js';
 import { addProject, renameProject } from './projectMutations.js';
 import { remoteOf, setRemote } from './projectRemote.js';
-import { loadRegistry, registryFilePath } from './registryIo.js';
+import { loadRegistry, registryFilePath } from './registry/registryIo.js';
 import { type Workspace, makeProject, makeWorkspace } from './testHelpers.js';
-import { validateRegistry } from './validate.js';
+import { validateRegistry } from './registry/validate.js';
 
 const UUID = '3f2b8c1e-5d4a-4e7b-9a10-0c6d2f8e1a77';
 

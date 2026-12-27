@@ -2,7 +2,7 @@ import { InvalidRemoteError } from './errors.js';
 import { REMOTE_ID_RULE, remoteOf, remoteProblem } from './remoteCheck.js';
 import { resolveReference } from './references.js';
 import type { Project, ProjectRemote } from './types.js';
-import { type MutationOptions, updateRegistry } from './update.js';
+import { type MutationOptions, updateRegistry } from './registry/update.js';
 
 // The pure part (rules, reading) lives in remoteCheck.ts so that reading the registry can use it without importing the write path.
 export { REMOTE_ID_RULE, remoteOf, remoteProblem };

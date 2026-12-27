@@ -5,7 +5,7 @@ import { assertDirectory, normalizePath, toNativePath } from './paths.js';
 import { addProject } from './projectMutations.js';
 import { resolveScope } from './resolution.js';
 import { type Workspace, makeProject, makeRegistry, makeWorkspace } from './testHelpers.js';
-import { validateRegistry } from './validate.js';
+import { validateRegistry } from './registry/validate.js';
 
 const isWin = process.platform === 'win32';
 

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { InvalidPathError, MainPathError, PathOwnedError } from './errors.js';
 import { addPath, movePath, removePath, setMain } from './pathMutations.js';
 import { addProject } from './projectMutations.js';
-import { loadRegistry } from './registryIo.js';
+import { loadRegistry } from './registry/registryIo.js';
 import { type Workspace, makeWorkspace } from './testHelpers.js';
 
 describe('path mutations', () => {

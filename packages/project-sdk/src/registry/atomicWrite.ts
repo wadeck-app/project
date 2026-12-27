@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { closeSync, fsyncSync, openSync, renameSync, unlinkSync, writeSync } from 'node:fs';
-import { AtomicWriteError } from './errors.js';
+import { AtomicWriteError } from '../errors.js';
 
 const RENAME_ATTEMPTS = 10;
 const RENAME_BACKOFF_MS = 20;

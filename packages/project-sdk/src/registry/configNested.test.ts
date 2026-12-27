@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type ConfigSchema, mergeLayers, validateLayer } from './config.js';
-import { ConfigSchemaError } from './errors.js';
+import { ConfigSchemaError } from '../errors.js';
 
 const schema: ConfigSchema = {
   sections: {

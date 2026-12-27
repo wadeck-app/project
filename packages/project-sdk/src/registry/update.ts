@@ -1,6 +1,6 @@
 import { type LockOptions, withRegistryLock } from './lock.js';
 import { loadDeleted, loadRegistry, saveDeleted, saveRegistry } from './registryIo.js';
-import type { DeletedProject, Registry } from './types.js';
+import type { DeletedProject, Registry } from '../types.js';
 import { validateRegistry } from './validate.js';
 
 export interface MutationOptions {

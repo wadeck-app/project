@@ -2,10 +2,10 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { RegistryCorruptError, UnsupportedSchemaVersionError } from './errors.js';
+import { RegistryCorruptError, UnsupportedSchemaVersionError } from '../errors.js';
 import { withRegistryLock } from './lock.js';
 import { REGISTRY_SCHEMA_VERSION, deletedFilePath, loadDeleted, loadRegistry, registryFilePath, saveDeleted, saveRegistry } from './registryIo.js';
-import { makeProject, makeRegistry } from './testHelpers.js';
+import { makeProject, makeRegistry } from '../testHelpers.js';
 
 describe('registry files', () => {
   let dir: string;
