@@ -8,7 +8,7 @@ const registration = vi.hoisted(() => ({
 vi.mock('../app-module/AppCoreRegistration.js', () => registration);
 
 const manifest = vi.hoisted(() => ({ resolveAppModuleManifest: vi.fn() }));
-vi.mock('../app-module/appModuleManifest.js', () => manifest);
+vi.mock('../appModuleManifest.js', () => manifest);
 
 describe('project cli register | unregister', () => {
   let h: Harness;
