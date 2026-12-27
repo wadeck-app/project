@@ -252,6 +252,42 @@ export const detailAnswer: Record<string, unknown> = {
   }
 };
 
+const treeRow = (id: string, name: string, depth: number, parentId: string, extra: { childCount?: number; descendantCount?: number; virtual?: boolean; labels?: string } = {}): Record<string, unknown> => ({
+  id,
+  name,
+  depth,
+  treeLabel: name,
+  parentId,
+  childCount: extra.childCount ?? 0,
+  descendantCount: extra.descendantCount ?? 0,
+  virtual: extra.virtual ?? false,
+  virtualText: extra.virtual === true ? 'virtual' : '',
+  aliasesText: '-',
+  labelsText: extra.labels ?? '-',
+  mainPathText: extra.virtual === true ? '(virtual)' : `C:\\Workspace\\${name}`,
+  href: `/modules/project/projects/${id}`,
+});
+
+// A registry with two roots, three levels and a virtual project.
+export const treeAnswer: Record<string, unknown> = {
+  rows: [
+    treeRow('a0000001', 'platform', 0, '', { childCount: 2, descendantCount: 4, virtual: true }),
+    treeRow('a0000002', 'shop', 1, 'a0000001', { childCount: 2, descendantCount: 2, labels: 'team::blue' }),
+    treeRow('a0000003', 'shop-api', 2, 'a0000002'),
+    treeRow('a0000004', 'shop-web', 2, 'a0000002'),
+    treeRow('a0000005', 'tools', 1, 'a0000001'),
+    treeRow('a0000006', 'standalone', 0, ''),
+  ],
+};
+
+// A hand-edited registry: a parent that does not exist, shown anyway with a warning.
+export const treeWarningAnswer: Record<string, unknown> = {
+  rows: [treeRow('b0000001', 'orphan', 0, 'ffffffff'), treeRow('b0000002', 'standalone', 0, '')],
+  warningsText: 'Project "orphan" points to a parent that does not exist (ffffffff).',
+};
+
+export const treeEmptyAnswer: Record<string, unknown> = { rows: [], emptyText: 'No project yet. Add one with `project add`.' };
+
 export const relatedAnswer: Record<string, unknown> = {
   "projectId": "a1b2c3d4",
   "hasPanels": true,

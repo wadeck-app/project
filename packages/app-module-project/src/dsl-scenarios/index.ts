@@ -1,5 +1,5 @@
 import { defineScenarios } from '@wadeck-app/app-core-sdk/scenarios';
-import { detailAnswer, relatedAnswer } from '../commons/scenarioFixtures.js';
+import { detailAnswer, relatedAnswer, treeAnswer, treeEmptyAnswer, treeWarningAnswer } from '../commons/scenarioFixtures.js';
 
 // Static data for the project tab pages, to judge their layout without waiting for a load (?scenario=<id> on the page).
 const PAGES = ['/projects/:project', '/projects/:project/statistics', '/projects/:project/tasks', '/projects/:project/board', '/projects/:project/flows', '/projects/:project/queue', '/projects/:project/settings'];
@@ -33,7 +33,40 @@ const routes = (detail: () => { body: unknown; delayMs?: number }, delayMs?: num
   ...Object.fromEntries(SLOTS.map((route) => [route, () => ({ body: [], ...(delayMs === undefined ? {} : { delayMs }) })])),
 });
 
+const TREE_PAGES = ['/tree'];
+const TREE = 'GET /api/modules/project/tree';
+
 export default defineScenarios([
+  {
+    id: 'tree-loading',
+    label: 'Tree: first load never ends (frozen)',
+    pages: TREE_PAGES,
+    create: () => ({ routes: { [TREE]: () => ({ body: treeAnswer, delayMs: FOREVER }) } }),
+  },
+  {
+    id: 'tree-loaded',
+    label: 'Tree: three levels, a virtual project, two roots',
+    pages: TREE_PAGES,
+    create: () => ({ routes: { [TREE]: () => ({ body: treeAnswer }) } }),
+  },
+  {
+    id: 'tree-warning',
+    label: 'Tree: a parent that does not exist (warning badge)',
+    pages: TREE_PAGES,
+    create: () => ({ routes: { [TREE]: () => ({ body: treeWarningAnswer }) } }),
+  },
+  {
+    id: 'tree-empty',
+    label: 'Tree: no project',
+    pages: TREE_PAGES,
+    create: () => ({ routes: { [TREE]: () => ({ body: treeEmptyAnswer }) } }),
+  },
+  {
+    id: 'tree-error',
+    label: 'Tree: the registry cannot be read (inline error)',
+    pages: TREE_PAGES,
+    create: () => ({ routes: { [TREE]: () => ({ body: { rows: [], errorText: 'The registry cannot be read: unexpected end of file.' } }) } }),
+  },
   {
     id: 'loading',
     label: 'First load never ends (frozen)',
