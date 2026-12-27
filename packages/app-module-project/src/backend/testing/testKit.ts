@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { ModuleContext } from '@wadeck-app/app-core-sdk';
 import { defaultRegistryDir, normalizePath } from '@wadeck-app/project-sdk';
-import registerProjectRoutes from './index.js';
+import registerProjectRoutes from '../index.js';
 
 export interface Call {
   status: number;

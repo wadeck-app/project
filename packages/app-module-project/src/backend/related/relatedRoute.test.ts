@@ -1,7 +1,7 @@
 import { addProject } from '@wadeck-app/project-sdk';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { fakeAppCore, json } from '../fakeAppCore.js';
-import { type World, makeModule, makeWorld } from '../testKit.js';
+import { fakeAppCore, json } from '../testing/fakeAppCore.js';
+import { type World, makeModule, makeWorld } from '../testing/testKit.js';
 
 let world: World;
 beforeEach(() => {

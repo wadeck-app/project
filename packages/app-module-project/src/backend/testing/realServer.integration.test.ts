@@ -20,7 +20,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
  * The server runs on a fixed free port, not APP_CORE_PORT=0: the module calls its own server back, and needs to know the port.
  */
 
-const packageDir = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const packageDir = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 const fixtureDir = join(packageDir, 'src/backend/__fixtures__/contributor');
 // Guards against a hang, never performance limits: a shared CI runner (Windows especially) can be several times slower than a laptop.
 const SERVER_START_TIMEOUT_MS = 120_000;

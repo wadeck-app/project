@@ -115,3 +115,31 @@ The 60 s memory is in the process, keyed by module id and project id. `GET /proj
 ## Verified and not verified
 
 Tests cover every route, validation, concurrency, restore, label selector, the protection of the write routes, corrupted-registry safety, the view keys against the installed dsl-ui, and a real app-core server with a packaged contributor (slots accepted, `related` through the real server, foreign Host/Origin refused). The pages were also driven in a browser by hand (list, filter, detail, add, rename error, remove with confirmation, restore, contributed widgets); that is not automated.
+
+## Source layout
+
+The app-core module "project": the pages of the shared registry (projects, tree, trash, project tabs). The layout of `src` is fixed by `app-core-cli check`: only the folders below.
+
+- `backend/`: routes under `/api/modules/project/`, entry `backend/index.ts`.
+- `dsl-views/`: the YAML views (pages, project tabs, contributions to other modules).
+- `dsl-scenarios/`: static data to judge the pages without a load.
+- `commons/`: types and fixtures shared by views and scenarios.
+
+### dsl-views
+
+The YAML views of the module, declared in `manifest.json`. Every source answers 200 with `errorText` on failure.
+
+Pages (nav):
+- `projects-page.yaml`: Projects, filters and the add form.
+- `tree-page.yaml`: Tree, the hierarchy of the projects.
+- `deleted-page.yaml`: Trash and restore.
+
+Tabs of the project page (`/projects/:project/...`):
+- `project-page.yaml`: Overview (links, warnings, parent, contributed panels).
+- `project-statistics.yaml`: what each module counts for the project.
+- `project-tasks.yaml`, `project-board.yaml`, `project-flows.yaml`, `project-queue.yaml`: tabs fed by the related contract or a slot of the task, flow and queue modules.
+- `project-settings.yaml`: every change of the registry entry.
+
+Contributions to other modules' slots:
+- `task-project-link.yaml`, `queue-project-link.yaml`: project link in the task and queue headers.
+- `flow-execution-project-link.yaml`, `flow-executions-project-link.yaml`: project link on a flow execution and on the executions list.

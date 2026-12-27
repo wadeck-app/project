@@ -12,7 +12,7 @@ import { type DevServer, PACKAGE_TIMEOUT_MS, SERVER_START_TIMEOUT_MS, freePort, 
  * (`app-core-cli dev`) in a temp config folder, on a free port: never 4850, never the real config folders.
  */
 
-const packageDir = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const packageDir = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 const fixtures = join(packageDir, 'src/backend/__fixtures__/providers');
 const PROVIDERS = ['task', 'queue', 'flow'] as const;
 const SLOTS: Record<(typeof PROVIDERS)[number], string[]> = {

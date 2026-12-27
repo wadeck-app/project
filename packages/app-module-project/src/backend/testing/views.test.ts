@@ -6,7 +6,7 @@ import { load } from 'js-yaml';
 import { describe, expect, it } from 'vitest';
 import { makeModule } from './testKit.js';
 
-const packageDir = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const packageDir = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 const viewsDir = join(packageDir, 'src/dsl-views');
 
 interface Point {

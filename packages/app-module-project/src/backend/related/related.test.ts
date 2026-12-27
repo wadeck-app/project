@@ -1,6 +1,6 @@
 import type { ServerResponse } from 'node:http';
 import { describe, expect, it } from 'vitest';
-import { type Behavior, fakeAppCore, json } from '../fakeAppCore.js';
+import { type Behavior, fakeAppCore, json } from '../testing/fakeAppCore.js';
 import { RequestError } from '../http/httpError.js';
 import { NegativeCache, collectRelated } from './related.js';
 

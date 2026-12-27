@@ -1,5 +1,5 @@
 // Static answers of the project routes, for the scenarios (browser code). Anonymised: a made-up project "shop" in a made-up folder.
-// The keys follow the real presenters (backend/present.ts, relatedRoute.ts): scenarioFixtures.test.ts compares them, so a presenter that changes fails the test here.
+// The keys follow the real presenters (backend/present/present.ts, backend/related/relatedRoute.ts): scenarioFixtures.test.ts compares them, so a presenter that changes fails the test here.
 export const detailAnswer: Record<string, unknown> = {
   "project": {
     "id": "a1b2c3d4",

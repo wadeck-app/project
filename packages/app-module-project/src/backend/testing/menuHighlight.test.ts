@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { PROJECT_MODULE_ID, PROJECT_PAGE_PATHS } from '@wadeck-app/project-sdk';
 import { describe, expect, it } from 'vitest';
 
-const packageDir = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const packageDir = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 
 interface Point {
   kind: string;
