@@ -1,6 +1,6 @@
 import { InvalidRemoteError } from './errors.js';
 import { REMOTE_ID_RULE, remoteOf, remoteProblem } from './remoteCheck.js';
-import { resolveReference } from './references.js';
+import { resolveReference } from './identity/references.js';
 import type { Project, ProjectRemote } from './types.js';
 import { type MutationOptions, updateRegistry } from './registry/update.js';
 

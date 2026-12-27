@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { AmbiguousReferenceError, InvalidQualifiedIdError, ProjectNotFoundError } from './errors.js';
+import { AmbiguousReferenceError, InvalidQualifiedIdError, ProjectNotFoundError } from '../errors.js';
 import { formatQualifiedId, parseQualifiedId, resolveQualifiedId } from './qualifiedId.js';
-import { makeProject, makeRegistry } from './testHelpers.js';
+import { makeProject, makeRegistry } from '../testHelpers.js';
 
 describe('formatQualifiedId', () => {
   it('is <project>/<id>', () => {

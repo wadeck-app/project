@@ -1,6 +1,6 @@
 import { InvalidPriorityError } from './errors.js';
 import { PROJECT_PRIORITIES, type ProjectPriority, compareProjectsByImportance, isProjectPriority, priorityOf } from './projectPriority.js';
-import { resolveReference } from './references.js';
+import { resolveReference } from './identity/references.js';
 import type { Project } from './types.js';
 import { type MutationOptions, updateRegistry } from './registry/update.js';
 

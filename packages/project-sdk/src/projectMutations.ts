@@ -1,13 +1,13 @@
 import { InvalidLabelError } from './errors.js';
-import { generateId } from './ids.js';
+import { generateId } from './identity/ids.js';
 import { assertLabelsFree, normalizeLabel } from './labels.js';
 import { assertPathFree } from './paths/pathOwnership.js';
 import { assertDirectory, pathKey } from './paths/paths.js';
 import { MAX_PROJECT_LABELS, assertLabelCount, normalizeLabelSet } from './projectLabels.js';
-import { resolveReference } from './references.js';
+import { resolveReference } from './identity/references.js';
 import { loadDeleted } from './registry/registryIo.js';
 import type { Project } from './types.js';
-import { slugify, validateSlug } from './slug.js';
+import { slugify, validateSlug } from './identity/slug.js';
 import { type MutationOptions, updateRegistry } from './registry/update.js';
 import { describeProject } from './projects.js';
 

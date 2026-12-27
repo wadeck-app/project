@@ -1,5 +1,5 @@
 import { HasChildrenError } from './errors.js';
-import { resolveReference } from './references.js';
+import { resolveReference } from './identity/references.js';
 import type { DeletedProject, Project, Registry } from './types.js';
 import { type MutationOptions, updateRegistry } from './registry/update.js';
 import { describeProject, projectRef } from './projects.js';

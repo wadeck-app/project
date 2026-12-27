@@ -8,7 +8,7 @@ import { addPath } from './pathMutations.js';
 import { normalizePath, pathKey } from './paths.js';
 import { addProject } from '../projectMutations.js';
 import { realPathKey } from './realPath.js';
-import { findProjectForPath, resolveScope } from '../resolution.js';
+import { findProjectForPath, resolveScope } from '../identity/resolution.js';
 import { type Workspace, makeProject, makeRegistry, makeWorkspace } from '../testHelpers.js';
 import { validateRegistry } from '../registry/validate.js';
 

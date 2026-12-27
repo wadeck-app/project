@@ -1,13 +1,13 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { InvalidKeyError, KeyTakenError, RegistryInvalidError, RestoreConflictError } from './errors.js';
+import { InvalidKeyError, KeyTakenError, RegistryInvalidError, RestoreConflictError } from '../errors.js';
 import { MAX_KEY_LENGTH, MIN_KEY_LENGTH, findProjectByKey, setKey, validateKey } from './projectKey.js';
-import { addProject } from './projectMutations.js';
-import { loadRegistry, registryFilePath } from './registry/registryIo.js';
-import { removeProject } from './removal.js';
-import { restoreProject } from './restore.js';
-import { type Workspace, makeWorkspace } from './testHelpers.js';
-import { validateRegistry } from './registry/validate.js';
+import { addProject } from '../projectMutations.js';
+import { loadRegistry, registryFilePath } from '../registry/registryIo.js';
+import { removeProject } from '../removal.js';
+import { restoreProject } from '../restore.js';
+import { type Workspace, makeWorkspace } from '../testHelpers.js';
+import { validateRegistry } from '../registry/validate.js';
 
 describe('project key (Jira-style, e.g. TASK)', () => {
   let ws: Workspace;

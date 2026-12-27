@@ -1,8 +1,8 @@
-import { InvalidKeyError, KeyTakenError } from './errors.js';
-import { describeProject, projectRef } from './projects.js';
+import { InvalidKeyError, KeyTakenError } from '../errors.js';
+import { describeProject, projectRef } from '../projects.js';
 import { resolveReference } from './references.js';
-import type { Project, Registry } from './types.js';
-import { type MutationOptions, updateRegistry } from './registry/update.js';
+import type { Project, Registry } from '../types.js';
+import { type MutationOptions, updateRegistry } from '../registry/update.js';
 
 export const MIN_KEY_LENGTH = 2;
 export const MAX_KEY_LENGTH = 10;

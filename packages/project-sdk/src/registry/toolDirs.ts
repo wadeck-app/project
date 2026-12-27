@@ -1,10 +1,10 @@
 import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { getChain } from '../chain.js';
+import { getChain } from '../identity/chain.js';
 import { InvalidIdError, InvalidToolError, ProjectDirAmbiguousError } from '../errors.js';
-import { isIdLike } from '../ids.js';
+import { isIdLike } from '../identity/ids.js';
 import { loadRegistry } from './registryIo.js';
-import { slugify } from '../slug.js';
+import { slugify } from '../identity/slug.js';
 import type { Project, Registry } from '../types.js';
 
 export type ToolDirKind = 'config' | 'data' | 'cache' | 'logs';

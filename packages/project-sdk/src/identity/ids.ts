@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { ProjectError } from './errors.js';
+import { ProjectError } from '../errors.js';
 
 const ID_PATTERN = /^[0-9a-f]{8}$/;
 const MAX_ATTEMPTS = 100;

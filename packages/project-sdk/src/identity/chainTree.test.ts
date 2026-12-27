@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { getAncestors, getChildren, getDescendants } from './chain.js';
-import { DanglingParentError, ParentCycleError } from './errors.js';
-import { addProject } from './projectMutations.js';
-import { loadRegistry } from './registry/registryIo.js';
-import { removeProject } from './removal.js';
-import { type Workspace, makeProject, makeRegistry, makeWorkspace } from './testHelpers.js';
+import { DanglingParentError, ParentCycleError } from '../errors.js';
+import { addProject } from '../projectMutations.js';
+import { loadRegistry } from '../registry/registryIo.js';
+import { removeProject } from '../removal.js';
+import { type Workspace, makeProject, makeRegistry, makeWorkspace } from '../testHelpers.js';
 
 // root (virtual) -> a -> a1 -> a1x ; root -> b ; other (no relation)
 const root = makeProject(1, { name: 'root' });

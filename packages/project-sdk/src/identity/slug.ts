@@ -1,4 +1,4 @@
-import { InvalidSlugError } from './errors.js';
+import { InvalidSlugError } from '../errors.js';
 
 export const MAX_SLUG_LENGTH = 20;
 const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;

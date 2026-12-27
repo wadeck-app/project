@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { AmbiguousReferenceError, ProjectNotFoundError } from './errors.js';
+import { AmbiguousReferenceError, ProjectNotFoundError } from '../errors.js';
 import { levenshtein, resolveReference } from './references.js';
-import { makeProject, makeRegistry } from './testHelpers.js';
+import { makeProject, makeRegistry } from '../testHelpers.js';
 
 describe('levenshtein', () => {
   it.each([

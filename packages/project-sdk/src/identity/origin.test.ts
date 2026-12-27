@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { buildOrigin, formatOrigin } from './origin.js';
-import { toNativePath } from './paths/paths.js';
+import { toNativePath } from '../paths/paths.js';
 import type { Scope } from './resolution.js';
-import { makeProject } from './testHelpers.js';
+import { makeProject } from '../testHelpers.js';
 
 const NOW = new Date('2026-10-27T10:20:30.000Z');
 const base = process.platform === 'win32' ? 'C:/work' : '/work';

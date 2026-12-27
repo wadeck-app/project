@@ -2,7 +2,7 @@ export * from './errors.js';
 export type { DeletedProject, DeletedRegistry, Project, ProjectPath, ProjectRemote, Registry } from './types.js';
 
 export { defaultRegistryDir } from './registry/registryDir.js';
-export { generateId, isIdLike } from './ids.js';
+export { generateId, isIdLike } from './identity/ids.js';
 export { type LabelKind, deriveName, normalizeLabel } from './labels.js';
 export { describeProject, isVirtual, mainPath } from './projects.js';
 export {
@@ -16,7 +16,7 @@ export {
   parseLabel,
 } from './projectLabels.js';
 export { MAX_PROJECT_LABELS } from './projectLabels.js';
-export { type ProjectOption, extractProjectOption, resolveProjectFromArgs } from './projectOption.js';
+export { type ProjectOption, extractProjectOption, resolveProjectFromArgs } from './identity/projectOption.js';
 export { findProjectIncludingDeleted } from './deletedLookup.js';
 export { addLabels, removeLabels } from './labelMutations.js';
 export { assertDirectory, isSameOrInside, normalizePath, pathKey, toNativePath } from './paths/paths.js';
@@ -28,9 +28,9 @@ export { REGISTRY_SCHEMA_VERSION, deletedFilePath, loadDeleted, loadRegistry, re
 export { type ValidateOptions, validateRegistry } from './registry/validate.js';
 export type { MutationOptions } from './registry/update.js';
 export { type AddProjectInput, addAlias, addProject, removeAlias, renameProject, setGit, setParent } from './projectMutations.js';
-export { type RenameSlugOptions, type RenameSlugResult, renameSlug } from './projectSlug.js';
-export { MAX_SLUG_LENGTH, slugify, validateSlug } from './slug.js';
-export { MAX_KEY_LENGTH, MIN_KEY_LENGTH, findProjectByKey, setKey, validateKey } from './projectKey.js';
+export { type RenameSlugOptions, type RenameSlugResult, renameSlug } from './identity/projectSlug.js';
+export { MAX_SLUG_LENGTH, slugify, validateSlug } from './identity/slug.js';
+export { MAX_KEY_LENGTH, MIN_KEY_LENGTH, findProjectByKey, setKey, validateKey } from './identity/projectKey.js';
 export { REMOTE_ID_RULE, remoteOf, remoteProblem, setRemote } from './projectRemote.js';
 export { PROJECT_PRIORITIES, type ProjectPriority, compareProjectsByImportance, isProjectPriority, priorityOf, setFavorite, setPriority } from './projectImportance.js';
 export { type ProjectImportance, importanceIndex } from './projectPriority.js';
@@ -38,10 +38,10 @@ export { PROJECT_MODULE_ID, PROJECT_PAGE_PATHS, projectPagePath } from './projec
 export { addPath, movePath, removePath, setMain } from './paths/pathMutations.js';
 export { removeProject } from './removal.js';
 export { restoreProject } from './restore.js';
-export { formatQualifiedId, parseQualifiedId, resolveQualifiedId } from './qualifiedId.js';
-export { type Origin, buildOrigin, formatOrigin } from './origin.js';
+export { formatQualifiedId, parseQualifiedId, resolveQualifiedId } from './identity/qualifiedId.js';
+export { type Origin, buildOrigin, formatOrigin } from './identity/origin.js';
 
-export { levenshtein, resolveReference } from './references.js';
+export { levenshtein, resolveReference } from './identity/references.js';
 export {
   type PathMatch,
   type ResolveScopeInput,
@@ -51,9 +51,9 @@ export {
   findProjectForPath,
   requirePath,
   resolveScope,
-} from './resolution.js';
+} from './identity/resolution.js';
 
-export { getAncestors, getChain, getChildren, getDescendants } from './chain.js';
+export { getAncestors, getChain, getChildren, getDescendants } from './identity/chain.js';
 export { type ConfigLayer, type ProjectToolFolder, type ToolDirKind, getConfigLayers, listProjectTools, projectDir, projectToolDir } from './registry/toolDirs.js';
 export {
   type ConfigScope,

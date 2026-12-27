@@ -1,7 +1,7 @@
 import { ProjectLabelNotFoundError } from './errors.js';
 import { MAX_PROJECT_LABELS, assertLabelCount, normalizeLabelSet } from './projectLabels.js';
 import { describeProject, projectRef } from './projects.js';
-import { resolveReference } from './references.js';
+import { resolveReference } from './identity/references.js';
 import type { Project } from './types.js';
 import { type MutationOptions, updateRegistry } from './registry/update.js';
 

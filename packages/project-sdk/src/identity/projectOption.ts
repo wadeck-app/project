@@ -1,6 +1,6 @@
-import { ProjectOptionError } from './errors.js';
+import { ProjectOptionError } from '../errors.js';
 import { type Scope, resolveScope } from './resolution.js';
-import type { Registry } from './types.js';
+import type { Registry } from '../types.js';
 
 export interface ProjectOption {
   /** The arguments without the project flag and its value (`--` and what follows it are kept untouched). */

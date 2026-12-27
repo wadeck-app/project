@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getChain } from './chain.js';
-import { DanglingParentError, ParentCycleError } from './errors.js';
-import { makeProject, makeRegistry } from './testHelpers.js';
+import { DanglingParentError, ParentCycleError } from '../errors.js';
+import { makeProject, makeRegistry } from '../testHelpers.js';
 
 describe('getChain', () => {
   it('returns only the project when it has no parent', () => {

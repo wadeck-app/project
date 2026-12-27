@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ProjectNotFoundError, ProjectOptionError } from './errors.js';
+import { ProjectNotFoundError, ProjectOptionError } from '../errors.js';
 import { extractProjectOption, resolveProjectFromArgs } from './projectOption.js';
-import { makeProject, makeRegistry } from './testHelpers.js';
+import { makeProject, makeRegistry } from '../testHelpers.js';
 
 const ENV = 'TASK_PROJECT';
 

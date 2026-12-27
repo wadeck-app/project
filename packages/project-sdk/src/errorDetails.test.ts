@@ -13,9 +13,9 @@ import { assertDirectory, normalizePath, toNativePath } from './paths/paths.js';
 import { addPath, removePath } from './paths/pathMutations.js';
 import { addProject } from './projectMutations.js';
 import { assertLabelsFree } from './labels.js';
-import { resolveReference } from './references.js';
+import { resolveReference } from './identity/references.js';
 import { removeProject } from './removal.js';
-import { requirePath, resolveScope } from './resolution.js';
+import { requirePath, resolveScope } from './identity/resolution.js';
 import { makeProject, makeRegistry, makeWorkspace, type Workspace } from './testHelpers.js';
 
 function caught(fn: () => unknown): unknown {

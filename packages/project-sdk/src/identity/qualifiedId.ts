@@ -1,6 +1,6 @@
-import { InvalidQualifiedIdError } from './errors.js';
+import { InvalidQualifiedIdError } from '../errors.js';
 import { resolveReference } from './references.js';
-import type { Project, Registry } from './types.js';
+import type { Project, Registry } from '../types.js';
 
 const SHAPE = "a project-qualified id is '<project>/<id>' (the project by id, name or alias; the id never contains '/')";
 

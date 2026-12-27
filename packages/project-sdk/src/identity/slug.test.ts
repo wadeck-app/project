@@ -9,16 +9,16 @@ import {
   RegistryCorruptError,
   RegistryInvalidError,
   SlugRenameFailedError,
-} from './errors.js';
-import { addProject } from './projectMutations.js';
+} from '../errors.js';
+import { addProject } from '../projectMutations.js';
 import { renameSlug } from './projectSlug.js';
-import { loadRegistry, registryFilePath } from './registry/registryIo.js';
-import { removeProject } from './removal.js';
-import { restoreProject } from './restore.js';
+import { loadRegistry, registryFilePath } from '../registry/registryIo.js';
+import { removeProject } from '../removal.js';
+import { restoreProject } from '../restore.js';
 import { slugify, validateSlug } from './slug.js';
-import { type Workspace, makeProject, makeRegistry, makeWorkspace } from './testHelpers.js';
-import { getConfigLayers, projectDir, projectToolDir } from './registry/toolDirs.js';
-import { validateRegistry } from './registry/validate.js';
+import { type Workspace, makeProject, makeRegistry, makeWorkspace } from '../testHelpers.js';
+import { getConfigLayers, projectDir, projectToolDir } from '../registry/toolDirs.js';
+import { validateRegistry } from '../registry/validate.js';
 
 describe('slugify', () => {
   it.each([

@@ -1,9 +1,9 @@
-import { NoProjectInScopeError, VirtualProjectError } from './errors.js';
-import { normalizePath, toNativePath } from './paths/paths.js';
-import { cwdKeys, containmentLength } from './paths/realPath.js';
+import { NoProjectInScopeError, VirtualProjectError } from '../errors.js';
+import { normalizePath, toNativePath } from '../paths/paths.js';
+import { cwdKeys, containmentLength } from '../paths/realPath.js';
 import { resolveReference } from './references.js';
-import type { Project, ProjectPath, Registry } from './types.js';
-import { describeProject, mainPath } from './projects.js';
+import type { Project, ProjectPath, Registry } from '../types.js';
+import { describeProject, mainPath } from '../projects.js';
 
 const MAX_LISTED_PROJECTS = 10;
 

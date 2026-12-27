@@ -1,7 +1,7 @@
 import { remoteProblem } from '../remoteCheck.js';
-import { getChain } from '../chain.js';
+import { getChain } from '../identity/chain.js';
 import { InvalidPathError, RegistryInvalidError } from '../errors.js';
-import { isIdLike } from '../ids.js';
+import { isIdLike } from '../identity/ids.js';
 import { type LabelKind, normalizeLabel } from '../labels.js';
 import { assertDirectory, normalizePath, pathKey, toNativePath } from '../paths/paths.js';
 import type { Project, Registry } from '../types.js';
@@ -9,8 +9,8 @@ import { describeProject } from '../projects.js';
 import { validateProjectLabels } from '../projectLabels.js';
 import { realPathKey } from '../paths/realPath.js';
 import { PROJECT_PRIORITIES, isProjectPriority } from '../projectPriority.js';
-import { validateKey } from '../projectKey.js';
-import { validateSlug } from '../slug.js';
+import { validateKey } from '../identity/projectKey.js';
+import { validateSlug } from '../identity/slug.js';
 
 export interface ValidateOptions {
   /** default false. true: every registered path must exist as a directory; an array: only the paths with these keys (see pathKey). */
