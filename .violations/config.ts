@@ -1,6 +1,6 @@
 // No import of '@wadeck-app/violations-rules': it is not a dependency of this repo, the global `violations` binary reads this file as is.
 export default {
-  projectTags: ['shared'],
+  projectTags: ['shared', 'dsl'],
   globalExclude: ['**/node_modules/**', '**/dist/**', '**/dist-module/**', '**/dist-bundle/**', '**/.claude/**'],
   rules: {
     // Path/slug tests assert on Windows and POSIX path strings; the literals are inputs of pure functions, never touched on disk.
