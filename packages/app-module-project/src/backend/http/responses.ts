@@ -1,5 +1,5 @@
-import type { DetailForms, DetailOptions, Option } from '../options.js';
-import type { DeletedRow, Detail, ProjectRow, TreeRow } from '../present.js';
+import type { DetailForms, DetailOptions, Option } from '../present/options.js';
+import type { DeletedRow, Detail, ProjectRow, TreeRow } from '../present/present.js';
 import type { RelatedEntry } from '../related.js';
 
 /** The answers the views read, one per route. The routes build them with `satisfies`; `commons/dsl-types.ts` re-exports them as the `response:` types of the http sources. */

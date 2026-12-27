@@ -1,4 +1,4 @@
-import { detailAnswer } from '../commons/scenarioFixtures.js';
+import { detailAnswer } from '../../commons/scenarioFixtures.js';
 import type { Project, Registry } from '@wadeck-app/project-sdk';
 import { toNativePath } from '@wadeck-app/project-sdk';
 import { describe, expect, it } from 'vitest';

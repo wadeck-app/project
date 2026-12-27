@@ -12,8 +12,8 @@ import {
   toNativePath,
 } from '@wadeck-app/project-sdk';
 import { RequestError } from '../http/httpError.js';
-import { detailForms, detailOptions, parentChoices } from '../options.js';
-import { deletedRow, detailOf, projectRow, treeRows } from '../present.js';
+import { detailForms, detailOptions, parentChoices } from '../present/options.js';
+import { deletedRow, detailOf, projectRow, treeRows } from '../present/present.js';
 import { queryList, queryValue, refOf } from '../http/request.js';
 import type { DeletedResponse, DetailResponse, ProjectsResponse, TreeResponse } from '../http/responses.js';
 import { type RouteKit, ok } from '../http/routeKit.js';

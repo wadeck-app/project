@@ -1,6 +1,6 @@
 import { defaultRegistryDir, loadRegistry } from '@wadeck-app/project-sdk';
 import { appCoreBaseUrl } from './appCore.js';
-import { countTextOf, figureOf } from './countText.js';
+import { countTextOf, figureOf } from './present/countText.js';
 import { RequestError } from './http/httpError.js';
 import { NegativeCache, collectRelated } from './related.js';
 import { findLive } from './routes/readRoutes.js';

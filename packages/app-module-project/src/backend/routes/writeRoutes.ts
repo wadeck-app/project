@@ -25,8 +25,8 @@ import {
 import type { ProjectPriority } from '@wadeck-app/project-sdk';
 import { parseBody } from '../http/body.js';
 import { RequestError } from '../http/httpError.js';
-import { logMutation } from '../mutationLog.js';
-import { projectRow } from '../present.js';
+import { logMutation } from '../present/mutationLog.js';
+import { projectRow } from '../present/present.js';
 import { findLive } from './readRoutes.js';
 import { refOf } from '../http/request.js';
 import { type RouteAnswer, type RouteKit, type RouteRequest, ok } from '../http/routeKit.js';
