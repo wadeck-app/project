@@ -11,12 +11,12 @@ import {
   resolveReference,
   toNativePath,
 } from '@wadeck-app/project-sdk';
-import { RequestError } from './httpError.js';
+import { RequestError } from './http/httpError.js';
 import { detailForms, detailOptions, parentChoices } from './options.js';
 import { deletedRow, detailOf, projectRow, treeRows } from './present.js';
-import { queryList, queryValue, refOf } from './request.js';
-import type { DeletedResponse, DetailResponse, ProjectsResponse, TreeResponse } from './responses.js';
-import { type RouteKit, ok } from './routeKit.js';
+import { queryList, queryValue, refOf } from './http/request.js';
+import type { DeletedResponse, DetailResponse, ProjectsResponse, TreeResponse } from './http/responses.js';
+import { type RouteKit, ok } from './http/routeKit.js';
 
 const EMPTY_TEXT = "No project is registered yet. Add one with the form below, or with 'project add' in a terminal.";
 

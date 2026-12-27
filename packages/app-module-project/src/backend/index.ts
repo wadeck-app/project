@@ -2,7 +2,7 @@ import type { ModuleContext } from '@wadeck-app/app-core-sdk';
 import { registerHealthRoute } from './health.js';
 import { registerReadRoutes } from './readRoutes.js';
 import { registerRelatedRoute } from './relatedRoute.js';
-import { createRouteKit } from './routeKit.js';
+import { createRouteKit } from './http/routeKit.js';
 import { registerWriteRoutes } from './writeRoutes.js';
 
 /**

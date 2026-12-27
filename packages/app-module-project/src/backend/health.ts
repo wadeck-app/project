@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { defaultRegistryDir, loadDeleted, loadRegistry, projectDir, registryFilePath, validateRegistry } from '@wadeck-app/project-sdk';
-import { type RouteKit, ok } from './routeKit.js';
+import { type RouteKit, ok } from './http/routeKit.js';
 
 interface Check {
   name: string;
