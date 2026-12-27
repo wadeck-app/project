@@ -1,4 +1,3 @@
-// violations-suppress: ts/no-barrel-index app-core requires the backend entry of an app-module to be src/backend/index.ts (app-core-cli check)
 import type { ModuleContext } from '@wadeck-app/app-core-sdk';
 import { registerHealthRoute } from './health.js';
 import { registerReadRoutes } from './readRoutes.js';

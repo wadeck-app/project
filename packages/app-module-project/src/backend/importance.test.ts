@@ -17,6 +17,7 @@ describe('favorite and priority routes', () => {
     const on = await module.call('PUT', '/projects/shop/favorite');
     expect(on.status).toBe(200);
     expect(on.body.message).toBe('shop is now a favorite.');
+    // violations-suppress: shared/no-emoji U+2605 is the typographic favorite marker of the tables
     expect(on.body.project).toMatchObject({ name: 'shop', favorite: true, favoriteText: '★' });
     expect(find('shop').favorite).toBe(true);
     const off = await module.call('DELETE', '/projects/shop/favorite');
@@ -68,6 +69,7 @@ describe('the lists show favorites first (the order of the SDK)', () => {
     await setPriority(world.registryDir, 'alpha', 'low');
     const { body } = await makeModule().call('GET', '/projects');
     expect(body.projects.map((p: { name: string }) => p.name)).toEqual(['zeta', 'beta', 'gamma', 'alpha']);
+    // violations-suppress: shared/no-emoji U+2605 is the typographic favorite marker of the tables
     expect(body.projects[0]).toMatchObject({ favorite: true, favoriteText: '★', priority: 'normal', priorityText: '-' });
     expect(body.projects[1]).toMatchObject({ favorite: false, favoriteText: '', priority: 'high', priorityText: 'high' });
   });

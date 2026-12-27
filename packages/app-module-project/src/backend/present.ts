@@ -67,6 +67,7 @@ export function projectRow(project: Project, registry: Registry): ProjectRow {
     labels,
     labelsText: textOf(labels),
     favorite: project.favorite === true,
+    // violations-suppress: shared/no-emoji U+2605 is the typographic favorite marker of the tables, kept as the user sees it
     favoriteText: project.favorite === true ? '★' : '',
     priority: priorityOf(project),
     priorityText: priorityOf(project) === 'normal' ? '-' : priorityOf(project),
