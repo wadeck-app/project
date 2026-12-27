@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const TEMPLATE = path.join(__dirname, '..', 'ci', 'templates', 'bin-shim.js.tmpl');
+const TEMPLATE = path.join(__dirname, '..', '..', 'ci', 'templates', 'bin-shim.js.tmpl');
 const PLATFORMS = 'win32-x64,darwin-arm64,linux-x64';
 
 interface Call {

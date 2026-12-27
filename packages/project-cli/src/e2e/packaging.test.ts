@@ -5,9 +5,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { bashCommand, isolatedCliEnv, removeTempDir, significantStderr } from './testHelpers.js';
+import { bashCommand, isolatedCliEnv, removeTempDir, significantStderr } from '../testHelpers.js';
 
-const packageDir = join(dirname(fileURLToPath(import.meta.url)), '..');
+const packageDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const repoRoot = join(packageDir, '..', '..');
 const bundleDir = join(packageDir, 'dist-bundle');
 const tsx = join(repoRoot, 'node_modules', '.bin', process.platform === 'win32' ? 'tsx.cmd' : 'tsx');

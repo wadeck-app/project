@@ -4,10 +4,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { bashCommand, removeTempDir } from './testHelpers.js';
+import { bashCommand, removeTempDir } from '../testHelpers.js';
 
 const slashes = (path: string): string => path.replace(/\\/g, '/');
-const hooks = slashes(join(dirname(fileURLToPath(import.meta.url)), '..', 'ci', 'verify-hooks.sh'));
+const hooks = slashes(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'ci', 'verify-hooks.sh'));
 
 describe('ci/verify-hooks.sh (hooks of the shared shared-cli ci/verify scripts)', () => {
   let work: string;

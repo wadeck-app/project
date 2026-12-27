@@ -5,10 +5,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { type Project, loadDeleted, loadRegistry, normalizePath, toNativePath, validateRegistry } from '@wadeck-app/project-sdk';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { isolatedCliEnv, realConfigFolder, removeTempDir, significantStderr } from './testHelpers.js';
+import { isolatedCliEnv, realConfigFolder, removeTempDir, significantStderr } from '../testHelpers.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const entry = join(here, '..', 'dist', 'main.js');
+const entry = join(here, '..', '..', 'dist', 'main.js');
 
 interface Outcome {
   code: number | null;

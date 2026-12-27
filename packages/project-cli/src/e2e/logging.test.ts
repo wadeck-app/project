@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { type Harness, makeHarness } from './testHelpers.js';
+import { type Harness, makeHarness } from '../testHelpers.js';
 
 describe('the log of an invocation', () => {
   let h: Harness;

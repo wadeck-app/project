@@ -3,8 +3,8 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { defaultRegistryDir } from '@wadeck-app/project-sdk';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { attemptUnregistration } from './app-module/AppCoreRegistration.js';
-import { hasStagedModule, removeStagedModules } from './app-module/appModuleStaging.js';
+import { attemptUnregistration } from '../app-module/AppCoreRegistration.js';
+import { hasStagedModule, removeStagedModules } from '../app-module/appModuleStaging.js';
 
 const sdk = vi.hoisted(() => ({
   registerModule: vi.fn(),

@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { isolatedCliEnv, realGlobalInstallSnapshot, realLogMentions, removeTempDir } from './testHelpers.js';
+import { isolatedCliEnv, realGlobalInstallSnapshot, realLogMentions, removeTempDir } from '../testHelpers.js';
 
-const entry = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'main.js');
+const entry = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'dist', 'main.js');
 
 describe('isolatedCliEnv', () => {
   let root: string;

@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-const lockfile = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'package-lock.json');
+const lockfile = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..', 'package-lock.json');
 
 /** The numbers of a CalVer version `YYYY.M.D-NNN-sha`: year, month, day, build. */
 function calverNumbers(version: string): number[] {
