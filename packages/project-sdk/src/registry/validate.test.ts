@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DanglingParentError, InvalidPathError, ParentCycleError, RegistryInvalidError } from '../errors.js';
-import { normalizePath, pathKey } from '../paths.js';
+import { normalizePath, pathKey } from '../paths/paths.js';
 import { makeProject, makeRegistry } from '../testHelpers.js';
 import { validateRegistry } from './validate.js';
 

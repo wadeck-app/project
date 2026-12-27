@@ -1,8 +1,8 @@
 import { getDescendants } from './chain.js';
 import { AmbiguousReferenceError, InvalidPathError, LabelTakenError, ProjectNotFoundError, RestoreConflictError } from './errors.js';
 import { assertLabelsFree } from './labels.js';
-import { findPathOwner } from './pathOwnership.js';
-import { assertDirectory, pathKey, toNativePath } from './paths.js';
+import { findPathOwner } from './paths/pathOwnership.js';
+import { assertDirectory, pathKey, toNativePath } from './paths/paths.js';
 import { describeProject, projectRef } from './projects.js';
 import { suggest } from './references.js';
 import { loadDeleted } from './registry/registryIo.js';

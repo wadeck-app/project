@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { normalizePath } from './paths.js';
+import { normalizePath } from './paths/paths.js';
 import type { Project, Registry } from './types.js';
 
 /** Test-only factory (excluded from the build): a valid project with distinct id and name derived from `n`. */

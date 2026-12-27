@@ -1,6 +1,6 @@
 import { statSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { InvalidPathError } from './errors.js';
+import { InvalidPathError } from '../errors.js';
 
 const isWindows = process.platform === 'win32';
 const LONG_PATH_PREFIX = '\\\\?\\';

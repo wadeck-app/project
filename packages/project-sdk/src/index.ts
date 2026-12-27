@@ -19,7 +19,7 @@ export { MAX_PROJECT_LABELS } from './projectLabels.js';
 export { type ProjectOption, extractProjectOption, resolveProjectFromArgs } from './projectOption.js';
 export { findProjectIncludingDeleted } from './deletedLookup.js';
 export { addLabels, removeLabels } from './labelMutations.js';
-export { assertDirectory, isSameOrInside, normalizePath, pathKey, toNativePath } from './paths.js';
+export { assertDirectory, isSameOrInside, normalizePath, pathKey, toNativePath } from './paths/paths.js';
 
 export { writeFileAtomic, type AtomicWriteOptions } from './registry/atomicWrite.js';
 export { type LockHandle, type LockOptions, type LockWaitInfo, lockFilePath, withRegistryLock } from './registry/lock.js';
@@ -35,7 +35,7 @@ export { REMOTE_ID_RULE, remoteOf, remoteProblem, setRemote } from './projectRem
 export { PROJECT_PRIORITIES, type ProjectPriority, compareProjectsByImportance, isProjectPriority, priorityOf, setFavorite, setPriority } from './projectImportance.js';
 export { type ProjectImportance, importanceIndex } from './projectPriority.js';
 export { PROJECT_MODULE_ID, PROJECT_PAGE_PATHS, projectPagePath } from './projectPages.js';
-export { addPath, movePath, removePath, setMain } from './pathMutations.js';
+export { addPath, movePath, removePath, setMain } from './paths/pathMutations.js';
 export { removeProject } from './removal.js';
 export { restoreProject } from './restore.js';
 export { formatQualifiedId, parseQualifiedId, resolveQualifiedId } from './qualifiedId.js';

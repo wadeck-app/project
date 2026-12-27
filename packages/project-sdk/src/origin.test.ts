@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildOrigin, formatOrigin } from './origin.js';
-import { toNativePath } from './paths.js';
+import { toNativePath } from './paths/paths.js';
 import type { Scope } from './resolution.js';
 import { makeProject } from './testHelpers.js';
 

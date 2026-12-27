@@ -3,14 +3,14 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync } from 'node:
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { PathOwnedError, RegistryInvalidError } from './errors.js';
+import { PathOwnedError, RegistryInvalidError } from '../errors.js';
 import { addPath } from './pathMutations.js';
 import { normalizePath, pathKey } from './paths.js';
-import { addProject } from './projectMutations.js';
+import { addProject } from '../projectMutations.js';
 import { realPathKey } from './realPath.js';
-import { findProjectForPath, resolveScope } from './resolution.js';
-import { type Workspace, makeProject, makeRegistry, makeWorkspace } from './testHelpers.js';
-import { validateRegistry } from './registry/validate.js';
+import { findProjectForPath, resolveScope } from '../resolution.js';
+import { type Workspace, makeProject, makeRegistry, makeWorkspace } from '../testHelpers.js';
+import { validateRegistry } from '../registry/validate.js';
 
 const isWin = process.platform === 'win32';
 

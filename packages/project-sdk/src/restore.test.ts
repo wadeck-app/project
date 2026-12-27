@@ -2,13 +2,13 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { AmbiguousReferenceError, ProjectNotFoundError, RestoreConflictError } from './errors.js';
-import { addPath } from './pathMutations.js';
+import { addPath } from './paths/pathMutations.js';
 import { addLabels } from './labelMutations.js';
 import { addAlias, addProject, setGit } from './projectMutations.js';
 import { deletedFilePath, loadDeleted, loadRegistry, registryFilePath } from './registry/registryIo.js';
 import { removeProject } from './removal.js';
 import { restoreProject } from './restore.js';
-import { toNativePath } from './paths.js';
+import { toNativePath } from './paths/paths.js';
 import { type Workspace, makeWorkspace } from './testHelpers.js';
 
 describe('restoreProject', () => {

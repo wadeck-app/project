@@ -1,4 +1,4 @@
-import { toNativePath } from './paths.js';
+import { toNativePath } from './paths/paths.js';
 import type { Scope } from './resolution.js';
 
 /**

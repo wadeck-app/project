@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { InvalidPathError, MainPathError, NoProjectInScopeError, PathOwnedError, RegistryInvalidError } from './errors.js';
+import { InvalidPathError, MainPathError, NoProjectInScopeError, PathOwnedError, RegistryInvalidError } from '../errors.js';
 import { addPath, removePath } from './pathMutations.js';
 import { assertDirectory, normalizePath, toNativePath } from './paths.js';
-import { addProject } from './projectMutations.js';
-import { resolveScope } from './resolution.js';
-import { type Workspace, makeProject, makeRegistry, makeWorkspace } from './testHelpers.js';
-import { validateRegistry } from './registry/validate.js';
+import { addProject } from '../projectMutations.js';
+import { resolveScope } from '../resolution.js';
+import { type Workspace, makeProject, makeRegistry, makeWorkspace } from '../testHelpers.js';
+import { validateRegistry } from '../registry/validate.js';
 
 const isWin = process.platform === 'win32';
 

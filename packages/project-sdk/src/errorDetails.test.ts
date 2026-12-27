@@ -9,8 +9,8 @@ import {
   ProjectNotFoundError,
   VirtualProjectError,
 } from './errors.js';
-import { assertDirectory, normalizePath, toNativePath } from './paths.js';
-import { addPath, removePath } from './pathMutations.js';
+import { assertDirectory, normalizePath, toNativePath } from './paths/paths.js';
+import { addPath, removePath } from './paths/pathMutations.js';
 import { addProject } from './projectMutations.js';
 import { assertLabelsFree } from './labels.js';
 import { resolveReference } from './references.js';

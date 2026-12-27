@@ -1,8 +1,8 @@
-import { PathOwnedError } from './errors.js';
+import { PathOwnedError } from '../errors.js';
 import { normalizePath, pathKey, toNativePath } from './paths.js';
-import { describeProject } from './projects.js';
+import { describeProject } from '../projects.js';
 import { realPathKey } from './realPath.js';
-import type { Project, Registry } from './types.js';
+import type { Project, Registry } from '../types.js';
 
 /**
  * The live project that registered this folder: the same normalized path, or (when the folder exists)
