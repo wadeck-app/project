@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { getAncestors, getChildren, getDescendants } from './chain.js';
 import { DanglingParentError, ParentCycleError } from '../errors.js';
-import { addProject } from '../projectMutations.js';
+import { addProject } from '../projects/projectMutations.js';
 import { loadRegistry } from '../registry/registryIo.js';
 import { removeProject } from '../removal.js';
 import { type Workspace, makeProject, makeRegistry, makeWorkspace } from '../testHelpers.js';

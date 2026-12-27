@@ -1,4 +1,4 @@
-import type { Project } from './types.js';
+import type { Project } from '../types.js';
 
 /** The levels of importance of a project, most important first. A project without `priority` is `normal`. */
 export const PROJECT_PRIORITIES = ['high', 'normal', 'low'] as const;

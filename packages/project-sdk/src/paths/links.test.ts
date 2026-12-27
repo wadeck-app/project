@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { PathOwnedError, RegistryInvalidError } from '../errors.js';
 import { addPath } from './pathMutations.js';
 import { normalizePath, pathKey } from './paths.js';
-import { addProject } from '../projectMutations.js';
+import { addProject } from '../projects/projectMutations.js';
 import { realPathKey } from './realPath.js';
 import { findProjectForPath, resolveScope } from '../identity/resolution.js';
 import { type Workspace, makeProject, makeRegistry, makeWorkspace } from '../testHelpers.js';

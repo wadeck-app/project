@@ -1,5 +1,5 @@
 import { InvalidLabelSelectorError, InvalidProjectLabelError, RegistryInvalidError } from '../errors.js';
-import { describeProject } from '../projects.js';
+import { describeProject } from '../projects/projects.js';
 import type { Project, Registry } from '../types.js';
 
 export const MAX_PROJECT_LABELS = 32;

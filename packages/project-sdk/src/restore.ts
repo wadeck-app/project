@@ -3,7 +3,7 @@ import { AmbiguousReferenceError, InvalidPathError, LabelTakenError, ProjectNotF
 import { assertLabelsFree } from './labels/labels.js';
 import { findPathOwner } from './paths/pathOwnership.js';
 import { assertDirectory, pathKey, toNativePath } from './paths/paths.js';
-import { describeProject, projectRef } from './projects.js';
+import { describeProject, projectRef } from './projects/projects.js';
 import { suggest } from './identity/references.js';
 import { loadDeleted } from './registry/registryIo.js';
 import type { DeletedProject, Project, Registry } from './types.js';

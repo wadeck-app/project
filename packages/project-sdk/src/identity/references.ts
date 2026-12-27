@@ -1,6 +1,6 @@
 import { AmbiguousReferenceError, ProjectNotFoundError, type ProjectRef } from '../errors.js';
 import type { Project, Registry } from '../types.js';
-import { describeProject, projectRef } from '../projects.js';
+import { describeProject, projectRef } from '../projects/projects.js';
 
 const MIN_PREFIX_LENGTH = 4;
 const MAX_SUGGESTIONS = 3;

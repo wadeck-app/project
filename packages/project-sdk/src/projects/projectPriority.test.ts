@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { importanceIndex } from './projectPriority.js';
-import { makeProject } from './testHelpers.js';
+import { makeProject } from '../testHelpers.js';
 
 describe('importanceIndex: only what orders the projects, by id (no need to carry the whole registry)', () => {
   it('lists id, favorite and priority of every project, in the importance order, with the defaults written out', () => {

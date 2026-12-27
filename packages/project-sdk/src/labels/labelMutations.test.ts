@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { InvalidProjectLabelError, ProjectLabelNotFoundError } from '../errors.js';
 import { addLabels, removeLabels } from './labelMutations.js';
-import { addProject, renameProject } from '../projectMutations.js';
+import { addProject, renameProject } from '../projects/projectMutations.js';
 import { deletedFilePath, loadDeleted, loadRegistry, registryFilePath } from '../registry/registryIo.js';
 import { removeProject } from '../removal.js';
 import { type Workspace, makeWorkspace } from '../testHelpers.js';

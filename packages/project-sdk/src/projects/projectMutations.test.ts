@@ -9,11 +9,11 @@ import {
   PathOwnedError,
   ProjectNotFoundError,
   RegistryInvalidError,
-} from './errors.js';
-import { lockFilePath } from './registry/lock.js';
+} from '../errors.js';
+import { lockFilePath } from '../registry/lock.js';
 import { addAlias, addProject, removeAlias, renameProject, setGit, setParent } from './projectMutations.js';
-import { loadRegistry, registryFilePath } from './registry/registryIo.js';
-import { type Workspace, makeProject, makeRegistry, makeWorkspace } from './testHelpers.js';
+import { loadRegistry, registryFilePath } from '../registry/registryIo.js';
+import { type Workspace, makeProject, makeRegistry, makeWorkspace } from '../testHelpers.js';
 
 describe('project mutations', () => {
   let ws: Workspace;

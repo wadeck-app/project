@@ -1,5 +1,5 @@
-import { InvalidIdError } from './errors.js';
-import { isIdLike } from './identity/ids.js';
+import { InvalidIdError } from '../errors.js';
+import { isIdLike } from '../identity/ids.js';
 
 /** Id of the project module in app-core. The pages below are the ones of its manifest.json (a test of the module keeps them equal). */
 export const PROJECT_MODULE_ID = 'project';

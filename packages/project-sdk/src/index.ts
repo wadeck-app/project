@@ -4,7 +4,7 @@ export type { DeletedProject, DeletedRegistry, Project, ProjectPath, ProjectRemo
 export { defaultRegistryDir } from './registry/registryDir.js';
 export { generateId, isIdLike } from './identity/ids.js';
 export { type LabelKind, deriveName, normalizeLabel } from './labels/labels.js';
-export { describeProject, isVirtual, mainPath } from './projects.js';
+export { describeProject, isVirtual, mainPath } from './projects/projects.js';
 export {
   type ParsedLabel,
   filterProjects,
@@ -27,14 +27,14 @@ export { type LockHandle, type LockOptions, type LockWaitInfo, lockFilePath, wit
 export { REGISTRY_SCHEMA_VERSION, deletedFilePath, loadDeleted, loadRegistry, registryFilePath } from './registry/registryIo.js';
 export { type ValidateOptions, validateRegistry } from './registry/validate.js';
 export type { MutationOptions } from './registry/update.js';
-export { type AddProjectInput, addAlias, addProject, removeAlias, renameProject, setGit, setParent } from './projectMutations.js';
+export { type AddProjectInput, addAlias, addProject, removeAlias, renameProject, setGit, setParent } from './projects/projectMutations.js';
 export { type RenameSlugOptions, type RenameSlugResult, renameSlug } from './identity/projectSlug.js';
 export { MAX_SLUG_LENGTH, slugify, validateSlug } from './identity/slug.js';
 export { MAX_KEY_LENGTH, MIN_KEY_LENGTH, findProjectByKey, setKey, validateKey } from './identity/projectKey.js';
 export { REMOTE_ID_RULE, remoteOf, remoteProblem, setRemote } from './projectRemote.js';
-export { PROJECT_PRIORITIES, type ProjectPriority, compareProjectsByImportance, isProjectPriority, priorityOf, setFavorite, setPriority } from './projectImportance.js';
-export { type ProjectImportance, importanceIndex } from './projectPriority.js';
-export { PROJECT_MODULE_ID, PROJECT_PAGE_PATHS, projectPagePath } from './projectPages.js';
+export { PROJECT_PRIORITIES, type ProjectPriority, compareProjectsByImportance, isProjectPriority, priorityOf, setFavorite, setPriority } from './projects/projectImportance.js';
+export { type ProjectImportance, importanceIndex } from './projects/projectPriority.js';
+export { PROJECT_MODULE_ID, PROJECT_PAGE_PATHS, projectPagePath } from './projects/projectPages.js';
 export { addPath, movePath, removePath, setMain } from './paths/pathMutations.js';
 export { removeProject } from './removal.js';
 export { restoreProject } from './restore.js';

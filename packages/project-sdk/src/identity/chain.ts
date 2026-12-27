@@ -1,6 +1,6 @@
 import { DanglingParentError, ParentCycleError } from '../errors.js';
 import type { Project, Registry } from '../types.js';
-import { describeProject } from '../projects.js';
+import { describeProject } from '../projects/projects.js';
 
 /** Projects from the root ancestor down to `project` (inclusive). Fails on a dangling parent or a cycle. */
 export function getChain(registry: Registry, project: Project): Project[] {

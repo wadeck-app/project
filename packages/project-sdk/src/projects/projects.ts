@@ -1,5 +1,5 @@
-import type { ProjectRef } from './errors.js';
-import type { Project } from './types.js';
+import type { ProjectRef } from '../errors.js';
+import type { Project } from '../types.js';
 
 /** `shop (3fa9c1d2)`: how every message and log line names a project. */
 export function describeProject(project: Pick<Project, 'name' | 'id'>): string {

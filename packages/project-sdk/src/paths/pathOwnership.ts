@@ -1,6 +1,6 @@
 import { PathOwnedError } from '../errors.js';
 import { normalizePath, pathKey, toNativePath } from './paths.js';
-import { describeProject } from '../projects.js';
+import { describeProject } from '../projects/projects.js';
 import { realPathKey } from './realPath.js';
 import type { Project, Registry } from '../types.js';
 

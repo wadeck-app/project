@@ -5,10 +5,10 @@ import { isIdLike } from '../identity/ids.js';
 import { type LabelKind, normalizeLabel } from '../labels/labels.js';
 import { assertDirectory, normalizePath, pathKey, toNativePath } from '../paths/paths.js';
 import type { Project, Registry } from '../types.js';
-import { describeProject } from '../projects.js';
+import { describeProject } from '../projects/projects.js';
 import { validateProjectLabels } from '../labels/projectLabels.js';
 import { realPathKey } from '../paths/realPath.js';
-import { PROJECT_PRIORITIES, isProjectPriority } from '../projectPriority.js';
+import { PROJECT_PRIORITIES, isProjectPriority } from '../projects/projectPriority.js';
 import { validateKey } from '../identity/projectKey.js';
 import { validateSlug } from '../identity/slug.js';
 

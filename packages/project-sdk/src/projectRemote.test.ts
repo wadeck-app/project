@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { InvalidRemoteError, RegistryCorruptError, RegistryInvalidError } from './errors.js';
-import { addProject, renameProject } from './projectMutations.js';
+import { addProject, renameProject } from './projects/projectMutations.js';
 import { remoteOf, setRemote } from './projectRemote.js';
 import { loadRegistry, registryFilePath } from './registry/registryIo.js';
 import { type Workspace, makeProject, makeWorkspace } from './testHelpers.js';

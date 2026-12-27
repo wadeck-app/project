@@ -2,7 +2,7 @@ import { existsSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { ProjectFolderInUseError, SlugFolderExistsError, SlugRenameFailedError } from '../errors.js';
 import { withRegistryLock } from '../registry/lock.js';
-import { describeProject } from '../projects.js';
+import { describeProject } from '../projects/projects.js';
 import { resolveReference } from './references.js';
 import { loadRegistry, registryFilePath, saveRegistry } from '../registry/registryIo.js';
 import { validateSlug } from './slug.js';

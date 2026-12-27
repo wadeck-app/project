@@ -1,11 +1,11 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { InvalidPriorityError, RegistryCorruptError, RegistryInvalidError } from './errors.js';
+import { InvalidPriorityError, RegistryCorruptError, RegistryInvalidError } from '../errors.js';
 import { PROJECT_PRIORITIES, compareProjectsByImportance, isProjectPriority, priorityOf, setFavorite, setPriority } from './projectImportance.js';
 import { addProject, renameProject } from './projectMutations.js';
-import { loadRegistry, registryFilePath } from './registry/registryIo.js';
-import { type Workspace, makeProject, makeWorkspace } from './testHelpers.js';
-import { validateRegistry } from './registry/validate.js';
+import { loadRegistry, registryFilePath } from '../registry/registryIo.js';
+import { type Workspace, makeProject, makeWorkspace } from '../testHelpers.js';
+import { validateRegistry } from '../registry/validate.js';
 
 describe('project importance: favorite and priority', () => {
   let ws: Workspace;

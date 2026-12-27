@@ -2,7 +2,7 @@ import { HasChildrenError } from './errors.js';
 import { resolveReference } from './identity/references.js';
 import type { DeletedProject, Project, Registry } from './types.js';
 import { type MutationOptions, updateRegistry } from './registry/update.js';
-import { describeProject, projectRef } from './projects.js';
+import { describeProject, projectRef } from './projects/projects.js';
 
 /** The project followed by all its descendants, parents before children. */
 function collectSubtree(registry: Registry, root: Project): Project[] {

@@ -3,7 +3,7 @@ import { InvalidLabelError, LabelTakenError } from '../errors.js';
 import { isIdLike } from '../identity/ids.js';
 import { normalizePath } from '../paths/paths.js';
 import type { Project, Registry } from '../types.js';
-import { describeProject, projectRef } from '../projects.js';
+import { describeProject, projectRef } from '../projects/projects.js';
 
 export type LabelKind = 'name' | 'alias';
 

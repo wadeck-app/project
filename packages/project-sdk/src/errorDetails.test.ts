@@ -11,7 +11,7 @@ import {
 } from './errors.js';
 import { assertDirectory, normalizePath, toNativePath } from './paths/paths.js';
 import { addPath, removePath } from './paths/pathMutations.js';
-import { addProject } from './projectMutations.js';
+import { addProject } from './projects/projectMutations.js';
 import { assertLabelsFree } from './labels/labels.js';
 import { resolveReference } from './identity/references.js';
 import { removeProject } from './removal.js';

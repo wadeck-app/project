@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { writeFileAtomic } from './atomicWrite.js';
 import { RegistryCorruptError, UnsupportedSchemaVersionError } from '../errors.js';
 import type { LockHandle } from './lock.js';
-import { PROJECT_PRIORITIES, isProjectPriority } from '../projectPriority.js';
+import { PROJECT_PRIORITIES, isProjectPriority } from '../projects/projectPriority.js';
 import type { DeletedProject, DeletedRegistry, Project, Registry } from '../types.js';
 
 /** The only schemaVersion of registry.json and deleted_projects.json this version reads and writes. */

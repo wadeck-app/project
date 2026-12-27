@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { describeProject, isVirtual, mainPath } from './projects.js';
-import { makeProject } from './testHelpers.js';
+import { makeProject } from '../testHelpers.js';
 
 describe('describeProject', () => {
   it('is "name (id)"', () => {

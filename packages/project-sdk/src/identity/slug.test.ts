@@ -10,7 +10,7 @@ import {
   RegistryInvalidError,
   SlugRenameFailedError,
 } from '../errors.js';
-import { addProject } from '../projectMutations.js';
+import { addProject } from '../projects/projectMutations.js';
 import { renameSlug } from './projectSlug.js';
 import { loadRegistry, registryFilePath } from '../registry/registryIo.js';
 import { removeProject } from '../removal.js';

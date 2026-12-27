@@ -4,7 +4,7 @@ import { assertDirectory, normalizePath, pathKey, toNativePath } from './paths.j
 import { resolveReference } from '../identity/references.js';
 import type { Project, ProjectPath } from '../types.js';
 import { type MutationOptions, updateRegistry } from '../registry/update.js';
-import { describeProject } from '../projects.js';
+import { describeProject } from '../projects/projects.js';
 
 function ownPath(project: Project, path: string): ProjectPath {
   const key = pathKey(path);

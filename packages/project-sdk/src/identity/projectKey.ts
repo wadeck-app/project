@@ -1,5 +1,5 @@
 import { InvalidKeyError, KeyTakenError } from '../errors.js';
-import { describeProject, projectRef } from '../projects.js';
+import { describeProject, projectRef } from '../projects/projects.js';
 import { resolveReference } from './references.js';
 import type { Project, Registry } from '../types.js';
 import { type MutationOptions, updateRegistry } from '../registry/update.js';
