@@ -5,6 +5,7 @@ import {
   addPath,
   addProject,
   defaultRegistryDir,
+  loadDeleted,
   loadRegistry,
   movePath,
   normalizePath,
@@ -209,6 +210,45 @@ export function registerWriteRoutes(kit: RouteKit): void {
     const others = removed.length - 1;
     const message = others === 0 ? `Removed ${target.name}. It is in the trash and can be restored.` : `Removed ${target.name} and ${plural(others, 'descendant')}. They are in the trash and can be restored.`;
     return ok({ message, removed: removed.map((entry) => ({ id: entry.id, name: entry.name })) });
+  });
+
+  // The batch action of the Trash table: the body is { ids, option? } (option "tree" restores the descendants too). A parent goes before
+  // its children, so selecting both works; a child already brought back by its parent is skipped. The first refusal stops the batch
+  // and says what was already restored (a restore is never undone by the route).
+  kit.route('POST', '/deleted/restore', async (req) => {
+    const { ids, option } = parseBody(req.body, { ids: 'strings?', option: 'string?' });
+    if (ids === undefined || ids.length === 0) {
+      throw new RequestError(400, 'no project selected to restore', 'Select at least one project of the trash.');
+    }
+    const registryDir = defaultRegistryDir(process.env);
+    const deleted = loadDeleted(registryDir).projects;
+    const depth = (id: string): number => {
+      let level = 0;
+      let parent = deleted.find((p) => p.id === id)?.parent;
+      while (parent !== undefined && deleted.some((p) => p.id === parent) && level < deleted.length) {
+        level += 1;
+        parent = deleted.find((p) => p.id === parent)?.parent;
+      }
+      return level;
+    };
+    const ordered = [...ids].sort((a, b) => depth(a) - depth(b));
+    const restored: Project[] = [];
+    for (const id of ordered) {
+      if (restored.some((p) => p.id === id)) {
+        continue;
+      }
+      try {
+        restored.push(...(await restoreProject(registryDir, id, option === 'tree' ? { recursive: true } : {})));
+      } catch (error) {
+        if (restored.length === 0) {
+          throw error;
+        }
+        const cause = error instanceof Error ? error.message : String(error);
+        throw new RequestError(409, `restored ${plural(restored.length, 'project')} (${restored.map((p) => p.name).join(', ')}), then could not restore ${id}: ${cause}`, 'Fix the cause for the remaining projects and restore them again; the ones already restored stay restored.');
+      }
+    }
+    restored.forEach((entry) => remembered('restored a project', entry));
+    return ok({ message: `Restored ${plural(restored.length, 'project')}.`, restored: restored.map((entry) => ({ id: entry.id, name: entry.name })) });
   });
 
   kit.route('POST', '/deleted/:ref/restore', async (req) => {

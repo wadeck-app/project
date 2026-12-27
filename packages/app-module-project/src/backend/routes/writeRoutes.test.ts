@@ -388,6 +388,32 @@ describe('remove and restore', () => {
     expect(registry().projects.map((p) => p.name).sort()).toEqual(['base', 'kid']);
   });
 
+  it('restores a selection in one call, a parent before its child, and refuses an empty selection (400, actionable)', async () => {
+    const base = await addProject(world.registryDir, { name: 'base' });
+    const kid = await addProject(world.registryDir, { name: 'kid', parent: 'base' });
+    const other = await addProject(world.registryDir, { name: 'other' });
+    await removeProject(world.registryDir, base.id, { recursive: true });
+    await removeProject(world.registryDir, other.id);
+    const module = makeModule();
+    const empty = await module.call('POST', '/deleted/restore', { body: { ids: [] } });
+    expect(empty.status).toBe(400);
+    expect(empty.body.hint).toContain('Select');
+    // the child is listed first: the route restores the parent first, otherwise the child would be refused
+    const done = await module.call('POST', '/deleted/restore', { body: { ids: [kid.id, base.id, other.id] } });
+    expect(done.status).toBe(200);
+    expect(done.body.message).toBe('Restored 3 projects.');
+    expect(registry().projects.map((p) => p.name).sort()).toEqual(['base', 'kid', 'other']);
+  });
+
+  it('a batch restore with the tree option skips a child already brought back by its parent', async () => {
+    const base = await addProject(world.registryDir, { name: 'base' });
+    const kid = await addProject(world.registryDir, { name: 'kid', parent: 'base' });
+    await removeProject(world.registryDir, base.id, { recursive: true });
+    const done = await makeModule().call('POST', '/deleted/restore', { body: { ids: [base.id, kid.id], option: 'tree' } });
+    expect(done.status).toBe(200);
+    expect(done.body.message).toBe('Restored 2 projects.');
+  });
+
   it('refuses a restore whose name was taken meanwhile (409)', async () => {
     const shop = await addProject(world.registryDir, { name: 'shop' });
     await removeProject(world.registryDir, shop.id);

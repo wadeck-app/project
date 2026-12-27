@@ -48,6 +48,7 @@ describe('route list', () => {
         'GET /importance',
         'GET /health',
         'GET /deleted',
+        'POST /deleted/restore',
         'POST /deleted/:ref/restore',
       ].sort(),
     );

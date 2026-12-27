@@ -28,6 +28,7 @@ Base `/api/modules/project`. Bodies are JSON objects; an unknown field is a 400.
 | `PUT /projects/:ref/paths` | `from`, `to` (move) |
 | `PUT /projects/:ref/main` | `path` |
 | `DELETE /projects/:ref` | `recursive?` (needed with children); goes to the trash |
+| `POST /deleted/restore` | `ids` (the selection of the Trash table), `option?` (`tree` = with the descendants) |
 | `POST /deleted/:ref/restore` | `recursive?` |
 
 Status: 400 invalid, 403 refused origin, 404 unknown (a removed project says it is in the trash), 409 conflict, 415 wrong content type, 422 invalid registry, 503 lock timeout. `?inlineErrors=true` answers a failed read as 200 with `failed`, `httpStatus`, `errorText`; the pages use it so a failing source does not blank the page (a failed change is never answered as data). A form posts its `ref` field; routes accept and ignore it.

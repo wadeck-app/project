@@ -33,6 +33,7 @@ describe('projectRow', () => {
       name: 'shop',
       aliases: ['sh', 'store'],
       aliasesText: 'sh, store',
+      keyText: '-',
       parentId: root.id,
       parentName: 'base',
       labels: ['state::production', 'sandbox'],

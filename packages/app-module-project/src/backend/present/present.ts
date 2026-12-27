@@ -25,6 +25,8 @@ export function projectHref(id: string): string {
 export interface ProjectRow {
   id: string;
   name: string;
+  /** Jira-style key of the project (e.g. TASK), a dash when it has none (a table cell shows text). */
+  keyText: string;
   aliases: string[];
   aliasesText: string;
   parentId?: string;
@@ -60,6 +62,7 @@ export function projectRow(project: Project, registry: Registry): ProjectRow {
   return {
     id: project.id,
     name: project.name,
+    keyText: project.key ?? '-',
     aliases: project.aliases,
     aliasesText: textOf(project.aliases),
     ...(project.parent === undefined ? {} : { parentId: project.parent }),
