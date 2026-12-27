@@ -5,10 +5,10 @@ const registration = vi.hoisted(() => ({
   attemptStagedRegistration: vi.fn(),
   attemptUnregistration: vi.fn(),
 }));
-vi.mock('../AppCoreRegistration.js', () => registration);
+vi.mock('../app-module/AppCoreRegistration.js', () => registration);
 
 const manifest = vi.hoisted(() => ({ resolveAppModuleManifest: vi.fn() }));
-vi.mock('../appModuleManifest.js', () => manifest);
+vi.mock('../app-module/appModuleManifest.js', () => manifest);
 
 describe('project cli register | unregister', () => {
   let h: Harness;

@@ -6,7 +6,7 @@ import { readChannelFromConfig } from '@wadeck-app/shared-cli/ChannelConfig';
 import { cliLogsCommand, cliRollbackCommand, cliUpdateCommand, cliVersionCommand } from '@wadeck-app/shared-cli/CliMetaCommands';
 import type { CommandOutput, PlainCommand } from '../cli-core/command.js';
 import { CliError } from '../cli-core/errors.js';
-import { PACKAGE_NAME, UPDATER_BUNDLE_NAME, ownBundlePath } from '../ownBundle.js';
+import { PACKAGE_NAME, UPDATER_BUNDLE_NAME, ownBundlePath } from '../app-module/ownBundle.js';
 import { selfChecks } from '../selfChecks.js';
 import { currentVersion } from '../version.js';
 import { registerCommand, unregisterCommand } from './appCore.js';

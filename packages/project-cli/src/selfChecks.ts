@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { addAlias, addProject, loadRegistry, resolveReference } from '@wadeck-app/project-sdk';
 import { type SelfCheckResult, leftoverPlatformPackageWarnings, nestedScopeDir, scanLeftoverPlatformPackages, unreadableLeftoverWarnings } from '@wadeck-app/shared-cli';
-import { ownBundlePath } from './ownBundle.js';
+import { ownBundlePath } from './app-module/ownBundle.js';
 import { currentVersion } from './version.js';
 
 type Check = () => Promise<SelfCheckResult>;

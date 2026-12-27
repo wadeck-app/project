@@ -4,7 +4,7 @@ import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { registerWithAppCore } from './AppCoreRegistration.js';
 import { readAppModuleVersion, registerAfterUpdate } from './registerAfterUpdate.js';
-import { removeTempDir } from './testHelpers.js';
+import { removeTempDir } from '../testHelpers.js';
 
 const sdk = vi.hoisted(() => ({
   registerModule: vi.fn(),
