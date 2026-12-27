@@ -31,7 +31,7 @@ export { type AddProjectInput, addAlias, addProject, removeAlias, renameProject,
 export { type RenameSlugOptions, type RenameSlugResult, renameSlug } from './identity/projectSlug.js';
 export { MAX_SLUG_LENGTH, slugify, validateSlug } from './identity/slug.js';
 export { MAX_KEY_LENGTH, MIN_KEY_LENGTH, findProjectByKey, setKey, validateKey } from './identity/projectKey.js';
-export { REMOTE_ID_RULE, remoteOf, remoteProblem, setRemote } from './projectRemote.js';
+export { REMOTE_ID_RULE, remoteOf, remoteProblem, setRemote } from './external/projectRemote.js';
 export { PROJECT_PRIORITIES, type ProjectPriority, compareProjectsByImportance, isProjectPriority, priorityOf, setFavorite, setPriority } from './projects/projectImportance.js';
 export { type ProjectImportance, importanceIndex } from './projects/projectPriority.js';
 export { PROJECT_MODULE_ID, PROJECT_PAGE_PATHS, projectPagePath } from './projects/projectPages.js';
@@ -65,4 +65,4 @@ export {
   mergeLayers,
   validateLayer,
 } from './registry/config.js';
-export { type RelatedItem, type RelatedPanel, assertRelatedResponse, buildRelatedResponse, isModuleUrl, parseRelatedResponse } from './related.js';
+export { type RelatedItem, type RelatedPanel, assertRelatedResponse, buildRelatedResponse, isModuleUrl, parseRelatedResponse } from './external/related.js';

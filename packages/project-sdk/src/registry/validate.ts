@@ -1,4 +1,4 @@
-import { remoteProblem } from '../remoteCheck.js';
+import { remoteProblem } from '../external/remoteCheck.js';
 import { getChain } from '../identity/chain.js';
 import { InvalidPathError, RegistryInvalidError } from '../errors.js';
 import { isIdLike } from '../identity/ids.js';

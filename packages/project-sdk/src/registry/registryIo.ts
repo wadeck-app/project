@@ -1,4 +1,4 @@
-import { remoteProblem } from '../remoteCheck.js';
+import { remoteProblem } from '../external/remoteCheck.js';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { writeFileAtomic } from './atomicWrite.js';

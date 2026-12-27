@@ -1,5 +1,5 @@
-import { InvalidRemoteError } from './errors.js';
-import type { Project, ProjectRemote } from './types.js';
+import { InvalidRemoteError } from '../errors.js';
+import type { Project, ProjectRemote } from '../types.js';
 
 // Pure part of the remote reference (no write path), so that reading the registry can validate it without a cycle with update.ts.
 

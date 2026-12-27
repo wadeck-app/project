@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { InvalidRelatedResponseError, ProjectError } from './errors.js';
+import { InvalidRelatedResponseError, ProjectError } from '../errors.js';
 import { assertRelatedResponse, buildRelatedResponse, isModuleUrl, parseRelatedResponse } from './related.js';
 
 const valid = { title: 'Tasks', items: [{ label: 'Fix it', url: '/modules/task/tasks/a' }] };

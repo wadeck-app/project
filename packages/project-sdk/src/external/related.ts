@@ -1,4 +1,4 @@
-import { InvalidRelatedResponseError } from './errors.js';
+import { InvalidRelatedResponseError } from '../errors.js';
 
 /** One line of a related panel: a link to a page of the app. */
 export interface RelatedItem {
