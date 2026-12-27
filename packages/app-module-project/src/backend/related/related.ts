@@ -1,5 +1,5 @@
 import { InvalidRelatedResponseError, type RelatedPanel, parseRelatedResponse } from '@wadeck-app/project-sdk';
-import { RequestError } from './http/httpError.js';
+import { RequestError } from '../http/httpError.js';
 
 /** The id of this module: it does not ask itself. */
 const SELF = 'project';

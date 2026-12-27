@@ -1,7 +1,7 @@
 import type { ServerResponse } from 'node:http';
 import { describe, expect, it } from 'vitest';
-import { type Behavior, fakeAppCore, json } from './fakeAppCore.js';
-import { RequestError } from './http/httpError.js';
+import { type Behavior, fakeAppCore, json } from '../fakeAppCore.js';
+import { RequestError } from '../http/httpError.js';
 import { NegativeCache, collectRelated } from './related.js';
 
 const panel = (title: string, extra: object = {}) => ({ title, count: 1, items: [{ label: 'one', url: '/modules/x/one' }], ...extra });

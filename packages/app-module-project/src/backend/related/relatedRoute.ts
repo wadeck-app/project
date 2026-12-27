@@ -1,12 +1,12 @@
 import { defaultRegistryDir, loadRegistry } from '@wadeck-app/project-sdk';
-import { appCoreBaseUrl } from './appCore.js';
-import { countTextOf, figureOf } from './present/countText.js';
-import { RequestError } from './http/httpError.js';
+import { appCoreBaseUrl } from '../appCore.js';
+import { countTextOf, figureOf } from '../present/countText.js';
+import { RequestError } from '../http/httpError.js';
 import { NegativeCache, collectRelated } from './related.js';
-import { findLive } from './routes/readRoutes.js';
-import { refOf } from './http/request.js';
-import { type RouteKit, ok } from './http/routeKit.js';
-import type { RelatedResponse } from './http/responses.js';
+import { findLive } from '../routes/readRoutes.js';
+import { refOf } from '../http/request.js';
+import { type RouteKit, ok } from '../http/routeKit.js';
+import type { RelatedResponse } from '../http/responses.js';
 
 // Shared by all requests: a module that has nothing for a project is not asked again for a minute.
 const negativeCache = new NegativeCache();
