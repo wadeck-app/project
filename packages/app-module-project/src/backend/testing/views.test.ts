@@ -186,7 +186,7 @@ describe('dsl-views', () => {
   it.each(viewFiles)('%s: every action used by a form is declared, and every declared action is used', (file) => {
     const document = parseView(file);
     const declared = Object.keys((document['$actions'] ?? {}) as object);
-    const used = [...(collect(document, 'onSubmit') as string[]), ...(collect(document, 'onClick') as string[]), ...(collect(document, 'onClose') as string[])].map((value) => value.replace('$ctx.', ''));
+    const used = [...(collect(document, 'onSubmit') as string[]), ...(collect(document, 'onClick') as string[]), ...(collect(document, 'onClose') as string[]), ...(collect(document, 'action') as unknown[]).filter((value): value is string => typeof value === 'string')].map((value) => value.replace(/^\$(ctx\.)?/, ''));
     expect([...new Set(used)].sort()).toEqual([...declared].sort());
   });
 
@@ -402,7 +402,9 @@ it('every $sources and $actions entry of every view is typed ($type: http)', () 
     const doc = load(readFileSync(join(viewsDir, file), 'utf8')) as Record<string, Record<string, Record<string, unknown> | string> | undefined>;
     for (const block of ['$sources', '$actions', '$queries'] as const) {
       for (const [name, entry] of Object.entries(doc[block] ?? {})) {
-        expect(typeof entry === 'object' && entry['$type'] === 'http', `${file} ${block}.${name} is not typed`).toBe(true);
+        // An action with a resultKey and no url only sets page state (opens or closes a dialog): it has no request, so no $type.
+        const pageState = block === '$actions' && typeof entry === 'object' && typeof entry['resultKey'] === 'string' && entry['url'] === undefined;
+        expect(pageState || (typeof entry === 'object' && entry['$type'] === 'http'), `${file} ${block}.${name} is not typed`).toBe(true);
       }
     }
   }
