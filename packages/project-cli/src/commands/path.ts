@@ -1,7 +1,7 @@
 import { type ToolDirKind, normalizePath, projectToolDir } from '@wadeck-app/project-sdk';
-import type { TargetCommand } from '../command.js';
-import { UsageError } from '../errors.js';
-import { projectFolder } from '../format.js';
+import type { TargetCommand } from '../cli-core/command.js';
+import { UsageError } from '../cli-core/errors.js';
+import { projectFolder } from '../cli-core/format.js';
 
 const KINDS: readonly ToolDirKind[] = ['config', 'data', 'cache', 'logs'];
 const LABEL = 'project path';

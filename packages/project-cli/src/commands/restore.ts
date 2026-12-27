@@ -1,6 +1,6 @@
 import { describeProject, restoreProject } from '@wadeck-app/project-sdk';
-import type { PlainCommand } from '../command.js';
-import { forJson } from '../format.js';
+import type { PlainCommand } from '../cli-core/command.js';
+import { forJson } from '../cli-core/format.js';
 
 export const restoreCommand: PlainCommand = {
   name: 'restore',

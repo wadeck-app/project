@@ -1,6 +1,6 @@
 import { addLabels, describeProject, removeLabels } from '@wadeck-app/project-sdk';
-import type { TargetCommand } from '../command.js';
-import { forJson } from '../format.js';
+import type { TargetCommand } from '../cli-core/command.js';
+import { forJson } from '../cli-core/format.js';
 
 const plural = (count: number): string => `${count} label${count === 1 ? '' : 's'}`;
 

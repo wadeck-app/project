@@ -1,6 +1,6 @@
 import { describeProject, getChain, listProjectTools, priorityOf, toNativePath } from '@wadeck-app/project-sdk';
-import type { TargetCommand } from '../command.js';
-import { forJson, labelList, pathLines, projectFolder } from '../format.js';
+import type { TargetCommand } from '../cli-core/command.js';
+import { forJson, labelList, pathLines, projectFolder } from '../cli-core/format.js';
 import { remoteText } from './remote.js';
 
 export const showCommand: TargetCommand = {

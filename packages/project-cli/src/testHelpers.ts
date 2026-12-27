@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync,
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { defaultRegistryDir, normalizePath, toNativePath } from '@wadeck-app/project-sdk';
-import { run } from './run.js';
+import { run } from './cli-core/run.js';
 
 export interface Outcome {
   code: number;

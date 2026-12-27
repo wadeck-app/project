@@ -1,7 +1,7 @@
 import { type ProjectRemote, describeProject, setRemote } from '@wadeck-app/project-sdk';
-import type { TargetCommand } from '../command.js';
-import { UsageError } from '../errors.js';
-import { forJson } from '../format.js';
+import type { TargetCommand } from '../cli-core/command.js';
+import { UsageError } from '../cli-core/errors.js';
+import { forJson } from '../cli-core/format.js';
 
 export const remoteSetCommand: TargetCommand = {
   name: 'remote set',

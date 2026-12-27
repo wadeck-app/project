@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { UpdateManager, UpdateState } from '@wadeck-app/shared-cli';
 import { COMMANDS } from './commands/index.js';
-import { splitCommand } from './dispatch.js';
+import { splitCommand } from './cli-core/dispatch.js';
 import { isPidAlive as defaultIsPidAlive } from './pidAlive.js';
 import { interruptedUpdateLine, updateNoticeLines } from './updateNotice.js';
 

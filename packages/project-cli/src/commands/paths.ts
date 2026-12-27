@@ -1,6 +1,6 @@
 import { type Project, addPath, describeProject, movePath, normalizePath, removePath, setMain, toNativePath } from '@wadeck-app/project-sdk';
-import type { CommandOutput, TargetCommand } from '../command.js';
-import { forJson, pathLines } from '../format.js';
+import type { CommandOutput, TargetCommand } from '../cli-core/command.js';
+import { forJson, pathLines } from '../cli-core/format.js';
 
 /** The sentence about the change, then the resulting paths of the project; `mutation` is the line for the log. */
 function result(project: Project, sentence: string, mutation: string): CommandOutput {

@@ -1,6 +1,6 @@
 import { describeProject, toNativePath } from '@wadeck-app/project-sdk';
-import type { TargetCommand } from '../command.js';
-import { labelList } from '../format.js';
+import type { TargetCommand } from '../cli-core/command.js';
+import { labelList } from '../cli-core/format.js';
 
 export const resolveCommand: TargetCommand = {
   name: 'resolve',

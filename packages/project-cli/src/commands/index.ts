@@ -1,4 +1,4 @@
-import type { Command } from '../command.js';
+import type { Command } from '../cli-core/command.js';
 import { addCommand } from './add.js';
 import { CLI_COMMANDS } from './cli.js';
 import { aliasAddCommand, aliasRemoveCommand } from './alias.js';

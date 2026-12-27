@@ -1,6 +1,6 @@
 import { type DeletedProject, type Project, filterProjects, loadDeleted, loadRegistry, mainPath, priorityOf, toNativePath } from '@wadeck-app/project-sdk';
-import type { CommandOutput, PlainCommand } from '../command.js';
-import { forJson, table } from '../format.js';
+import type { CommandOutput, PlainCommand } from '../cli-core/command.js';
+import { forJson, table } from '../cli-core/format.js';
 import { remoteCell } from './remote.js';
 
 const HEADER = ['ID', 'NAME', 'KEY', 'ALIASES', 'PARENT', 'LABELS', 'FAV', 'PRIORITY', 'REMOTE', 'MAIN PATH'];

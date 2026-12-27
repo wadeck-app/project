@@ -1,7 +1,7 @@
 import { InvalidLabelError, LabelTakenError, addProject, deriveName, describeProject, normalizePath } from '@wadeck-app/project-sdk';
-import type { PlainCommand } from '../command.js';
-import { UsageError } from '../errors.js';
-import { forJson, labelList, pathLines } from '../format.js';
+import type { PlainCommand } from '../cli-core/command.js';
+import { UsageError } from '../cli-core/errors.js';
+import { forJson, labelList, pathLines } from '../cli-core/format.js';
 
 const LABEL = 'project add';
 

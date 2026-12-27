@@ -1,8 +1,8 @@
 // project cli register | unregister -- tell app-core where the project app-module lives, or remove it.
 import { type AppCoreAttempt, attemptStagedRegistration, attemptUnregistration } from '../AppCoreRegistration.js';
 import { resolveAppModuleManifest } from '../appModuleManifest.js';
-import type { CommandOutput, PlainCommand } from '../command.js';
-import { CliError } from '../errors.js';
+import type { CommandOutput, PlainCommand } from '../cli-core/command.js';
+import { CliError } from '../cli-core/errors.js';
 
 /**
  * Exit 0 when app-core took it, or is absent / not running (`deferred`, `skipped`: nothing to fix, said clearly). `unconfirmed`

@@ -1,6 +1,6 @@
 import { describeProject, removeProject, toNativePath } from '@wadeck-app/project-sdk';
-import type { TargetCommand } from '../command.js';
-import { projectFolder } from '../format.js';
+import type { TargetCommand } from '../cli-core/command.js';
+import { projectFolder } from '../cli-core/format.js';
 
 export const removeCommand: TargetCommand = {
   name: 'remove',

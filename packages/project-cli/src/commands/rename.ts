@@ -1,6 +1,6 @@
 import { renameProject } from '@wadeck-app/project-sdk';
-import type { TargetCommand } from '../command.js';
-import { forJson } from '../format.js';
+import type { TargetCommand } from '../cli-core/command.js';
+import { forJson } from '../cli-core/format.js';
 
 export const renameCommand: TargetCommand = {
   name: 'rename',

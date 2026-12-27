@@ -1,16 +1,16 @@
 import { ProjectError, defaultRegistryDir } from '@wadeck-app/project-sdk';
 import { parseArgs } from './args.js';
 import type { Command, CommandOutput, Context, Io } from './command.js';
-import { COMMANDS } from './commands/index.js';
+import { COMMANDS } from '../commands/index.js';
 import { type Dispatch, splitCommand } from './dispatch.js';
 import { CliError, UsageError } from './errors.js';
 import { argsSyntax, commandHelp, groupHelp, topHelp } from './help.js';
 import { hintFor } from './hints.js';
-import { type InvocationLog, openInvocationLog } from './invocationLog.js';
-import { lockOptions } from './lockNotice.js';
+import { type InvocationLog, openInvocationLog } from '../invocationLog.js';
+import { lockOptions } from '../lockNotice.js';
 import { optionsOf } from './options.js';
 import { resolveTarget } from './target.js';
-import { currentVersion } from './version.js';
+import { currentVersion } from '../version.js';
 
 const EXIT_ERROR = 1;
 const EXIT_USAGE = 2;
