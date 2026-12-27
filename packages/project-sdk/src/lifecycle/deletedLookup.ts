@@ -1,5 +1,5 @@
-import { loadDeleted, loadRegistry } from './registry/registryIo.js';
-import type { Project } from './types.js';
+import { loadDeleted, loadRegistry } from '../registry/registryIo.js';
+import type { Project } from '../types.js';
 
 /**
  * The project with this exact id (not a name, an alias or a prefix), also when it was soft-deleted: tools keep records keyed by project id,

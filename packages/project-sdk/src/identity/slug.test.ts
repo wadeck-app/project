@@ -13,8 +13,8 @@ import {
 import { addProject } from '../projects/projectMutations.js';
 import { renameSlug } from './projectSlug.js';
 import { loadRegistry, registryFilePath } from '../registry/registryIo.js';
-import { removeProject } from '../removal.js';
-import { restoreProject } from '../restore.js';
+import { removeProject } from '../lifecycle/removal.js';
+import { restoreProject } from '../lifecycle/restore.js';
 import { slugify, validateSlug } from './slug.js';
 import { type Workspace, makeProject, makeRegistry, makeWorkspace } from '../testHelpers.js';
 import { getConfigLayers, projectDir, projectToolDir } from '../registry/toolDirs.js';

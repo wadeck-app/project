@@ -17,7 +17,7 @@ export {
 } from './labels/projectLabels.js';
 export { MAX_PROJECT_LABELS } from './labels/projectLabels.js';
 export { type ProjectOption, extractProjectOption, resolveProjectFromArgs } from './identity/projectOption.js';
-export { findProjectIncludingDeleted } from './deletedLookup.js';
+export { findProjectIncludingDeleted } from './lifecycle/deletedLookup.js';
 export { addLabels, removeLabels } from './labels/labelMutations.js';
 export { assertDirectory, isSameOrInside, normalizePath, pathKey, toNativePath } from './paths/paths.js';
 
@@ -36,8 +36,8 @@ export { PROJECT_PRIORITIES, type ProjectPriority, compareProjectsByImportance, 
 export { type ProjectImportance, importanceIndex } from './projects/projectPriority.js';
 export { PROJECT_MODULE_ID, PROJECT_PAGE_PATHS, projectPagePath } from './projects/projectPages.js';
 export { addPath, movePath, removePath, setMain } from './paths/pathMutations.js';
-export { removeProject } from './removal.js';
-export { restoreProject } from './restore.js';
+export { removeProject } from './lifecycle/removal.js';
+export { restoreProject } from './lifecycle/restore.js';
 export { formatQualifiedId, parseQualifiedId, resolveQualifiedId } from './identity/qualifiedId.js';
 export { type Origin, buildOrigin, formatOrigin } from './identity/origin.js';
 

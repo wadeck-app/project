@@ -4,8 +4,8 @@ import { InvalidKeyError, KeyTakenError, RegistryInvalidError, RestoreConflictEr
 import { MAX_KEY_LENGTH, MIN_KEY_LENGTH, findProjectByKey, setKey, validateKey } from './projectKey.js';
 import { addProject } from '../projects/projectMutations.js';
 import { loadRegistry, registryFilePath } from '../registry/registryIo.js';
-import { removeProject } from '../removal.js';
-import { restoreProject } from '../restore.js';
+import { removeProject } from '../lifecycle/removal.js';
+import { restoreProject } from '../lifecycle/restore.js';
 import { type Workspace, makeWorkspace } from '../testHelpers.js';
 import { validateRegistry } from '../registry/validate.js';
 

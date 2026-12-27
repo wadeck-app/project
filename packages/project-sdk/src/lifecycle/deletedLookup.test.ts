@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { findProjectIncludingDeleted } from './deletedLookup.js';
-import { addProject } from './projects/projectMutations.js';
-import { loadDeleted } from './registry/registryIo.js';
+import { addProject } from '../projects/projectMutations.js';
+import { loadDeleted } from '../registry/registryIo.js';
 import { removeProject } from './removal.js';
-import { type Workspace, makeWorkspace } from './testHelpers.js';
+import { type Workspace, makeWorkspace } from '../testHelpers.js';
 
 describe('findProjectIncludingDeleted', () => {
   let ws: Workspace;

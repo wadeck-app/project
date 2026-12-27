@@ -1,13 +1,13 @@
-import { getDescendants } from './identity/chain.js';
-import { AmbiguousReferenceError, InvalidPathError, LabelTakenError, ProjectNotFoundError, RestoreConflictError } from './errors.js';
-import { assertLabelsFree } from './labels/labels.js';
-import { findPathOwner } from './paths/pathOwnership.js';
-import { assertDirectory, pathKey, toNativePath } from './paths/paths.js';
-import { describeProject, projectRef } from './projects/projects.js';
-import { suggest } from './identity/references.js';
-import { loadDeleted } from './registry/registryIo.js';
-import type { DeletedProject, Project, Registry } from './types.js';
-import { type MutationOptions, updateRegistry } from './registry/update.js';
+import { getDescendants } from '../identity/chain.js';
+import { AmbiguousReferenceError, InvalidPathError, LabelTakenError, ProjectNotFoundError, RestoreConflictError } from '../errors.js';
+import { assertLabelsFree } from '../labels/labels.js';
+import { findPathOwner } from '../paths/pathOwnership.js';
+import { assertDirectory, pathKey, toNativePath } from '../paths/paths.js';
+import { describeProject, projectRef } from '../projects/projects.js';
+import { suggest } from '../identity/references.js';
+import { loadDeleted } from '../registry/registryIo.js';
+import type { DeletedProject, Project, Registry } from '../types.js';
+import { type MutationOptions, updateRegistry } from '../registry/update.js';
 
 function notFound(candidates: DeletedProject[], original: string, wanted: string): ProjectNotFoundError {
   const found = suggest({ schemaVersion: 1, projects: candidates }, wanted);

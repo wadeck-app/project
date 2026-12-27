@@ -4,7 +4,7 @@ import { InvalidProjectLabelError, ProjectLabelNotFoundError } from '../errors.j
 import { addLabels, removeLabels } from './labelMutations.js';
 import { addProject, renameProject } from '../projects/projectMutations.js';
 import { deletedFilePath, loadDeleted, loadRegistry, registryFilePath } from '../registry/registryIo.js';
-import { removeProject } from '../removal.js';
+import { removeProject } from '../lifecycle/removal.js';
 import { type Workspace, makeWorkspace } from '../testHelpers.js';
 
 describe('project labels on disk', () => {

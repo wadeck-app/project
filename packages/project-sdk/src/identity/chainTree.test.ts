@@ -3,7 +3,7 @@ import { getAncestors, getChildren, getDescendants } from './chain.js';
 import { DanglingParentError, ParentCycleError } from '../errors.js';
 import { addProject } from '../projects/projectMutations.js';
 import { loadRegistry } from '../registry/registryIo.js';
-import { removeProject } from '../removal.js';
+import { removeProject } from '../lifecycle/removal.js';
 import { type Workspace, makeProject, makeRegistry, makeWorkspace } from '../testHelpers.js';
 
 // root (virtual) -> a -> a1 -> a1x ; root -> b ; other (no relation)

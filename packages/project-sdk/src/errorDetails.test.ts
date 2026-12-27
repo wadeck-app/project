@@ -14,7 +14,7 @@ import { addPath, removePath } from './paths/pathMutations.js';
 import { addProject } from './projects/projectMutations.js';
 import { assertLabelsFree } from './labels/labels.js';
 import { resolveReference } from './identity/references.js';
-import { removeProject } from './removal.js';
+import { removeProject } from './lifecycle/removal.js';
 import { requirePath, resolveScope } from './identity/resolution.js';
 import { makeProject, makeRegistry, makeWorkspace, type Workspace } from './testHelpers.js';
 

@@ -1,11 +1,11 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { AtomicWriteError, HasChildrenError, ProjectNotFoundError } from './errors.js';
-import { addProject } from './projects/projectMutations.js';
-import { deletedFilePath, loadDeleted, loadRegistry, registryFilePath } from './registry/registryIo.js';
+import { AtomicWriteError, HasChildrenError, ProjectNotFoundError } from '../errors.js';
+import { addProject } from '../projects/projectMutations.js';
+import { deletedFilePath, loadDeleted, loadRegistry, registryFilePath } from '../registry/registryIo.js';
 import { removeProject } from './removal.js';
-import { type Workspace, makeWorkspace } from './testHelpers.js';
+import { type Workspace, makeWorkspace } from '../testHelpers.js';
 
 describe('removeProject', () => {
   let ws: Workspace;
