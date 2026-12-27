@@ -1,9 +1,8 @@
 # Tree (nav /tree): the hierarchy of the projects, children under their parent (a virtual project, one without a folder,
-# is marked). TreeView is not used: its selection is a callback, which YAML cannot express, so rows could not navigate, and the
-# route answers a flat list in tree order (name, depth), not nested nodes. A row opens the detail page. A registry edited by hand
-# (a parent that does not exist, a parent cycle) is shown anyway, with a warning badge.
-# A/B VARIANTS (dev builds only, floating dock, id tree-layout): the page holds several layouts for the user to choose from;
-# the losing ones get deleted after the choice. "current" is the page as it was before the review.
+# is marked). TreeView is not used: its nodes carry no link (selection is a callback, which YAML cannot express), and the
+# route answers a flat list in tree order (name, depth), not nested nodes. The Project column shows the depth with the indented
+# `treeLabel` (monospace, so the branches line up). A row opens the detail page. A registry edited by hand (a parent that does
+# not exist, a parent cycle) is shown anyway, with a warning banner.
 $sources:
   tree:
     $type: http
@@ -12,147 +11,43 @@ $sources:
 
 $type: PageContent
 sections:
-  - $type: AbTest
-    id: tree-layout
-    label: Tree layout
-    initial: current
-    variants:
-      current:
-        label: Current
-        hint: The page as it was, the full table with the ID in mono and the path last.
-        view:
-          $type: VerticalStack
-          items:
-            - $type: PageHeader
-              title: Project tree
-              subtitle: Each project under its parent. Open a project to change it.
-            - $type: Badge
-              $if: $sources.tree.errorText
-              label: $sources.tree.errorText
-              variant: danger
-            - $type: Badge
-              $if: $sources.tree.warningsText
-              label: $sources.tree.warningsText
-              variant: warning
-            - $type: Badge
-              $if: $sources.tree.emptyText
-              label: $sources.tree.emptyText
-              variant: info
-            - $type: DataTable
-              $if: $sources.tree.rows
-              rows: $sources.tree.rows
-              navigateTo: '{href}'
-              emptyMessage: No project
-              columns:
-                - { key: 'treeLabel', label: 'Project', mono: true, nowrap: true }
-                - { key: 'id', label: 'ID', mono: true, nowrap: true }
-                - { key: 'descendantCount', label: 'Below', nowrap: true, title: 'Projects below this one, at any depth' }
-                - { key: 'virtualText', label: '', nowrap: true }
-                - { key: 'aliasesText', label: 'Aliases' }
-                - { key: 'labelsText', label: 'Labels' }
-                - { key: 'mainPathText', label: 'Main path', truncate: true, title: '{mainPathText}' }
-      outline:
-        label: Outline
-        hint: Compact outline, only the name, a virtual badge and the labels; ID and folder in the tooltip.
-        view:
-          $type: VerticalStack
-          items:
-            - $type: PageHeader
-              title: Project tree
-              subtitle: Each project under its parent. Hover a name for its ID and folder, click it to open the project.
-            - $type: Badge
-              $if: $sources.tree.errorText
-              label: $sources.tree.errorText
-              variant: danger
-            - $type: Badge
-              $if: $sources.tree.warningsText
-              label: $sources.tree.warningsText
-              variant: warning
-            - $type: Badge
-              $if: $sources.tree.emptyText
-              label: $sources.tree.emptyText
-              variant: info
-            - $type: DataTable
-              $if: $sources.tree.rows
-              rows: $sources.tree.rows
-              navigateTo: '{href}'
-              emptyMessage: No project
-              columns:
-                - { key: 'treeLabel', label: 'Project', nowrap: true, title: '{name} - {id} - {mainPathText}' }
-                - { key: 'virtualText', label: '', nowrap: true, badge: { virtual: info } }
-                - { key: 'labelsText', label: 'Labels', muted: true }
-      levels:
-        label: Levels
-        hint: A Level column gives the depth in figures (0 is a root), the name stays plain.
-        view:
-          $type: VerticalStack
-          items:
-            - $type: PageHeader
-              title: Project tree
-              subtitle: Each project under its parent, with its level (0 is a root). Open a project to change it.
-            - $type: Badge
-              $if: $sources.tree.errorText
-              label: $sources.tree.errorText
-              variant: danger
-            - $type: Badge
-              $if: $sources.tree.warningsText
-              label: $sources.tree.warningsText
-              variant: warning
-            - $type: Badge
-              $if: $sources.tree.emptyText
-              label: $sources.tree.emptyText
-              variant: info
-            - $type: DataTable
-              $if: $sources.tree.rows
-              rows: $sources.tree.rows
-              navigateTo: '{href}'
-              emptyMessage: No project
-              columns:
-                - { key: 'depth', label: 'Level', mono: true, muted: true, width: 16 }
-                - { key: 'name', label: 'Project', nowrap: true, title: '{id}' }
-                - { key: 'virtualText', label: '', nowrap: true, badge: { virtual: info } }
-                - { key: 'labelsText', label: 'Labels' }
-                - { key: 'mainPathText', label: 'Main path', truncate: true, muted: true, title: '{mainPathText}' }
-      expand:
-        label: Expandable
-        hint: Two columns; the chevron of a row unfolds its ID, aliases, labels and folder.
-        view:
-          $type: VerticalStack
-          items:
-            - $type: PageHeader
-              title: Project tree
-              subtitle: Each project under its parent. Unfold a row for its details, click it to open the project.
-            - $type: Badge
-              $if: $sources.tree.errorText
-              label: $sources.tree.errorText
-              variant: danger
-            - $type: Badge
-              $if: $sources.tree.warningsText
-              label: $sources.tree.warningsText
-              variant: warning
-            - $type: Badge
-              $if: $sources.tree.emptyText
-              label: $sources.tree.emptyText
-              variant: info
-            - $type: DataTable
-              $if: $sources.tree.rows
-              rows: $sources.tree.rows
-              navigateTo: '{href}'
-              emptyMessage: No project
-              expandLabel: Show details
-              collapseLabel: Hide details
-              columns:
-                - { key: 'treeLabel', label: 'Project', nowrap: true }
-                - { key: 'virtualText', label: '', nowrap: true, badge: { virtual: info } }
-              expansion:
-                $type: VerticalStack
-                gap: gap-1
-                items:
-                  - $type: Markdown
-                    text: "$concat('**ID** ', $ctx.row.id)"
-                  - $type: Markdown
-                    text: "$concat('**Aliases** ', $ctx.row.aliasesText)"
-                  - $type: Markdown
-                    text: "$concat('**Labels** ', $ctx.row.labelsText)"
-                  - $type: Markdown
-                    text: "$concat('**Main path** ', $ctx.row.mainPathText)"
+  - $type: VerticalStack
+    gap: gap-4
+    items:
+      - $type: PageHeader
+        title: Project tree
+        subtitle: Each project under its parent. Click a project to open it.
+      - $type: Banner
+        $if: $sources.tree.errorText
+        variant: danger
+        items:
+          - $type: Text
+            text: $sources.tree.errorText
+      - $type: Banner
+        $if: $sources.tree.warningsText
+        variant: warning
+        items:
+          - $type: Text
+            text: $sources.tree.warningsText
+      - $type: Banner
+        $if: $sources.tree.emptyText
+        variant: info
+        items:
+          - $type: Text
+            text: $sources.tree.emptyText
+      # The table is drawn once the route answered: rows of skeleton hold its place while it loads.
+      - $type: Skeleton
+        $if: $ctx.$initialLoading
+        count: 5
+        height: 2rem
+      - $type: DataTable
+        $if: $sources.tree.rows
+        rows: $sources.tree.rows
+        navigateTo: '{href}'
+        emptyMessage: No project
+        columns:
+          - { key: 'treeLabel', label: 'Project', mono: true, nowrap: true, title: '{name} - {id}' }
+          - { key: 'virtualText', label: '', nowrap: true, badge: { virtual: info } }
+          - { key: 'descendantCount', label: 'Below', nowrap: true, muted: true, title: 'Projects below this one, at any depth' }
+          - { key: 'labelsText', label: 'Labels', muted: true }
+          - { key: 'mainPathText', label: 'Main path', truncate: true, muted: true, title: '{mainPathText}' }

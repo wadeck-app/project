@@ -256,7 +256,8 @@ const treeRow = (id: string, name: string, depth: number, parentId: string, extr
   id,
   name,
   depth,
-  treeLabel: name,
+  // Same shape as the route (present.ts treeLabel): non-breaking spaces then "|-- " for a child.
+  treeLabel: depth === 0 ? name : `${'\u00a0'.repeat(2)}${'\u00a0'.repeat(4).repeat(depth - 1)}|--\u00a0${name}`,
   parentId,
   childCount: extra.childCount ?? 0,
   descendantCount: extra.descendantCount ?? 0,
