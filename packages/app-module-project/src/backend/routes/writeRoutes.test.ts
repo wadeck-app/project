@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { addProject, loadDeleted, loadRegistry, removeProject, toNativePath } from '@wadeck-app/project-sdk';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { type World, makeModule, makeWorld } from './testKit.js';
+import { type World, makeModule, makeWorld } from '../testKit.js';
 
 let world: World;
 beforeEach(() => {
