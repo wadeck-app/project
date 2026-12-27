@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { defaultRegistryDir } from '@wadeck-app/project-sdk';
 import { UpdateManager } from '@wadeck-app/shared-cli';
-import { showUpdateNotice } from './noticeGlue.js';
+import { showUpdateNotice } from './notices/noticeGlue.js';
 import { PACKAGE_NAME, UPDATER_BUNDLE_NAME, ownBundlePath } from './app-module/ownBundle.js';
 import { reportUnexpected, run } from './cli-core/run.js';
 import { currentVersion } from './version.js';

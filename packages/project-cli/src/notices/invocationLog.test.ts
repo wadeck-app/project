@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { openInvocationLog } from './invocationLog.js';
-import { removeTempDir } from './testHelpers.js';
+import { removeTempDir } from '../testHelpers.js';
 
 interface Entry {
   ts: string;

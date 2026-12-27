@@ -1,5 +1,5 @@
 import type { LockOptions } from '@wadeck-app/project-sdk';
-import type { Io } from './cli-core/command.js';
+import type { Io } from '../cli-core/command.js';
 
 /** Lock options for every registry mutation: a held lock is announced on stderr instead of waiting silently. */
 export function lockOptions(io: Io): LockOptions {

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { UpdateManager } from '@wadeck-app/shared-cli';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { showUpdateNotice } from './noticeGlue.js';
-import { removeTempDir } from './testHelpers.js';
+import { removeTempDir } from '../testHelpers.js';
 
 describe('showUpdateNotice', () => {
   let dir: string;

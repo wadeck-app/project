@@ -1,6 +1,6 @@
 import type { LockOptions, Registry, Scope } from '@wadeck-app/project-sdk';
 import type { Options, OptionSpecs } from './args.js';
-import type { InvocationLog } from '../invocationLog.js';
+import type { InvocationLog } from '../notices/invocationLog.js';
 
 /** Where the CLI writes: one line per call, the newline is added by the writer. */
 export interface Io {
