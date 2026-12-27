@@ -1,9 +1,9 @@
 import { InvalidLabelError } from './errors.js';
 import { generateId } from './identity/ids.js';
-import { assertLabelsFree, normalizeLabel } from './labels.js';
+import { assertLabelsFree, normalizeLabel } from './labels/labels.js';
 import { assertPathFree } from './paths/pathOwnership.js';
 import { assertDirectory, pathKey } from './paths/paths.js';
-import { MAX_PROJECT_LABELS, assertLabelCount, normalizeLabelSet } from './projectLabels.js';
+import { MAX_PROJECT_LABELS, assertLabelCount, normalizeLabelSet } from './labels/projectLabels.js';
 import { resolveReference } from './identity/references.js';
 import { loadDeleted } from './registry/registryIo.js';
 import type { Project } from './types.js';

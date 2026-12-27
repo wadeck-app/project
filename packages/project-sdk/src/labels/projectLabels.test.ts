@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { InvalidLabelSelectorError, InvalidProjectLabelError } from './errors.js';
+import { InvalidLabelSelectorError, InvalidProjectLabelError } from '../errors.js';
 import { filterProjects, formatLabel, hasLabel, labelsOf, matchesSelectors, normalizeProjectLabel, parseLabel, validateProjectLabels } from './projectLabels.js';
-import { makeProject, makeRegistry } from './testHelpers.js';
+import { makeProject, makeRegistry } from '../testHelpers.js';
 
 describe('parseLabel', () => {
   it('parses key::value and bare values, lowercased and trimmed', () => {

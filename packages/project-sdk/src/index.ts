@@ -3,7 +3,7 @@ export type { DeletedProject, DeletedRegistry, Project, ProjectPath, ProjectRemo
 
 export { defaultRegistryDir } from './registry/registryDir.js';
 export { generateId, isIdLike } from './identity/ids.js';
-export { type LabelKind, deriveName, normalizeLabel } from './labels.js';
+export { type LabelKind, deriveName, normalizeLabel } from './labels/labels.js';
 export { describeProject, isVirtual, mainPath } from './projects.js';
 export {
   type ParsedLabel,
@@ -14,11 +14,11 @@ export {
   matchesSelectors,
   normalizeProjectLabel,
   parseLabel,
-} from './projectLabels.js';
-export { MAX_PROJECT_LABELS } from './projectLabels.js';
+} from './labels/projectLabels.js';
+export { MAX_PROJECT_LABELS } from './labels/projectLabels.js';
 export { type ProjectOption, extractProjectOption, resolveProjectFromArgs } from './identity/projectOption.js';
 export { findProjectIncludingDeleted } from './deletedLookup.js';
-export { addLabels, removeLabels } from './labelMutations.js';
+export { addLabels, removeLabels } from './labels/labelMutations.js';
 export { assertDirectory, isSameOrInside, normalizePath, pathKey, toNativePath } from './paths/paths.js';
 
 export { writeFileAtomic, type AtomicWriteOptions } from './registry/atomicWrite.js';

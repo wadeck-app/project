@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { InvalidLabelError, LabelTakenError } from './errors.js';
+import { InvalidLabelError, LabelTakenError } from '../errors.js';
 import { assertLabelsFree, deriveName, findLabelOwner, normalizeLabel } from './labels.js';
-import type { Project, Registry } from './types.js';
+import type { Project, Registry } from '../types.js';
 
 function project(overrides: Partial<Project>): Project {
   return { id: '3fa9c1d2', name: 'shop', aliases: ['sh'], paths: [], createdAt: '2026-10-24T00:00:00.000Z', ...overrides };
