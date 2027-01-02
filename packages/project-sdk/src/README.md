@@ -8,6 +8,7 @@ The shared project concept: registry on disk, project identity and resolution, p
 - `labels/`: names, aliases, labels and selectors.
 - `projects/`: project entry readers, add/edit, importance, priority, app module pages.
 - `lifecycle/`: soft delete, restore, lookup of deleted projects.
+- `operations/`: changes as data, applied on each machine.
 - `external/`: remote reference (same project on another machine) and the related-panels contract.
 - `index.ts`: public exports.
 - `errors.ts`: every error class of the SDK, with its fix message.

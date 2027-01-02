@@ -1,4 +1,4 @@
-import { InvalidLabelError, LabelTakenError } from '../errors.js';
+import { InvalidIdError, InvalidLabelError, LabelTakenError } from '../errors.js';
 import { generateId } from '../identity/ids.js';
 import { assertLabelsFree, normalizeLabel } from '../labels/labels.js';
 import { assertPathFree } from '../paths/pathOwnership.js';
@@ -59,8 +59,20 @@ function projectToAttach(registry: Registry, input: AddProjectInput, name: strin
   return found;
 }
 
+/** Values decided by the machine that created the project, so every machine writes the same entry. */
+export interface ImposedProject {
+  id: string;
+  createdAt: string;
+  virtual: boolean;
+}
+
+export interface AddProjectOptions extends MutationOptions {
+  imposed?: ImposedProject;
+}
+
 /** Registers a project, or attaches the folder to the same-named project that has none on this machine. A project without path is "virtual". Its slug is `input.slug` or slugify(name) (omitted when empty). */
-export function addProject(registryDir: string, input: AddProjectInput, options: MutationOptions = {}): Promise<Project> {
+export function addProject(registryDir: string, input: AddProjectInput, options: AddProjectOptions = {}): Promise<Project> {
+  const { imposed, ...mutation } = options;
   return updateRegistry(
     registryDir,
     (registry) => {
@@ -87,7 +99,10 @@ export function addProject(registryDir: string, input: AddProjectInput, options:
         assertDirectory(path);
       }
       const takenIds = new Set([...registry.projects, ...loadDeleted(registryDir).projects].flatMap((p) => [p.id, ...(p.formerIds ?? [])]));
-      const id = generateId((candidate) => takenIds.has(candidate));
+      if (imposed !== undefined && takenIds.has(imposed.id)) {
+        throw new InvalidIdError(`the id ${imposed.id} is already used by a live or deleted project of this registry; nothing was written`);
+      }
+      const id = imposed?.id ?? generateId((candidate) => takenIds.has(candidate));
       const project: Project = {
         id,
         name,
@@ -97,13 +112,13 @@ export function addProject(registryDir: string, input: AddProjectInput, options:
         paths: path === undefined ? [] : [{ path, main: true }],
         labels,
         ...(input.git === undefined ? {} : { git: input.git }),
-        virtual: path === undefined,
-        createdAt: new Date().toISOString(),
+        virtual: imposed?.virtual ?? path === undefined,
+        createdAt: imposed?.createdAt ?? new Date().toISOString(),
       };
       registry.projects.push(project);
       return { result: project, pathsToCheck: path === undefined ? [] : [pathKey(path)] };
     },
-    options,
+    mutation,
   );
 }
 

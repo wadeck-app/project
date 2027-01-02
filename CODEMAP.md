@@ -24,6 +24,7 @@ Quick inventory of the project repo: the shared project registry, its CLI and it
 | Folders of a project (canonical form, ownership, mutations) | `project-sdk/src/paths/` |
 | Names, aliases, labels, selectors | `project-sdk/src/labels/` |
 | Add, rename, parent, favorite, priority | `project-sdk/src/projects/` |
+| A change of the registry as data (replication) | `project-sdk/src/operations/` |
 | Soft delete, restore | `project-sdk/src/lifecycle/` |
 | Remote (same project on another machine), related-panels contract | `project-sdk/src/external/` |
 | Every SDK error and its fix message | `project-sdk/src/errors.ts` |

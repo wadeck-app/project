@@ -18,7 +18,7 @@ function collectSubtree(registry: Registry, root: Project): Project[] {
  * A project with children is refused unless `recursive` (then all descendants are deleted with it).
  * Returns the deleted entries, the requested project first.
  */
-export function removeProject(registryDir: string, ref: string, flags: { recursive?: boolean } = {}, options: MutationOptions = {}): Promise<DeletedProject[]> {
+export function removeProject(registryDir: string, ref: string, flags: { recursive?: boolean; deletedAt?: string } = {}, options: MutationOptions = {}): Promise<DeletedProject[]> {
   return updateRegistry(
     registryDir,
     (registry) => {
@@ -32,7 +32,7 @@ export function removeProject(registryDir: string, ref: string, flags: { recursi
           { project: projectRef(project), children: subtree.slice(1).map(projectRef) },
         );
       }
-      const deletedAt = new Date().toISOString();
+      const deletedAt = flags.deletedAt ?? new Date().toISOString();
       const removed = subtree.map((p) => ({ ...p, deletedAt }));
       registry.projects = registry.projects.filter((p) => !subtree.includes(p));
       return { result: removed, removed };

@@ -41,6 +41,8 @@ export { restoreProject } from './lifecycle/restore.js';
 export { formatQualifiedId, parseQualifiedId, resolveQualifiedId } from './identity/qualifiedId.js';
 export { type Origin, buildOrigin, formatOrigin } from './identity/origin.js';
 
+export type { ProjectOperation } from './operations/operation.js';
+export { applyOperation } from './operations/applyOperation.js';
 export { findProjectById, levenshtein, resolveReference } from './identity/references.js';
 export {
   type PathMatch,
