@@ -38,7 +38,7 @@ One project, one id on every machine. `project` becomes a replicated tool like `
 3. Rename `projects/<old>-<slug>`, rewrite `registry.json`, `parent`, `deleted_projects.json` and the references below.
 4. Record the old id in `formerIds`: `-p <old>` and old page addresses keep resolving.
 5. Task data is renamed, not merged: data that differs between machines is a `task` matter (TASK-135).
-6. Projects that exist on one machine only (thinkcentre `todo`, `test-remote`; mac-m2 `flow-probe`) are published once, on their machine, after opt-in: `project replication publish -p <name>` (parent first).
+6. Projects that exist on one machine only (thinkcentre `todo`, `test-remote`; mac-m2 `flow-probe`) are published once, on their machine, after opt-in: `project replication publish <name>` (parent first).
 7. `flow` workers and daemons restarted.
 
 Released for former ids: `queue-cli` 2027.1.2-415-fb0dbde3 or later, needed on every machine (yoga6 only so far). It reads rows stored under an old id, so `queue` need not be drained; `when:` conditions naming an old id are still rewritten by hand.
