@@ -49,9 +49,9 @@ Measured on yoga6 (19 live, 529 deleted projects):
 | `~/.config/project/projects/<id>-<slug>/` | data and config of every tool | rename | project |
 | `registry.json` (`id`, `parent`) | registry | rewrite | project |
 | `~/.config/queue/subscribers.yml` | `when: payload.projectId=<id>` (machine-factory) | rewrite, else silently stops matching | queue / subscriber author |
-| `~/.config/queue/wal.ndjson`, `history/` | events not yet delivered, past events | to confirm | queue |
-| `~/.config/flow/executions/`, `worker-sources.json` | running and paused flows, worker sources | to confirm | flow |
-| `~/.config/task/actor/*.json`, task files | recorded event payloads | history, to confirm | task |
+| `~/.config/queue/wal.ndjson`, `history/` | events not yet delivered, past events | see below | queue |
+| `~/.config/flow/executions/`, `worker-sources.json` | running and paused flows, worker sources | see below | flow |
+| `~/.config/task/actor/*.json`, task files | recorded event payloads | see below | task |
 | `machine/log`, tool logs, app-core module cache | history, generated | leave | none |
 
 Answers of the owners:
