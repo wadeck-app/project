@@ -39,6 +39,11 @@ function checkIdentity(project: Project): void {
       `${describe(project)} has id '${project.id}', which is not 8 lowercase hex characters; ids are generated and immutable, restore the entry from a backup`,
     );
   }
+  for (const former of project.formerIds ?? []) {
+    if (!isIdLike(former)) {
+      throw new RegistryInvalidError(`${describe(project)} has the former id '${former}', which is not 8 lowercase hex characters; remove it from 'formerIds'`);
+    }
+  }
   checkLabel(project, 'name', project.name);
   project.aliases.forEach((alias) => checkLabel(project, 'alias', alias));
   validateProjectLabels(project);
@@ -73,7 +78,7 @@ function checkIdentity(project: Project): void {
 function checkLabelsUnique(projects: Project[]): void {
   const owners = new Map<string, Project>();
   for (const project of projects) {
-    for (const label of [project.id, project.name, ...project.aliases]) {
+    for (const label of [project.id, ...(project.formerIds ?? []), project.name, ...project.aliases]) {
       const owner = owners.get(label);
       if (owner !== undefined) {
         const where = owner === project ? `twice in ${describe(project)}` : `by ${describe(owner)} and by ${describe(project)}`;

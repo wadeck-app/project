@@ -44,8 +44,13 @@ function notFound(registry: Registry, original: string, reference: string): Proj
   });
 }
 
+/** The live project with exactly this id, or that had it before the ids were aligned across machines. For a tool that stored an id. */
+export function findProjectById(registry: Registry, id: string): Project | undefined {
+  return registry.projects.find((p) => p.id === id) ?? registry.projects.find((p) => (p.formerIds ?? []).includes(id));
+}
+
 /**
- * Resolves a --project reference: exact name or alias, else exact id, else unique id prefix (min 4 chars). Case-insensitive.
+ * Resolves a --project reference: exact name or alias, else exact id or former id, else unique id prefix (min 4 chars). Case-insensitive.
  * Never guesses: a miss lists suggestions in the message only.
  */
 export function resolveReference(registry: Registry, ref: string): Project {
@@ -54,7 +59,7 @@ export function resolveReference(registry: Registry, ref: string): Project {
     throw new ProjectNotFoundError("the project reference is empty; pass a project name, alias or id, see 'project list'", { ref, suggestions: [] });
   }
   const byLabel = registry.projects.filter((p) => p.name === reference || p.aliases.includes(reference));
-  const exact = byLabel.length > 0 ? byLabel : registry.projects.filter((p) => p.id === reference);
+  const exact = byLabel.length > 0 ? byLabel : [findProjectById(registry, reference)].filter((p) => p !== undefined);
   const matches =
     exact.length > 0 || reference.length < MIN_PREFIX_LENGTH ? exact : registry.projects.filter((p) => p.id.startsWith(reference));
   if (matches.length === 0) {

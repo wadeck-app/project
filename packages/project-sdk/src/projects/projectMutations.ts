@@ -1,4 +1,4 @@
-import { InvalidLabelError } from '../errors.js';
+import { InvalidLabelError, LabelTakenError } from '../errors.js';
 import { generateId } from '../identity/ids.js';
 import { assertLabelsFree, normalizeLabel } from '../labels/labels.js';
 import { assertPathFree } from '../paths/pathOwnership.js';
@@ -6,10 +6,10 @@ import { assertDirectory, pathKey } from '../paths/paths.js';
 import { MAX_PROJECT_LABELS, assertLabelCount, normalizeLabelSet } from '../labels/projectLabels.js';
 import { resolveReference } from '../identity/references.js';
 import { loadDeleted } from '../registry/registryIo.js';
-import type { Project } from '../types.js';
+import type { Project, Registry } from '../types.js';
 import { slugify, validateSlug } from '../identity/slug.js';
 import { type MutationOptions, updateRegistry } from '../registry/update.js';
-import { describeProject } from './projects.js';
+import { describeProject, projectRef } from './projects.js';
 
 export interface AddProjectInput {
   name: string;
@@ -25,12 +25,53 @@ export interface AddProjectInput {
   labels?: string[];
 }
 
-/** Registers a project. A project without path is "virtual". Its slug is `input.slug` or slugify(name) (omitted when empty). */
+/**
+ * The project that `input` designates and that has no folder on this machine (`virtual: false`, no path): the folder is attached to it,
+ * so a project keeps one id on every machine. Undefined when `input` describes a new project.
+ */
+function projectToAttach(registry: Registry, input: AddProjectInput, name: string): Project | undefined {
+  if (input.path === undefined) {
+    return undefined;
+  }
+  const waiting = registry.projects.filter((p) => p.virtual === false && p.paths.length === 0);
+  const found = waiting.find((p) => p.name === name);
+  if (found === undefined) {
+    const sameGit = input.git === undefined ? undefined : waiting.find((p) => p.git === input.git);
+    if (sameGit !== undefined) {
+      throw new LabelTakenError(
+        `the project ${describeProject(sameGit)} has the same git value and no folder on this machine; add this folder to it with: project add <dir> --name ${sameGit.name}`,
+        { label: sameGit.name, kind: 'name', owner: projectRef(sameGit) },
+      );
+    }
+    return undefined;
+  }
+  const extra = [
+    ...(input.aliases?.length ? ['aliases'] : []),
+    ...(input.labels?.length ? ['labels'] : []),
+    ...(['slug', 'parent', 'git'] as const).filter((key) => input[key] !== undefined),
+  ];
+  if (extra.length > 0) {
+    throw new LabelTakenError(
+      `the project ${describeProject(found)} already exists without a folder on this machine; adding a folder to it cannot also set ${extra.join(', ')}: run project add without them, then change them with their own command`,
+      { label: name, kind: 'name', owner: projectRef(found) },
+    );
+  }
+  return found;
+}
+
+/** Registers a project, or attaches the folder to the same-named project that has none on this machine. A project without path is "virtual". Its slug is `input.slug` or slugify(name) (omitted when empty). */
 export function addProject(registryDir: string, input: AddProjectInput, options: MutationOptions = {}): Promise<Project> {
   return updateRegistry(
     registryDir,
     (registry) => {
       const name = normalizeLabel(input.name, 'name');
+      const existing = projectToAttach(registry, input, name);
+      if (existing !== undefined) {
+        const attached = assertPathFree(registry, input.path!);
+        assertDirectory(attached);
+        existing.paths = [{ path: attached, main: true }];
+        return { result: existing, pathsToCheck: [pathKey(attached)] };
+      }
       if (input.slug !== undefined) {
         validateSlug(input.slug);
       }
@@ -45,7 +86,7 @@ export function addProject(registryDir: string, input: AddProjectInput, options:
         path = assertPathFree(registry, input.path);
         assertDirectory(path);
       }
-      const takenIds = new Set([...registry.projects.map((p) => p.id), ...loadDeleted(registryDir).projects.map((p) => p.id)]);
+      const takenIds = new Set([...registry.projects, ...loadDeleted(registryDir).projects].flatMap((p) => [p.id, ...(p.formerIds ?? [])]));
       const id = generateId((candidate) => takenIds.has(candidate));
       const project: Project = {
         id,
@@ -56,6 +97,7 @@ export function addProject(registryDir: string, input: AddProjectInput, options:
         paths: path === undefined ? [] : [{ path, main: true }],
         labels,
         ...(input.git === undefined ? {} : { git: input.git }),
+        virtual: path === undefined,
         createdAt: new Date().toISOString(),
       };
       registry.projects.push(project);

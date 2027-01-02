@@ -26,6 +26,10 @@ export interface Project {
   key?: string;
   /** Where the same project lives on another machine (see projectRemote.ts). Missing on the machine that holds the project itself. */
   remote?: ProjectRemote;
+  /** Ids this project had before the ids were aligned across machines: a reference to one still resolves. Missing = never changed. */
+  formerIds?: string[];
+  /** true: created without a folder, on purpose. false: a project with folders, so one without paths only has none on this machine and `project add` attaches to it. Missing (written before this field): unknown, never attached. */
+  virtual?: boolean;
   createdAt: string;
 }
 

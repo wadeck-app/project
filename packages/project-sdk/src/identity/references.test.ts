@@ -104,3 +104,10 @@ describe('resolveReference', () => {
     });
   });
 });
+
+describe('resolveReference with former ids', () => {
+  it('resolves an id the project had before', () => {
+    const moved = makeProject(0x11111111, { name: 'moved', formerIds: ['22222222'] });
+    expect(resolveReference(makeRegistry(moved), '22222222')).toBe(moved);
+  });
+});

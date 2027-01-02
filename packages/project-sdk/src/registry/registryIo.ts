@@ -62,6 +62,12 @@ function projectProblem(value: unknown, withDeletedAt: boolean): string | undefi
       return `has a 'remote' that is not valid: ${problem}`;
     }
   }
+  if (value['formerIds'] !== undefined && !isStringArray(value['formerIds'])) {
+    return "has a 'formerIds' that is not an array of strings";
+  }
+  if (value['virtual'] !== undefined && typeof value['virtual'] !== 'boolean') {
+    return "has a 'virtual' that is not true or false";
+  }
   for (const key of ['parent', 'git', 'slug'] as const) {
     if (value[key] !== undefined && typeof value[key] !== 'string') {
       return `has a non-string '${key}'`;
