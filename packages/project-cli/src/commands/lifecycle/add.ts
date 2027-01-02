@@ -1,4 +1,5 @@
-import { InvalidLabelError, LabelTakenError, addProject, deriveName, describeProject, normalizePath } from '@wadeck-app/project-sdk';
+import { InvalidLabelError, LabelTakenError, deriveName, describeProject, normalizePath } from '@wadeck-app/project-sdk';
+import { addProject } from '@wadeck-app/project-replication';
 import type { PlainCommand } from '../../cli-core/command.js';
 import { UsageError } from '../../cli-core/errors.js';
 import { forJson, labelList, pathLines } from '../../cli-core/format.js';

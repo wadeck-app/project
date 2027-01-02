@@ -1,4 +1,5 @@
-import { describeProject, priorityOf, setFavorite, setPriority } from '@wadeck-app/project-sdk';
+import { describeProject, priorityOf } from '@wadeck-app/project-sdk';
+import { setFavorite, setPriority } from '@wadeck-app/project-replication';
 import type { ProjectPriority } from '@wadeck-app/project-sdk';
 import type { TargetCommand } from '../../cli-core/command.js';
 import { forJson } from '../../cli-core/format.js';

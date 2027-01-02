@@ -20,7 +20,8 @@ One project, one id on every machine. `project` becomes a replicated tool like `
 - Every stamp (time, author, ids) comes from the message, never from the applying machine; redelivery is idempotent by state (lessons of `task`).
 - Actors have separate queues: a `task` message may arrive before the `project add` it depends on (to settle with `task-owner`).
 - Opt-in per machine, off by default, turned on after the migration.
-- The machine client is not a dependency of `project-sdk`: operations are pure there, the sender and actor live outside it.
+- The machine client is not a dependency of `project-sdk`: operations are pure there; the sender is `project-replication`, the actor is in `project-cli`.
+- The sender tries the write on a copy of the registry first (same refusals as a local write).
 
 ## `project add`
 
@@ -39,6 +40,8 @@ One project, one id on every machine. `project` becomes a replicated tool like `
 5. Task data is renamed, not merged: data that differs between machines is a `task` matter (TASK-135).
 6. Projects that exist on one machine only (thinkcentre `todo`, `test-remote`; mac-m2 `flow-probe`) are published once.
 7. `flow` workers and daemons restarted.
+
+Released for former ids: `queue-cli` 2027.1.2-415-fb0dbde3 or later, needed on every machine (yoga6 only so far). It reads rows stored under an old id, so `queue` need not be drained; `when:` conditions naming an old id are still rewritten by hand.
 
 ## Inventory of what is keyed by the id
 

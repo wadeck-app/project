@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@wadeck-app/app-core-sdk": "latest",
+    "@wadeck-app/project-replication": "*",
     "@wadeck-app/project-sdk": "*",
     "@wadeck-app/shared-cli": "latest",
     "@wadeck-app/shared-updater": "latest"

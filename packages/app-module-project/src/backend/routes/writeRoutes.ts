@@ -1,28 +1,5 @@
-import {
-  type Project,
-  addAlias,
-  addLabels,
-  addPath,
-  addProject,
-  defaultRegistryDir,
-  loadDeleted,
-  loadRegistry,
-  movePath,
-  normalizePath,
-  removeAlias,
-  removeLabels,
-  removePath,
-  removeProject,
-  renameProject,
-  renameSlug,
-  restoreProject,
-  setFavorite,
-  setGit,
-  setMain,
-  setParent,
-  setPriority,
-  toNativePath,
-} from '@wadeck-app/project-sdk';
+import { type Project, addPath, defaultRegistryDir, loadDeleted, loadRegistry, movePath, normalizePath, removePath, setMain, toNativePath } from '@wadeck-app/project-sdk';
+import { addAlias, addLabels, addProject, removeAlias, removeLabels, removeProject, renameProject, renameSlug, restoreProject, setFavorite, setGit, setParent, setPriority } from '@wadeck-app/project-replication';
 import type { ProjectPriority } from '@wadeck-app/project-sdk';
 import { parseBody } from '../http/body.js';
 import { RequestError } from '../http/httpError.js';

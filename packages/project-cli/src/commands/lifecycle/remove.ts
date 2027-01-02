@@ -1,4 +1,5 @@
-import { describeProject, removeProject, toNativePath } from '@wadeck-app/project-sdk';
+import { describeProject, toNativePath } from '@wadeck-app/project-sdk';
+import { removeProject } from '@wadeck-app/project-replication';
 import type { TargetCommand } from '../../cli-core/command.js';
 import { projectFolder } from '../../cli-core/format.js';
 

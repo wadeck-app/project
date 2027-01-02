@@ -6,6 +6,7 @@ Quick inventory of the project repo: the shared project registry, its CLI and it
 
 | Package | What | Entry |
 |---|---|---|
+| `packages/project-replication` | sending side of the replication: the SDK write functions, sent to every machine when replication is on (private, bundled) | `src/index.ts` |
 | `packages/project-sdk` | registry on disk, resolution, mutations, contracts (`@wadeck-app/project-sdk`) | `src/index.ts` |
 | `packages/project-cli` | the `project` command and its background updater | `src/main.ts`, `src/project-updater-entry.ts` |
 | `packages/app-module-project` | app-core module: pages, routes, views | `src/backend/index.ts`, `manifest.json` |

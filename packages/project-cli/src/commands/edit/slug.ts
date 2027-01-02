@@ -1,4 +1,5 @@
-import { describeProject, normalizePath, renameSlug, toNativePath } from '@wadeck-app/project-sdk';
+import { describeProject, normalizePath, toNativePath } from '@wadeck-app/project-sdk';
+import { renameSlug } from '@wadeck-app/project-replication';
 import type { TargetCommand } from '../../cli-core/command.js';
 import { forJson, projectFolder } from '../../cli-core/format.js';
 

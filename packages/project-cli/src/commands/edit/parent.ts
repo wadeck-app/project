@@ -1,4 +1,5 @@
-import { describeProject, resolveReference, setParent } from '@wadeck-app/project-sdk';
+import { describeProject, resolveReference } from '@wadeck-app/project-sdk';
+import { setParent } from '@wadeck-app/project-replication';
 import type { TargetCommand } from '../../cli-core/command.js';
 import { forJson } from '../../cli-core/format.js';
 

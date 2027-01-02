@@ -1,4 +1,5 @@
-import { describeProject, restoreProject } from '@wadeck-app/project-sdk';
+import { describeProject } from '@wadeck-app/project-sdk';
+import { restoreProject } from '@wadeck-app/project-replication';
 import type { PlainCommand } from '../../cli-core/command.js';
 import { forJson } from '../../cli-core/format.js';
 

@@ -1,4 +1,4 @@
-import { renameProject } from '@wadeck-app/project-sdk';
+import { renameProject } from '@wadeck-app/project-replication';
 import type { TargetCommand } from '../../cli-core/command.js';
 import { forJson } from '../../cli-core/format.js';
 
