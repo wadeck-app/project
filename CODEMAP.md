@@ -32,6 +32,7 @@ Quick inventory of the project repo: the shared project registry, its CLI and it
 | A CLI command | `project-cli/src/commands/<category>/` (`index.ts` lists them) |
 | Lock wait, update notice, invocation log | `project-cli/src/notices/` |
 | App module shipped with the CLI, registration after update | `project-cli/src/app-module/` |
+| Replication actor (receiving side) | `project-cli/src/actor/` |
 | Background updater | `project-cli/src/updater/` |
 | Whole-CLI, bundle, workflow tests | `project-cli/src/e2e/` |
 | Bundle build | `project-cli/ci/scripts/bundle.ts` |

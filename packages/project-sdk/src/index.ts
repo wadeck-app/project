@@ -43,6 +43,8 @@ export { type Origin, buildOrigin, formatOrigin } from './identity/origin.js';
 
 export type { ProjectOperation } from './operations/operation.js';
 export { applyOperation } from './operations/applyOperation.js';
+export { ACTOR_NAME, OPERATION_SCHEMA, WIRE_FIELDS, type OperationMessage, type WireFieldKind, decodeOperation, encodeOperation, isKnownOperation, parseOperationCommand } from './operations/wire.js';
+export { isReplicationOn, replicationFilePath } from './operations/replication.js';
 export { findProjectById, levenshtein, resolveReference } from './identity/references.js';
 export {
   type PathMatch,

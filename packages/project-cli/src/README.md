@@ -4,6 +4,8 @@ The `project` command line: parsing, commands, update, and the registration of t
 
 - `main.ts`: entry of the CLI (bundled to `project.cjs`).
 - `project-updater-entry.ts`: entry of the background updater (bundled to `project-updater.cjs`).
+- `project-actor-entry.ts`: entry of the replication actor (bundled to `project-actor.cjs`).
+- `actor/`: applies the replicated registry operations sent by other machines.
 - `cli-core/`: the command framework (parsing, dispatch, help, errors, output).
 - `commands/`: one file per command, grouped by category.
 - `notices/`: what is told to the person at the terminal and written to the log (lock wait, update notices, invocation log).

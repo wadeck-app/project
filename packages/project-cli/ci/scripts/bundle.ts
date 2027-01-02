@@ -1,7 +1,7 @@
 /**
  * Bundles the project CLI and its updater into self-contained CommonJS files (the SDK and the shared libraries are inlined).
  * Bundles directly from the TypeScript sources (no prior tsc build required).
- * Output: dist-bundle/project.cjs, dist-bundle/project-updater.cjs and dist-bundle/app-module/ (the packaged app-module-project)
+ * Output: dist-bundle/project.cjs, dist-bundle/project-updater.cjs, dist-bundle/project-actor.cjs and dist-bundle/app-module/ (the packaged app-module-project)
  * Usage:  BUNDLE_VERSION=<version> npx tsx ci/scripts/bundle.ts
  */
 import { build } from 'esbuild';
@@ -37,6 +37,7 @@ const updaterFile = path.join(root, 'dist-bundle/project-updater.cjs');
 await Promise.all([
   build({ ...options, entryPoints: [path.join(root, 'src/main.ts')], outfile: path.join(root, 'dist-bundle/project.cjs') }),
   build({ ...options, entryPoints: [path.join(root, 'src/project-updater-entry.ts')], outfile: updaterFile }),
+  build({ ...options, entryPoints: [path.join(root, 'src/project-actor-entry.ts')], outfile: path.join(root, 'dist-bundle/project-actor.cjs') }),
 ]);
 
 // The app-module is built by its own package: `npm run bundle` there runs `app-core-cli package` (backend bundle, views, packaged

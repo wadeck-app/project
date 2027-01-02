@@ -391,3 +391,15 @@ export class KeyTakenError extends ProjectError {
     this.owner = details.owner;
   }
 }
+
+export class InvalidOperationError extends ProjectError {
+  constructor(op: string, reason: string) {
+    super('INVALID_OPERATION', `The replicated operation "${op}" cannot be read: ${reason}. Update project on the sending and receiving machines (project cli update).`);
+  }
+}
+
+export class ReplicationConfigError extends ProjectError {
+  constructor(file: string) {
+    super('REPLICATION_CONFIG', `${file} is not {"enabled": true} or {"enabled": false}. Fix the file, or delete it to leave the replication off.`);
+  }
+}

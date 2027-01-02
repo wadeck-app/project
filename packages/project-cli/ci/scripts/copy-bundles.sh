@@ -8,6 +8,7 @@ BUNDLE_DIST="packages/project-cli/dist-bundle"
 
 cp "$BUNDLE_DIST/project.cjs" packages/project-cli-dist/project.cjs
 cp "$BUNDLE_DIST/project-updater.cjs" packages/project-cli-dist/project-updater.cjs
+cp "$BUNDLE_DIST/project-actor.cjs" packages/project-cli-dist/project-actor.cjs
 cp -r "$BUNDLE_DIST/app-module" packages/project-cli-dist/app-module
 cp packages/project-cli/README.md packages/project-cli-dist/README.md
 echo "project bundles copied"
