@@ -14,6 +14,7 @@ import { pathsAddCommand, pathsMainCommand, pathsMoveCommand, pathsRemoveCommand
 import { removeCommand } from './lifecycle/remove.js';
 import { restoreCommand } from './lifecycle/restore.js';
 import { renameCommand } from './edit/rename.js';
+import { replicationManifestCommand, replicationStatusCommand } from './replication/replication.js';
 import { resolveCommand } from './read/resolve.js';
 import { showCommand } from './read/show.js';
 import { slugCommand } from './edit/slug.js';
@@ -48,5 +49,7 @@ export const COMMANDS: Command[] = [
   labelRemoveCommand,
   removeCommand,
   restoreCommand,
+  replicationStatusCommand,
+  replicationManifestCommand,
   ...CLI_COMMANDS,
 ];

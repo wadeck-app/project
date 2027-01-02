@@ -6,6 +6,7 @@ One file per CLI command, grouped by what the command does. `index.ts` lists the
 - `lifecycle/`: add, remove, restore.
 - `edit/`: rename, slug, alias, key, label, parent, git.
 - `attributes/`: paths, importance and priority, remote.
+- `replication/`: status and allow manifest of the registry replication.
 - `self/`: the CLI and its app-core registration.
 - `index.ts`: the `COMMANDS` array, in help order.
 

@@ -5,4 +5,5 @@ The sending side of the registry replication; the receiving side is `project-cli
 - `writes.ts`: the write functions of `project-sdk`, same signatures. Every writer of the product uses these, never the SDK ones.
 - `preview.ts`: runs a write on a copy of the registry, for the local refusals before sending.
 - `send.ts`: sends the message and judges the answer; the only file using the `machine` client.
+- `manifest.ts`: the allow entries `machine batch-allow` asks the owner to sign.
 - `index.ts`: public exports.
