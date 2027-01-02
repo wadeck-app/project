@@ -38,6 +38,7 @@ export { PROJECT_MODULE_ID, PROJECT_PAGE_PATHS, projectPagePath } from './projec
 export { addPath, movePath, removePath, setMain } from './paths/pathMutations.js';
 export { removeProject } from './lifecycle/removal.js';
 export { restoreProject } from './lifecycle/restore.js';
+export { adoptIds, type AdoptIdsOptions, type AdoptIdsResult, type IdChange } from './lifecycle/adoptIds.js';
 export { formatQualifiedId, parseQualifiedId, resolveQualifiedId } from './identity/qualifiedId.js';
 export { type Origin, buildOrigin, formatOrigin } from './identity/origin.js';
 

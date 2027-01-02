@@ -403,3 +403,9 @@ export class ReplicationConfigError extends ProjectError {
     super('REPLICATION_CONFIG', `${file} is not {"enabled": true} or {"enabled": false}. Fix the file, or delete it to leave the replication off.`);
   }
 }
+
+export class IdAdoptionError extends ProjectError {
+  constructor(message: string) {
+    super('ID_ADOPTION', message);
+  }
+}
