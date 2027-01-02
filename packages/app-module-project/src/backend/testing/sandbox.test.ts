@@ -1,5 +1,5 @@
 import { tmpdir } from 'node:os';
-import { relative } from 'node:path';
+import { join, relative } from 'node:path';
 import { defaultRegistryDir } from '@wadeck-app/project-sdk';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { type World, makeModule, makeWorld } from './testKit.js';
@@ -19,6 +19,16 @@ describe('the tests never touch the real registry', () => {
     const used = defaultRegistryDir(process.env);
     expect(used).not.toBe(real);
     expect(relative(tmpdir(), used).startsWith('..')).toBe(false);
+  });
+
+  it('refuses a registry outside the temp folder, which cleanup() would delete', () => {
+    const previous = process.env['XDG_CONFIG_HOME'];
+    process.env['XDG_CONFIG_HOME'] = join(tmpdir(), '..', 'not-a-temp-config');
+    try {
+      expect(() => makeWorld()).toThrow('outside the temp folder');
+    } finally {
+      process.env['XDG_CONFIG_HOME'] = previous;
+    }
   });
 
   it('the routes write there: a project added and removed through them is in the temp registry', async () => {

@@ -1,6 +1,6 @@
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { isAbsolute, join, relative } from 'node:path';
 import type { ModuleContext } from '@wadeck-app/app-core-sdk';
 import { defaultRegistryDir, normalizePath } from '@wadeck-app/project-sdk';
 import registerProjectRoutes from '../index.js';
@@ -94,8 +94,13 @@ export interface World {
 
 /** Real temp folders and an empty registry in the sandbox of the test file; `cleanup` empties it again. */
 export function makeWorld(): World {
-  const root = mkdtempSync(join(tmpdir(), 'project-module-world-'));
   const registryDir = defaultRegistryDir(process.env);
+  // cleanup() DELETES this folder: checked here, not only in the vitest setup, which a run with another config does not load.
+  const fromTemp = relative(tmpdir(), registryDir);
+  if (fromTemp.startsWith('..') || isAbsolute(fromTemp)) {
+    throw new Error(`the registry of this test would be ${registryDir}, outside the temp folder: run the tests with the vitest config of the package (it loads test-support/isolateEnv.ts)`);
+  }
+  const root = mkdtempSync(join(tmpdir(), 'project-module-world-'));
   return {
     registryDir,
     root,
