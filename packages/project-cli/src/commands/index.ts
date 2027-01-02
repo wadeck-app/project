@@ -15,6 +15,7 @@ import { removeCommand } from './lifecycle/remove.js';
 import { restoreCommand } from './lifecycle/restore.js';
 import { renameCommand } from './edit/rename.js';
 import { replicationAdoptIdsCommand } from './replication/adoptIds.js';
+import { replicationPublishCommand } from './replication/publish.js';
 import { replicationManifestCommand, replicationStatusCommand } from './replication/replication.js';
 import { resolveCommand } from './read/resolve.js';
 import { showCommand } from './read/show.js';
@@ -53,5 +54,6 @@ export const COMMANDS: Command[] = [
   replicationStatusCommand,
   replicationManifestCommand,
   replicationAdoptIdsCommand,
+  replicationPublishCommand,
   ...CLI_COMMANDS,
 ];
